@@ -1,3 +1,90 @@
 from django.db import models
+from django.contrib.auth.models import AbstractUser
+from django.utils import timezone
 
-# Create your models here.
+class User(AbstractUser):
+    class RoleChoices(models.TextChoices):
+        ADMIN = 'Admin', 'Admin'
+        OPERATOR = 'Operator', 'Operator'
+        MANAGER = 'Manager', 'Manager'
+        OWNER = 'Owner', 'Owner'
+
+    national_id = models.CharField(max_length=10, unique=True, null=True, blank=True)
+    role = models.CharField(max_length=10, choices=RoleChoices.choices, default=RoleChoices.OPERATOR)
+
+    def __str__(self):
+        return f"{self.first_name} {self.last_name} ({self.role})"
+
+
+class Shift(models.Model):
+    class StatusChoices(models.TextChoices):
+        SCHEDULED = 'Scheduled', 'Scheduled'
+        ACTIVE = 'Active', 'Active'
+        FINISHED = 'Finished', 'Finished'
+
+    operator = models.ForeignKey(User, on_delete=models.CASCADE, limit_choices_to={'role': 'Operator'}, related_name='shifts')
+    start_time = models.DateTimeField()
+    end_time = models.DateTimeField(null=True, blank=True)
+    status = models.CharField(max_length=15, choices=StatusChoices.choices, default=StatusChoices.SCHEDULED)
+
+    def __str__(self):
+        return f"Shift {self.id} - {self.operator.username}"
+
+
+class Vehicle(models.Model):
+    class TypeChoices(models.TextChoices):
+        CAR = 'Car', 'Car'
+        MOTORCYCLE = 'Motorcycle', 'Motorcycle'
+
+    plate_number = models.CharField(max_length=20, unique=True)
+    vehicle_type = models.CharField(max_length=15, choices=TypeChoices.choices)
+
+    def __str__(self):
+        return self.plate_number
+
+
+class ParkingLot(models.Model):
+    name = models.CharField(max_length=100)
+    address = models.TextField()
+    capacity = models.PositiveIntegerField()
+
+    def __str__(self):
+        return self.name
+
+
+class ParkingSpot(models.Model):
+    class AllowedTypeChoices(models.TextChoices):
+        CAR = 'Car', 'Car'
+        MOTORCYCLE = 'Motorcycle', 'Motorcycle'
+
+    spot_number = models.CharField(max_length=10, unique=True)
+    is_free = models.BooleanField(default=True)
+    allowed_type = models.CharField(max_length=15, choices=AllowedTypeChoices.choices)
+    parking_lot = models.ForeignKey(ParkingLot, on_delete=models.CASCADE, related_name='spots')
+
+    def __str__(self):
+        return f"Spot {self.spot_number} ({'Free' if self.is_free else 'Occupied'})"
+
+
+class Tariff(models.Model):
+    first_hour_rate = models.FloatField()
+    extra_hour_rate = models.FloatField()
+    daily_rate = models.FloatField()
+    last_update = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"Tariff (Updated: {self.last_update.date()})"
+
+
+class ParkingRecord(models.Model):
+    vehicle = models.ForeignKey(Vehicle, on_delete=models.CASCADE, related_name='records')
+    parking_spot = models.ForeignKey(ParkingSpot, on_delete=models.SET_NULL, null=True, related_name='records')
+    operator = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, related_name='processed_records') # اپراتوری که ثبت کرده
+    
+    entry_time = models.DateTimeField(default=timezone.now)
+    exit_time = models.DateTimeField(null=True, blank=True)
+    total_duration = models.FloatField(null=True, blank=True, help_text="Duration in hours")
+    fee = models.FloatField(null=True, blank=True)
+
+    def __str__(self):
+        return f"Record {self.id} - {self.vehicle.plate_number}"
