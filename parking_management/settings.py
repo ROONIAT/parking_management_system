@@ -123,3 +123,7 @@ STATIC_URL = 'static/'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 AUTH_USER_MODEL = 'parking.User'
+
+STATICFILES_DIRS = [
+    BASE_DIR / 'static' ,
+]
