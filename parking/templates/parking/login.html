@@ -1,51 +1,47 @@
 {% load static %}
-
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>سیستم مدیریت پارکینگ | ورود</title>
-    
-   
-    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.0.0/Vazirmatn-font-face.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.0.0/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="{% static 'parking/login.css' %}">
-    
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
 <body>
-
     <div class="login-wrapper">
-        <!-- بقیه محتویات همان‌طور که بود -->
         <div class="logo-area">
-            <i class="fa-solid fa-square-parking"></i>
-            <h2>سیستم پارکینگ هوشمند</h2>
+            <i class="fa-solid fa-car"></i>
+            <h2>سیستم مدیریت پارکینگ</h2>
         </div>
 
-        {% if form.errors %}
-            <div class="error-box">
-                نام کاربری یا رمز عبور اشتباه است.
-            </div>
+        {% if messages %}
+            {% for message in messages %}
+                <p class="errornote">{{ message }}</p>
+            {% endfor %}
         {% endif %}
 
-        <form method="post" action="{% url 'login' %}">
+        <form method="post">
             {% csrf_token %}
-
             <div class="input-group">
-                <input type="text" name="username" placeholder="نام کاربری" required autocomplete="off">
+                <input type="text" name="username" id="username" placeholder="نام کاربری" required autofocus>
                 <i class="fa-solid fa-user"></i>
             </div>
-
+            
             <div class="input-group">
-                <input type="password" name="password" placeholder="رمز عبور" required>
+                <input type="password" name="password" id="password" placeholder="رمز عبور" required>
                 <i class="fa-solid fa-lock"></i>
             </div>
-
-            <button type="submit" class="btn-submit">
-                ورود به سیستم <i class="fa-solid fa-arrow-left" style="margin-right: 8px;"></i>
-            </button>
+            
+            <button type="submit" class="btn-submit">ورود به سامانه</button>
         </form>
-    </div>
 
+        <div style="text-align: center; margin-top: 20px;">
+            <a href="{% url 'admin:login' %}" style="color: rgba(255, 255, 255, 0.6); text-decoration: none; font-size: 14px; transition: 0.3s;">
+                <i class="fa-solid fa-user-shield"></i> ورود به عنوان ادمین
+            </a>
+        </div>
+    </div>
 </body>
 </html>

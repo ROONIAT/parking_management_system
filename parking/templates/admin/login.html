@@ -1,0 +1,54 @@
+{% load i18n static %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ورود ادمین | سیستم مدیریت پارکینگ</title>
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.0.0/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <div class="login-wrapper">
+        <div class="logo-area">
+            <i class="fa-solid fa-user-shield"></i>
+            <h2>ورود ادمین سیستم</h2>
+        </div>
+
+        {% if form.errors and not form.non_field_errors %}
+            <p class="errornote">لطفاً خطاهای زیر را برطرف کنید.</p>
+        {% endif %}
+
+        {% if form.non_field_errors %}
+            {% for error in form.non_field_errors %}
+                <p class="errornote">{{ error }}</p>
+            {% endfor %}
+        {% endif %}
+
+        {% if user.is_authenticated %}
+            <p class="errornote">شما وارد شده‌اید اما دسترسی ادمین ندارید.</p>
+        {% endif %}
+
+        <form action="{{ app_path }}" method="post" id="login-form">
+            {% csrf_token %}
+            <div class="input-group">
+                <input type="text" name="username" id="id_username" placeholder="نام کاربری ادمین" required autofocus>
+                <i class="fa-solid fa-user"></i>
+            </div>
+            
+            <div class="input-group">
+                <input type="password" name="password" id="id_password" placeholder="رمز عبور" required>
+                <i class="fa-solid fa-lock"></i>
+                <input type="hidden" name="next" value="{{ next }}">
+            </div>
+            
+            <button type="submit" class="btn-submit">ورود به پنل مدیریت</button>
+        </form>
+        
+        <div style="text-align: center; margin-top: 20px;">
+            <a href="{% url 'login' %}" style="color: rgba(255,255,255,0.6); text-decoration: none; font-size: 14px;">بازگشت به صفحه ورود اصلی</a>
+        </div>
+    </div>
+</body>
+</html>
