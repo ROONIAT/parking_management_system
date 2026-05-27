@@ -1,0 +1,77 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سیستم پارکینگ | {% block title %}{% endblock %}</title>
+    
+    <!-- فونت ساحل و آیکون‌ها -->
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/sahel-font@v3.4.0/dist/font-face.css" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <!-- لود کردن استایل‌ها: توجه کن که operator.css بعد از style.css باشد -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'parking/css/operator.css' %}">
+</head>
+<body class="operator-body-fix">
+
+    <div class="dashboard-container">
+        
+        <!-- سایدبار (سمت راست - ثابت و بدون تغییر) -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <i class="fas fa-parking"></i>
+                <h2>پنل اپراتور</h2>
+            </div>
+            
+            <nav class="nav-menu">
+                <ul class="nav-list">
+                    <li class="nav-item">
+                        <a href="{% url 'operator_dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'operator_dashboard' %}active{% endif %}">
+                            <i class="fas fa-chart-line"></i> 
+                            <span>داشبورد</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <i class="fas fa-sign-in-alt"></i> 
+                            <span>ثبت ورود خودرو</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <i class="fas fa-car"></i> 
+                            <span>ثبت خروج خودرو</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <i class="fas fa-th"></i> 
+                            <span>مدیریت جای پارک</span>
+                        </a>
+                    </li>
+                </ul>
+
+                <div class="sidebar-footer">
+                    <a href="#" class="nav-link logout-link">
+                        <i class="fas fa-power-off"></i> 
+                        <span>خروج</span>
+                    </a>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- محتوای اصلی (سمت چپ - مطابق عکس چهارم بدون باکس) -->
+        <main class="main-content">
+            <!-- در طراحی جدید عکس چهارم، هدر سفید بالا حذف شده و محتوا مستقیم نمایش داده می‌شود -->
+            <section class="content-body">
+                {% block content %}
+                {% endblock %}
+            </section>
+        </main>
+        
+    </div>
+
+</body>
+</html>

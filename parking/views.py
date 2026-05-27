@@ -62,5 +62,4 @@ def manager_dashboard(request):
     return HttpResponse(f"<h1>داشبورد مدیر</h1><p>خوش آمدید {request.user.username}</p>")
 
 def operator_dashboard(request):
-  
-    return HttpResponse(f"<h1>داشبورد اپراتور</h1><p>خوش آمدید {request.user.username}</p>")
+    return render(request, 'parking/operator/dashboard.html')
