@@ -6,20 +6,30 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>سیستم پارکینگ | {% block title %}{% endblock %}</title>
     
-    <!-- فونت ساحل و آیکون‌ها -->
     <link href="https://cdn.jsdelivr.net/gh/rastikerdar/sahel-font@v3.4.0/dist/font-face.css" rel="stylesheet" type="text/css" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     
-    <!-- لود کردن استایل‌ها: توجه کن که operator.css بعد از style.css باشد -->
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
     <link rel="stylesheet" href="{% static 'parking/css/operator.css' %}">
+
+    <script defer src="{% static 'parking/js/operator_sidebar.js' %}"></script>
+
 </head>
 <body class="operator-body-fix">
 
     <div class="dashboard-container">
+
+        <button class="sidebar-toggle"
+                type="button"
+                aria-label="باز/بسته کردن منو"
+                aria-expanded="true">
+            <i class="fas fa-bars"></i>
+        </button>
+
+        <div class="sidebar-overlay" aria-hidden="true"></div>
+
         
-        <!-- سایدبار (سمت راست - ثابت و بدون تغییر) -->
-        <aside class="sidebar">
+        <aside class="sidebar" id="operatorSidebar">
             <div class="sidebar-header">
                 <i class="fas fa-parking"></i>
                 <h2>پنل اپراتور</h2>
@@ -62,9 +72,7 @@
             </nav>
         </aside>
 
-        <!-- محتوای اصلی (سمت چپ - مطابق عکس چهارم بدون باکس) -->
         <main class="main-content">
-            <!-- در طراحی جدید عکس چهارم، هدر سفید بالا حذف شده و محتوا مستقیم نمایش داده می‌شود -->
             <section class="content-body">
                 {% block content %}
                 {% endblock %}

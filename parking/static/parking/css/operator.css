@@ -1,179 +1,118 @@
-/* تنظیمات کلی برای خنثی کردن اثر style.css */
-.operator-body-fix {
+body {
     margin: 0 !important;
     padding: 0 !important;
-    display: flex !important;
-    flex-direction: row !important;
-    justify-content: flex-start !important;
-    align-items: stretch !important;
-    height: 100vh !important;
-    width: 100vw !important;
-    /* رنگ پس‌زمینه اصلی مطابق عکس چهارم */
-    background: #2c5364 !important; 
+    display: block !important; 
     overflow: hidden !important;
+    background: #2c5364 !important;
     direction: rtl !important;
     font-family: 'Sahel', sans-serif !important;
 }
 
 .dashboard-container {
     display: flex !important;
-    width: 100% !important;
-    height: 100% !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    position: relative !important;
 }
 
-/* --- تنظیمات سایدبار --- */
 .sidebar {
+    position: fixed !important;
+    top: 0;
+    right: 0;
+    bottom: 0;
     width: 280px !important;
-    /* رنگ سایدبار: کمی تیره‌تر از پس‌زمینه اصلی */
-    background-color: #1e2b37 !important; 
+    background-color: #1e2b37 !important;
     display: flex !important;
     flex-direction: column !important;
     padding: 20px !important;
-    height: 100vh !important;
-    flex-shrink: 0 !important;
-    /* حذف حاشیه اضافی برای یکپارچگی بیشتر */
-    border-left: 1px solid rgba(0,0,0,0.1);
+    z-index: 1000;
+    transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    box-shadow: -5px 0 15px rgba(0,0,0,0.2);
 }
 
-.sidebar-header {
-    text-align: center;
-    padding: 20px 0;
-    margin-bottom: 20px;
+body.sidebar-collapsed .sidebar {
+    transform: translateX(100%) !important; 
 }
 
-.sidebar-header i {
-    font-size: 2.5rem;
-    color: #f39c12;
-    margin-bottom: 10px;
-    display: block;
-}
-
-.sidebar-header h2 {
-    color: white;
-    font-size: 1.5rem;
-}
-
-.nav-menu {
-    flex-grow: 1;
-    display: flex;
-    flex-direction: column;
-}
-
-.nav-list {
-    list-style: none;
-    padding: 0;
-}
-
-/* استایل عمومی دکمه‌های منو */
-.nav-link {
-    display: flex;
-    align-items: center;
-    padding: 15px;
-    color: #bdc3c7 !important;
-    text-decoration: none !important;
-    margin-bottom: 10px;
-    border-radius: 12px;
-    background: rgba(255,255,255,0.03);
-    transition: all 0.3s ease;
-}
-
-.nav-link i { margin-left: 15px; width: 20px; text-align: center; }
-
-/* حالت Hover برای دکمه‌های غیرفعال (هاله نارنجی ملایم) */
-.nav-link:hover:not(.active) {
-    background: rgba(243, 156, 18, 0.15) !important;
-    color: #f39c12 !important;
-}
-
-/* حالت Active برای دکمه صفحه فعلی (نارنجی پررنگ) */
-.nav-link.active {
-    background: #f39c12 !important;
-    color: white !important;
-}
-
-.sidebar-footer { margin-top: auto; }
-
-.logout-link {
-    color: #e74c3c !important;
-    background: rgba(231, 76, 60, 0.1) !important;
-}
-
-/* --- تنظیمات محتوای سمت چپ (داشبورد) --- */
 .main-content {
-    flex-grow: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
+    width: 100% !important; 
+    height: 100vh !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important; 
+    justify-content: center !important; 
     padding: 40px;
     overflow-y: auto;
+    transition: padding-right 0.4s ease !important;
+    
+    padding-right: 280px; 
 }
 
-.glass-panel {
-    width: 100%;
-    max-width: 900px;
-    text-align: center;
-    background: transparent !important;
+body.sidebar-collapsed .main-content {
+    padding-right: 0 !important;
 }
 
-.glass-panel h1 {
-    color: white;
-    font-size: 2.5rem;
-    margin-bottom: 10px;
+.sidebar-toggle {
+    position: fixed;
+    top: 18px;
+    right: 18px;
+    z-index: 1400;
+    width: 46px;
+    height: 46px;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    background: #1e2b37;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
 }
 
-.glass-panel p {
-    color: #bdc3c7;
-    margin-bottom: 30px;
+.sidebar-toggle:hover {
+    background: #f39c12;
 }
 
-/* --- استایل جدید کارت‌ها (مستطیل با نوار عمودی سمت راست) --- */
-/* --- استایل اصلاح شده کارت‌ها برای حالت مستطیل کشیده --- */
-/* --- استایل اصلاح شده برای ایجاد مستطیل‌های کاملاً کشیده (مشابه Screenshot 139) --- */
-/* کانتینر اصلی مستطیل‌ها */
+.sidebar-header { text-align: center; padding: 20px 0; margin-bottom: 20px; }
+.sidebar-header i { font-size: 2.5rem; color: #f39c12; margin-bottom: 10px; display: block; }
+.sidebar-header h2 { color: white; font-size: 1.5rem; margin: 0; }
+
+.nav-menu { flex-grow: 1; display: flex; flex-direction: column; }
+.nav-list { list-style: none; padding: 0; margin: 0; }
+.nav-link {
+    display: flex; align-items: center; padding: 15px; color: #bdc3c7 !important;
+    text-decoration: none !important; margin-bottom: 10px; border-radius: 12px;
+    background: rgba(255,255,255,0.03); transition: all 0.3s ease;
+}
+.nav-link i { margin-left: 15px; width: 20px; text-align: center; }
+.nav-link:hover:not(.active) { background: rgba(243, 156, 18, 0.15) !important; color: #f39c12 !important; }
+.nav-link.active { background: #f39c12 !important; color: white !important; }
+
+.sidebar-footer { margin-top: auto; }
+.logout-link { color: #e74c3c !important; background: rgba(231, 76, 60, 0.1) !important; }
+
+.glass-panel { width: 100%; max-width: 900px; text-align: center; }
+.glass-panel h1 { color: white; font-size: 2.5rem; margin-bottom: 10px; }
+.glass-panel p { color: #bdc3c7; margin-bottom: 30px; }
+
 .stats-container {
     display: flex !important;
-    flex-direction: column !important; /* چیدمان زیر هم */
-    gap: 12px !important;            /* فاصله کم و ظریف بین مستطیل‌ها */
-    width: 500px !important;          /* حفظ دقیق عرض قبلی مطابق عکس */
-    margin: 30px auto !important;     /* وسط‌چین کردن کانتینر */
+    flex-direction: column !important;
+    gap: 12px !important;
+    width: 500px !important;
+    margin: 30px auto !important;
 }
 
-/* استایل هر مستطیل آمار */
 .stat-card {
     background: rgba(255, 255, 255, 0.08) !important;
-    padding: 20px !important;
-    border-radius: 12px !important;
-    text-align: center !important;    /* متن و عدد در وسط قرار بگیرند */
-    color: white !important;
-    
-    /* اضافه کردن نوار رنگی در سمت راست */
+    padding: 20px !important; border-radius: 12px !important;
+    text-align: center !important; color: white !important;
     border-right: 6px solid transparent !important;
-    transition: transform 0.2s ease;
 }
-
-/* رنگ نوار سمت راست */
-.stat-card.total { border-right-color: #3498db !important; }    /* آبی */
-.stat-card.occupied { border-right-color: #e74c3c !important; } /* قرمز */
-.stat-card.empty { border-right-color: #2ecc71 !important; }    /* سبز */
-
-/* تنظیمات متن و عدد داخل مستطیل */
-.stat-card span {
-    display: block !important;
-    font-size: 14px !important;
-    color: #bdc3c7 !important;
-    margin-bottom: 8px !important;
-}
-
-.stat-card h2 {
-    margin: 0 !important;
-    font-size: 28px !important;
-    font-weight: bold !important;
-}
-
-/* افکت ملایم روی کارت */
-.stat-card:hover {
-    background: rgba(255, 255, 255, 0.12) !important;
-}
-
-
+.stat-card.total { border-right-color: #3498db !important; }
+.stat-card.occupied { border-right-color: #e74c3c !important; }
+.stat-card.empty { border-right-color: #2ecc71 !important; }
+.stat-card h2 { margin: 0 !important; font-size: 28px !important; font-weight: bold !important; }
+.stat-card span { display: block !important; font-size: 14px !important; color: #bdc3c7 !important; margin-bottom: 8px !important; }
