@@ -6,9 +6,7 @@ from django.contrib import messages
 from django.http import HttpResponse
 
 def redirect_based_on_role(user):
-    """
-    کاربر را بر اساس نقش او به داشبورد مربوطه هدایت می‌کند.
-    """
+
     if user.is_superuser or user.role == 'Admin':
         return redirect('/admin/')
     elif user.role == 'Owner':
@@ -21,9 +19,7 @@ def redirect_based_on_role(user):
         return redirect('home')
 
 def log_in(request):
-    """
-    صفحه لاگین و پردازش فرم ورود کاربران.
-    """
+
     if request.user.is_authenticated:
         return redirect_based_on_role(request.user)
 
@@ -58,8 +54,7 @@ def owner_dashboard(request):
     return HttpResponse(f"<h1>داشبورد مالک</h1><p>خوش آمدید {request.user.username}</p>")
 
 def manager_dashboard(request):
-  
-    return HttpResponse(f"<h1>داشبورد مدیر</h1><p>خوش آمدید {request.user.username}</p>")
+    return render(request, 'parking/manager/dashboard.html')
 
 def operator_dashboard(request):
     return render(request, 'parking/operator/dashboard.html')

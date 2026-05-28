@@ -1,0 +1,35 @@
+{% extends 'parking/manager/base_manager.html' %}
+
+{% block content %}
+<div class="glass-panel">
+    <h1>مدیر عزیز خوش آمدید</h1>
+    <p>برای مدیریت بخش‌های مختلف سامانه از گزینه‌های زیر استفاده کنید:</p>
+
+    <div class="manager-cards-container">
+
+        <a href="#" class="manager-card">
+            <i class="fas fa-money-bill-wave"></i>
+            <div>
+                <h3>ویرایش نرخ تعرفه</h3>
+                <span>تغییر قیمت ورودی و هزینه ساعتی</span>
+            </div>
+        </a>
+
+        <a href="#" class="manager-card history">
+            <i class="fas fa-history"></i>
+            <div>
+                <h3>سوابق تغییرات قیمت</h3>
+                <span>مشاهده آرشیو قیمت‌های قبلی و زمان تغییر آن‌ها</span>
+            </div>
+        </a>
+
+        <a href="#" class="manager-card">
+            <i class="fas fa-user-clock"></i>
+            <div>
+                <h3>مدیریت شیفت اپراتورها</h3>
+                <span>تنظیم ساعات کاری پرسنل پارکینگ</span>
+            </div>
+        </a>
+    </div>
+</div>
+{% endblock %}
