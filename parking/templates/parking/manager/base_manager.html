@@ -35,9 +35,9 @@
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a href="#" class="nav-link">
+                        <a href="{% url 'edit_tariff' %}" class="nav-link {% if request.resolver_match.url_name == 'edit_tariff' %}active{% endif %}">
                             <i class="fas fa-money-bill-wave"></i> 
-                            <span>مدیریت تعرفه‌ها</span>
+                            <span>ویرایش تعرفه‌ها</span>
                         </a>
                     </li>
                     <li class="nav-item">

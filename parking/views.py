@@ -56,5 +56,8 @@ def owner_dashboard(request):
 def manager_dashboard(request):
     return render(request, 'parking/manager/dashboard.html')
 
+def edit_tariff(request):
+    return render(request, 'parking/manager/edit_tariff.html')
+
 def operator_dashboard(request):
     return render(request, 'parking/operator/dashboard.html')

@@ -7,7 +7,7 @@
 
     <div class="manager-cards-container">
 
-        <a href="#" class="manager-card">
+        <a href="{% url 'edit_tariff' %}" class="manager-card {% if request.resolver_match.url_name == 'edit_tariff' %}active{% endif %}">
             <i class="fas fa-money-bill-wave"></i>
             <div>
                 <h3>ویرایش نرخ تعرفه</h3>
