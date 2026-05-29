@@ -116,3 +116,32 @@ body.sidebar-collapsed .main-content {
 .stat-card.empty { border-right-color: #2ecc71 !important; }
 .stat-card h2 { margin: 0 !important; font-size: 28px !important; font-weight: bold !important; }
 .stat-card span { display: block !important; font-size: 14px !important; color: #bdc3c7 !important; margin-bottom: 8px !important; }
+
+
+
+.nav-link.nav-exit {
+    background: #f39c12 !important; 
+    color: white !important;
+    font-weight: bold !important;
+}
+
+.nav-link.nav-exit i {
+    color: white !important;
+}
+
+.nav-link.nav-exit:hover {
+    background: #e67e22 !important; 
+    transform: translateX(-5px); 
+}
+
+:root {
+  --app-font: 'Sahel', sans-serif;
+}
+
+html, body,
+button, input, select, textarea,
+table, th, td,
+h1, h2, h3, h4, h5, h6,
+p, span, div, a, li, label {
+  font-family: var(--app-font) !important;
+}

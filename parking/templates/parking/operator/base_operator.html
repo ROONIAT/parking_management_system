@@ -11,6 +11,7 @@
     
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
     <link rel="stylesheet" href="{% static 'parking/css/operator.css' %}">
+    <link rel="stylesheet" href="{% static 'parking/css/operator_exit.css' %}">
 
     <script defer src="{% static 'parking/js/operator_sidebar.js' %}"></script>
 
@@ -50,11 +51,12 @@
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a href="#" class="nav-link">
+                        <a href="{% url 'operator_exit_search' %}" class="nav-link nav-exit {% if request.resolver_match.url_name == 'operator_exit_search' %}active-exit{% endif %}">
                             <i class="fas fa-car"></i> 
                             <span>ثبت خروج خودرو</span>
                         </a>
                     </li>
+
                     <li class="nav-item">
                         <a href="#" class="nav-link">
                             <i class="fas fa-th"></i> 

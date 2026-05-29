@@ -8,9 +8,12 @@ urlpatterns = [
     path("dashboard/manager/", views.manager_dashboard, name="manager_dashboard"),
     
     path('operator/dashboard/', views.operator_dashboard, name='operator_dashboard'),
+
+    path('operator/exit/', views.operator_exit_search, name='operator_exit_search'),
+    path('operator/exit/checkout/<int:record_id>/', views.operator_exit_checkout, name='operator_exit_checkout'),
+    
 #    path('operator/entry/', views.register_entry, name='register_entry'),
 #    path('operator/vehicle/add/', views.register_vehicle, name='register_vehicle'),
-#    path('operator/exit/', views.register_exit, name='register_exit'),
 #    path('operator/spots/', views.manage_spots, name='manage_spots'),
 
     
