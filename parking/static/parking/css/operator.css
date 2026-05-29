@@ -116,3 +116,510 @@ body.sidebar-collapsed .main-content {
 .stat-card.empty { border-right-color: #2ecc71 !important; }
 .stat-card h2 { margin: 0 !important; font-size: 28px !important; font-weight: bold !important; }
 .stat-card span { display: block !important; font-size: 14px !important; color: #bdc3c7 !important; margin-bottom: 8px !important; }
+
+
+
+/* ============================================================
+   بخش مدیریت ثبت ورود خودرو 
+   ============================================================ */
+
+
+.page-header-vehicle-entry {
+    position: relative;
+    top: -20px; 
+}
+
+.entry-page-wrapper {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-self: flex-start !important;
+    animation: fadeIn 0.4s ease-out;
+}
+
+.entry-layout-container {
+    display: grid;
+    grid-template-columns: clamp(320px, 28vw, 380px) clamp(520px, 46vw, 680px);
+    gap: 12px;
+    align-items: start;
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+}
+
+.form-card,
+.list-card {
+    background: rgba(30, 43, 55, 0.9) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    backdrop-filter: blur(10px);
+    border-radius: 14px;
+    min-width: 0;
+    padding: 12px 16px 16px 16px;
+}
+
+.card-header {
+    margin-top: -5px;
+    margin-bottom: 15px;
+}
+
+.card-header h3 {
+    margin: 0;
+    font-size: 1.1rem;
+}
+
+.form-card { max-width: 360px; }
+.list-card { max-width: 760px; }
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    color: #ecf0f1;
+    font-size: 0.9rem;
+}
+
+.form-group input:not(.plate-input-num),
+.form-group select:not(.plate-input-select) {
+    width: 100%;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 8px;
+    padding: 12px;
+    color: #fff;
+    font-family: 'Sahel', sans-serif;
+    outline: none;
+    box-sizing: border-box;
+    transition: all 0.3s;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    border-color: #f39c12;
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.form-group select option {
+    background: #1e2b37;
+    color: #fff;
+}
+
+.form-row {
+    display: flex;
+    gap: 15px;
+}
+
+.form-row .form-group { flex: 1; }
+
+/* ---------- گرافیک پلاک خودرو (فرم) ---------- */
+.plate-container-new {
+    display: flex;
+    direction: ltr;
+    background: #fff;
+    border: 2px solid #2c3e50;
+    border-radius: 8px;
+    height: 55px;
+    width: fit-content;
+    overflow: hidden;
+    margin: 0 auto;
+}
+
+.plate-blue-section {
+    background: #003399;
+    color: #fff;
+    width: 35px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 5px;
+}
+
+.ir-text {
+    font-size: 7px;
+    font-weight: bold;
+}
+
+.plate-main-section {
+    display: flex;
+    align-items: center;
+    background: #fff;
+    padding: 0 5px;
+    gap: 2px;
+}
+
+.plate-main-section input.plate-input-num {
+    width: 55px !important;
+    font-size: 24px !important;
+    font-weight: bold !important;
+    text-align: center !important;
+    border: none !important;
+    color: #000 !important;
+    background: transparent !important;
+    outline: none !important;
+}
+
+.plate-main-section select.plate-input-select-letter {
+    width: 50px !important;
+    height: 40px !important;
+    font-size: 20px !important;
+    font-weight: bold !important;
+    font-family: 'Sahel', 'Vazir', sans-serif !important;
+    border: none !important;
+    background: transparent !important;
+    color: #000 !important;
+    text-align: center !important;
+    cursor: pointer;
+    outline: none !important;
+    appearance: none;
+    -webkit-appearance: none;
+    padding: 0 !important;
+}
+
+.plate-main-section input.plate-input-num-long {
+    width: 75px !important;
+    font-size: 24px !important;
+    font-weight: bold !important;
+    text-align: center !important;
+    border: none !important;
+    color: #000 !important;
+    background: transparent !important;
+    outline: none !important;
+}
+
+.plate-input-select-letter {
+    text-align-last: center;
+}
+
+.plate-city-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-left: 2px solid #2c3e50;
+    background: #fff;
+    width: 50px;
+}
+
+.iran-label {
+    font-size: 10px;
+    color: #000;
+    margin-bottom: -5px;
+}
+
+.plate-input-num-city {
+    width: 100% !important;
+    text-align: center !important;
+    font-size: 20px !important;
+    font-weight: bold !important;
+    border: none !important;
+    color: #000 !important;
+    background: transparent !important;
+    outline: none !important;
+}
+
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.btn-submit {
+    width: 100%;
+    padding: 14px;
+    background: #f39c12;
+    border: none;
+    border-radius: 10px;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.btn-submit:hover {
+    background: #e67e22;
+    transform: translateY(-2px);
+}
+
+.text-error { color: #e74c3c; font-size: 0.75rem; }
+
+
+.list-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 15px;
+    flex-wrap: wrap;
+}
+
+.list-header h3 {
+    margin: 0;
+    font-size: 1.1rem;
+    color: #fff;
+}
+
+.search-box {
+    position: relative;
+    min-width: 260px;
+}
+
+.search-box input {
+    width: 100%;
+    padding: 10px 38px 10px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.12);
+    background: rgba(255,255,255,0.06);
+    color: #fff;
+    outline: none;
+    font-family: 'Sahel', sans-serif;
+}
+
+.search-box input::placeholder {
+    color: rgba(255,255,255,0.5);
+}
+
+.search-box i {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: rgba(255,255,255,0.55);
+}
+
+/* ============================================================
+   جدول خودروها 
+   ============================================================ */
+
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+}
+
+
+.vehicle-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 8px;
+    table-layout: fixed;
+    min-width: 0;
+}
+
+.vehicle-table th,
+.vehicle-table td {
+    padding: 8px 6px;             
+    color: #fff;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    vertical-align: middle;
+    font-size: 0.85rem;
+    text-align: right;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.vehicle-table th {
+    color: #bdc3c7;
+    border-bottom: 2px solid rgba(255, 255, 255, 0.12);
+    font-weight: 600;
+    font-size: 0.82rem;
+}
+
+.vehicle-table .col-plate { width: 32%; }
+.vehicle-table .col-type  { width: 18%; }
+.vehicle-table .col-model { width: 28%; }
+.vehicle-table .col-color { width: 22%; }
+
+.vehicle-table th:nth-child(1), .vehicle-table td:nth-child(1) { width: 32%; }
+.vehicle-table th:nth-child(2), .vehicle-table td:nth-child(2) { width: 18%; }
+.vehicle-table th:nth-child(3), .vehicle-table td:nth-child(3) { width: 28%; }
+.vehicle-table th:nth-child(4), .vehicle-table td:nth-child(4) { width: 22%; }
+
+
+.plate-badge-sm {
+    display: inline-flex;
+    direction: ltr;
+    align-items: center;
+    justify-content: center;
+    background: #fff;
+    color: #000;
+    border-radius: 6px;
+    padding: 3px 6px;
+    font-weight: bold;
+    font-size: 0.8rem;
+    min-width: auto;   
+    width: fit-content;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.12);
+    line-height: 1;
+}
+
+.vehicle-table td:nth-child(1),
+.vehicle-table th:nth-child(1) {
+    text-align: center;
+}
+
+.plate-badge {
+    display: inline-flex;
+    direction: ltr;
+    background: #fff;
+    color: #000;
+    border-radius: 4px;
+    font-weight: bold;
+    font-size: 0.85rem;
+    overflow: hidden;
+}
+
+.plate-badge .p-city { background: #eee; padding: 2px 6px; border-right: 1px solid #999; }
+.plate-badge .p-main { padding: 2px 8px; }
+
+.spot-badge {
+    background: rgba(46, 204, 113, 0.2);
+    color: #2ecc71;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 0.8rem;
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 0.78rem;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.status-active {
+    background: rgba(46, 204, 113, 0.18);
+    color: #2ecc71;
+}
+
+.status-exited {
+    background: rgba(231, 76, 60, 0.18);
+    color: #e74c3c;
+}
+
+@media (max-width: 1100px) {
+    .entry-layout-container {
+        grid-template-columns: 1fr;
+        max-width: 100%;
+    }
+
+    .form-card, .list-card {
+        max-width: 100%;
+    }
+
+    .vehicle-table th,
+    .vehicle-table td {
+        font-size: 0.82rem;
+        padding: 7px 6px;
+    }
+}
+
+
+
+/* =========================
+   پلاک ماشین - فرم و جدول
+   ========================= */
+.plate-display {
+    display: inline-flex;
+    align-items: stretch;
+    direction: ltr;
+    background: #ffffff;
+    border: 2px solid #d6d6d6;
+    border-radius: 12px;
+    overflow: hidden;
+    height: 66px;
+    min-width: 320px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+    font-family: Arial, sans-serif;
+}
+
+.plate-flag {
+    width: 44px;
+    background: #1d4fa3;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.1;
+    border-right: 1px solid rgba(255,255,255,0.2);
+}
+
+.flag-ir {
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.flag-iran {
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.plate-num,
+.plate-letter {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #444;
+    font-weight: 700;
+    background: #fff;
+    border-right: 1px solid #d8d8d8;
+}
+
+.two-digit {
+    width: 72px;
+    font-size: 28px;
+}
+
+.plate-letter {
+    width: 62px;
+    font-size: 30px;
+}
+
+.three-digit {
+    width: 92px;
+    font-size: 28px;
+}
+
+.plate-code {
+    width: 62px;
+    background: #f7f7f7;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #555;
+}
+
+.code-num {
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.code-label {
+    font-size: 11px;
+    margin-top: 3px;
+    color: #777;
+    line-height: 1;
+}
+
+.plate-display-sm {
+    transform: scale(0.50);
+    transform-origin: center right;
+    display: inline-flex;
+}
+
+.col-plate {
+    white-space: nowrap;
+}
+
+.col-plate .plate-display {
+    margin: 0;
+}

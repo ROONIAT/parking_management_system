@@ -1,0 +1,131 @@
+{% extends 'parking/operator/base_operator.html' %}
+{% load static %}
+
+{% block title %}ثبت ورود خودرو{% endblock %}
+
+{% block content %}
+<div class="entry-page-wrapper">
+    <div class="page-header-vehicle-entry">
+        <h1><i class="fas fa-sign-in-alt"></i> مدیریت ورود خودرو</h1>
+        <p></p>
+    </div>
+
+    <div class="entry-layout-container">
+        
+        <div class="form-card">
+            <div class="card-header">
+                <h3><i class="fas fa-plus-circle"></i> ثبت ورود جدید  </h3>
+            </div>
+            
+            <form method="post" id="vehicleEntryForm">
+                {% csrf_token %}
+                
+                <div class="form-group">
+                    <label>شماره پلاک</label>
+                    <div class="plate-container-new">
+                        <!-- نوار آبی سمت چپ -->
+                        <div class="plate-blue-section">
+                            <div class="flag-placeholder"></div>
+                            <span class="ir-text">I.R.<br>IRAN</span>
+                        </div>
+                        
+                        <div class="plate-main-section">
+                            {{ form.plate_two }}
+                            {{ form.plate_letter }}
+                            {{ form.plate_three }}
+                        </div>
+                        
+                        <div class="plate-city-section">
+                            {{ form.plate_city }}
+                            <span class="iran-label">ایران</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>نوع وسیله</label>
+                        {{ form.vehicle_type }}
+                    </div>
+                    <div class="form-group">
+                        <label>مدل خودرو</label>
+                        {{ form.car_model }}
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>رنگ</label>
+                        {{ form.car_color }}
+                    </div>
+                    <div class="form-group">
+                        <label>انتخاب جای پارک</label>
+                        {{ form.parking_spot }}
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-submit">
+                    <i class="fas fa-check-circle"></i> تایید و ثبت ورود
+                </button>
+            </form>
+        </div>
+
+        <div class="list-card">
+            <div class="list-header">
+                <h3><i class="fas fa-car-side"></i> لیست خودروهای ورودی</h3>
+                <div class="search-box">
+                    <input type="text" id="searchVehicle" placeholder="جستجوی پلاک" onkeyup="filterVehicles()">
+                    <i class="fas fa-search"></i>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="vehicle-table vehicle-table-compact">
+                    <thead>
+                        <tr>
+                            <th class="col-plate">پلاک</th>
+                            <th class="col-type">نوع وسیله</th>
+                            <th class="col-model">مدل خودرو</th>
+                            <th class="col-color">رنگ خودرو</th>
+                        </tr>
+                    </thead>
+                    <tbody id="vehicleTableBody">
+                        <tr>
+                            <td class="col-plate">
+                                <div class="plate-display plate-display-sm">
+                                    <span class="plate-flag">
+                                        <span class="flag-ir">I.R.</span>
+                                        <span class="flag-iran">IRAN</span>
+                                    </span>
+                                    <span class="plate-num two-digit">۴۲</span>
+                                    <span class="plate-letter">ج</span>
+                                    <span class="plate-num three-digit">۳۴۵</span>
+                                    <span class="plate-code">
+                                        <span class="code-num">۶۸</span>
+                                        <span class="code-label">ایران</span>
+                                    </span>
+                                </div>
+                            </td>
+                            <td class="col-type">سواری</td>
+                            <td class="col-model"><strong>سمند LX</strong></td>
+                            <td class="col-color">سفید</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function filterVehicles() {
+        const input = document.getElementById('searchVehicle').value.toLowerCase();
+        const rows = document.querySelectorAll('#vehicleTableBody tr');
+
+        rows.forEach(row => {
+            const text = row.textContent.toLowerCase();
+            row.style.display = text.includes(input) ? '' : 'none';
+        });
+    }
+</script>
+{% endblock %}

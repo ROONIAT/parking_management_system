@@ -8,10 +8,7 @@ urlpatterns = [
     path("dashboard/manager/", views.manager_dashboard, name="manager_dashboard"),
     
     path('operator/dashboard/', views.operator_dashboard, name='operator_dashboard'),
-#    path('operator/entry/', views.register_entry, name='register_entry'),
-#    path('operator/vehicle/add/', views.register_vehicle, name='register_vehicle'),
-#    path('operator/exit/', views.register_exit, name='register_exit'),
-#    path('operator/spots/', views.manage_spots, name='manage_spots'),
+    path('operator/vehicle-entry/', views.vehicle_entry, name='vehicle_entry'),
 
     
 ]
