@@ -1,0 +1,211 @@
+{% extends 'parking/operator/base_operator.html' %}
+{% load static %}
+
+{% block content %}
+<div class="receipt-container">
+  <div class="receipt-card">
+
+    <div class="print-icon-wrapper" onclick="window.print()" title="چاپ رسید">
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+           stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="6 9 6 2 18 2 18 9"></polyline>
+        <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+        <rect x="6" y="14" width="12" height="8"></rect>
+      </svg>
+    </div>
+
+    <div class="receipt-header">
+      <i class="fas fa-parking"></i>
+      <h3>رسید دیجیتال پارکینگ</h3>
+      <p>مجموعه پارکینگ هوشمند</p>
+    </div>
+
+    <div class="receipt-divider"></div>
+
+    <div class="receipt-body">
+      <div class="info-row">
+        <span>شماره پلاک:</span>
+        <strong class="plate-text">{{ record.vehicle.plate_number }}</strong>
+      </div>
+      <div class="info-row">
+        <span>زمان ورود:</span>
+        <span>{{ record.entry_time|date:"H:i - Y/m/d" }}</span>
+      </div>
+      <div class="info-row">
+        <span>زمان خروج:</span>
+        <span>{{ exit_time|date:"H:i - Y/m/d" }}</span>
+      </div>
+      <div class="info-row">
+        <span class="label">مدت توقف:</span>
+        <span class="value">{{ hours }} ساعت و {{ minutes|default:"0" }} دقیقه</span>
+      </div>
+    </div>
+
+    <div class="receipt-divider"></div>
+
+    <div class="total-amount">
+      <span>مبلغ قابل پرداخت:</span>
+      <h2>{{ fee }} ریال</h2>
+    </div>
+
+    <div class="barcode">
+      <div class="barcode-lines"></div>
+    </div>
+
+    <div class="receipt-actions">
+      <form id="exitConfirmForm" method="POST" action="{% url 'operator_exit_checkout' record.id %}">
+        {% csrf_token %}
+        <button id="confirmBtn" type="submit" class="btn-confirm">تأیید خروج و تسویه</button>
+      </form>
+
+      <a href="{% url 'operator_exit_search' %}" class="btn-cancel">بازگشت</a>
+    </div>
+
+  </div>
+</div>
+
+
+<div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true">
+  <div class="toast-title">عملیات</div>
+  <div id="toastMsg" class="toast-msg">...</div>
+</div>
+
+<style>
+  .receipt-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 40px 0;
+  }
+
+  .receipt-card {
+    background: #fff;
+    width: 380px;
+    position: relative;
+    padding: 30px;
+    color: #333;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+    font-family: 'Tahoma', sans-serif;
+  }
+
+  .print-icon-wrapper {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    cursor: pointer;
+    color: #666;
+    transition: color 0.3s ease;
+    padding: 5px;
+    border-radius: 4px;
+  }
+  .print-icon-wrapper:hover { color: #2ecc71; background-color: #f8f9fa; }
+
+  .receipt-header { text-align: center; margin-bottom: 20px; }
+  .receipt-header i { font-size: 40px; color: #2f4254; }
+  .receipt-header h3 { margin: 10px 0 5px; font-size: 1.2rem; }
+  .receipt-divider { border-top: 2px dashed #ccc; margin: 20px 0; }
+  .info-row { display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 0.95rem; }
+  .plate-text { background: #f4f4f4; padding: 2px 8px; border-radius: 4px; border: 1px solid #ddd; }
+  .total-amount { text-align: center; margin-bottom: 20px; }
+  .total-amount h2 { color: #27ae60; font-size: 2rem; margin-top: 5px; }
+  .barcode { text-align: center; margin-bottom: 25px; opacity: 0.7; }
+  .barcode-lines { height: 40px; background: repeating-linear-gradient(90deg, #000, #000 2px, transparent 2px, transparent 4px); margin-bottom: 5px; }
+  .receipt-actions { display: flex; flex-direction: column; gap: 10px; }
+
+  .btn-confirm { background: #27ae60; color: #fff; border: none; padding: 12px; border-radius: 6px; width: 100%; font-weight: bold; cursor: pointer; font-size: 1rem; }
+  .btn-confirm:disabled { opacity: .7; cursor: not-allowed; }
+  .btn-cancel { text-align: center; color: #777; text-decoration: none; font-size: 0.9rem; }
+
+  @media print {
+    body * { visibility: hidden; }
+    .receipt-card, .receipt-card * { visibility: visible; }
+    .receipt-card {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      transform: translateX(-50%);
+      box-shadow: none;
+      border: none;
+    }
+    .print-icon-wrapper, .btn-confirm, .btn-cancel, button, #toast { display: none !important; }
+  }
+
+  .toast{
+    position: fixed;
+    left: 24px;
+    bottom: 24px;
+    width: 320px;
+    background: #111827;
+    color: #fff;
+    border: 1px solid rgba(255,255,255,.12);
+    box-shadow: 0 12px 30px rgba(0,0,0,.35);
+    border-radius: 12px;
+    padding: 14px 14px;
+    z-index: 9999;
+    transform: translateX(-140%);
+    opacity: 0;
+    transition: transform .35s ease, opacity .35s ease;
+    direction: rtl;
+  }
+  .toast.show{ transform: translateX(0); opacity: 1; }
+  .toast-title{ font-weight: 800; margin-bottom: 6px; font-size: 14px; }
+  .toast-msg{ font-size: 13px; opacity: .95; line-height: 1.7; }
+  .toast.success{ border-left: 4px solid #22c55e; }
+  .toast.error{ border-left: 4px solid #ef4444; }
+</style>
+
+<script>
+  const form = document.getElementById('exitConfirmForm');
+  const btn  = document.getElementById('confirmBtn');
+
+  const toast = document.getElementById('toast');
+  const toastMsg = document.getElementById('toastMsg');
+
+  function showToast(message, type='success') {
+    toast.classList.remove('success', 'error');
+    toast.classList.add(type);
+    toastMsg.textContent = message;
+
+    toast.classList.add('show');
+    clearTimeout(window.__toastTimer);
+    window.__toastTimer = setTimeout(() => toast.classList.remove('show'), 3500);
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    btn.disabled = true;
+    btn.textContent = 'در حال ثبت...';
+
+    try {
+      const resp = await fetch(form.action, {
+        method: 'POST',
+        headers: {
+          'X-Requested-With': 'XMLHttpRequest',
+        },
+        body: new FormData(form),
+      });
+
+      const ct = resp.headers.get('content-type') || '';
+      if (!ct.includes('application/json')) {
+        throw new Error('پاسخ سرور JSON نیست (احتمالاً لاگین نیستید یا خطا رخ داده).');
+      }
+
+      const data = await resp.json();
+
+      if (data.ok) {
+        showToast(data.message, 'success');
+        btn.textContent = 'ثبت شد';
+      } else {
+        throw new Error(data.message || 'خطا در ثبت خروج');
+      }
+
+    } catch (err) {
+      showToast(err.message || 'خطای غیرمنتظره', 'error');
+      btn.disabled = false;
+      btn.textContent = 'تأیید خروج و تسویه';
+    }
+  });
+</script>
+{% endblock %}
+

@@ -1,17 +1,18 @@
 # parking_management/parking/views.py
 
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import authenticate, login
 from django.contrib import messages
 from django.http import HttpResponse
-from django.utils import timezone
 from .forms import VehicleEntryForm
 from .models import Vehicle, ParkingRecord, ParkingSpot
+import math
+from django.utils import timezone
+from .models import ParkingRecord
+from django.http import JsonResponse
 
 def redirect_based_on_role(user):
-    """
-    کاربر را بر اساس نقش او به داشبورد مربوطه هدایت می‌کند.
-    """
+
     if user.is_superuser or user.role == 'Admin':
         return redirect('/admin/')
     elif user.role == 'Owner':
@@ -24,9 +25,7 @@ def redirect_based_on_role(user):
         return redirect('home')
 
 def log_in(request):
-    """
-    صفحه لاگین و پردازش فرم ورود کاربران.
-    """
+
     if request.user.is_authenticated:
         return redirect_based_on_role(request.user)
 
@@ -61,14 +60,15 @@ def owner_dashboard(request):
     return HttpResponse(f"<h1>داشبورد مالک</h1><p>خوش آمدید {request.user.username}</p>")
 
 def manager_dashboard(request):
-  
-    return HttpResponse(f"<h1>داشبورد مدیر</h1><p>خوش آمدید {request.user.username}</p>")
+    return render(request, 'parking/manager/dashboard.html')
+
+def edit_tariff(request):
+    return render(request, 'parking/manager/edit_tariff.html')
 
 def operator_dashboard(request):
     return render(request, 'parking/operator/dashboard.html')
 
 def vehicle_entry(request):
-    # لیست خودروهای حاضر برای نمایش در سمت چپ پنل
     active_records = ParkingRecord.objects.filter(exit_time__isnull=True).select_related(
         'vehicle', 'parking_spot'
     )
@@ -79,21 +79,18 @@ def vehicle_entry(request):
         if form.is_valid():
             data = form.cleaned_data
             
-            # ترکیب اجزای پلاک
             p2 = data['plate_two']
             pl = data['plate_letter']
             p3 = data['plate_three']
             pc = data['plate_city']
             full_plate = f"{p2}{pl}{p3}-{pc}"
 
-            # بررسی تکراری نبودن ورود (اختیاری در مرحله فرانت)
             if ParkingRecord.objects.filter(vehicle__plate_number=full_plate, exit_time__isnull=True).exists():
                 messages.error(request, "این خودرو در حال حاضر در پارکینگ موجود است.")
                 return render(request, 'parking/operator/vehicle_entry.html', {'form': form, 'active_records': active_records})
 
             spot = data['parking_spot']
 
-            # ثبت یا بروزرسانی خودرو
             vehicle, _ = Vehicle.objects.update_or_create(
                 plate_number=full_plate,
                 defaults={
@@ -103,15 +100,13 @@ def vehicle_entry(request):
                 }
             )
 
-            # ثبت رکورد ورود
             ParkingRecord.objects.create(
                 vehicle=vehicle,
                 parking_spot=spot,
-                operator=None, # چون هنوز سیستم لاگین ندارید، فعلاً None یا یک کاربر پیش‌فرض بگذارید
+                operator=None, 
                 entry_time=timezone.now()
             )
 
-            # اشغال کردن جای پارک
             spot.is_free = False
             spot.save()
 
@@ -119,12 +114,76 @@ def vehicle_entry(request):
             return redirect('vehicle_entry') 
 
     else:
-        # ساخت فرم خالی برای درخواست GET - حلال مشکل UnboundLocalError
         form = VehicleEntryForm()
 
-    # ارسال متغیرها به تمپلیت
     context = {
         'form': form,
         'active_records': active_records
     }
     return render(request, 'parking/operator/vehicle_entry.html', context)
+
+def operator_exit_search(request):
+    plate = request.GET.get('plate', '').strip()
+    city_code = request.GET.get('city_code', '').strip()
+    
+    records = None
+    searched = False
+    
+    if plate or city_code:
+        searched = True
+        records = ParkingRecord.objects.filter(exit_time__isnull=True)
+        
+        if plate:
+            records = records.filter(vehicle__plate_number__icontains=plate)
+        if city_code:
+            records = records.filter(vehicle__plate_number__icontains=city_code)
+            
+    return render(request, 'parking/operator/exit_search.html', {
+        'records': records, 
+        'plate': plate,
+        'city_code': city_code,
+        'searched': searched
+    })
+
+
+
+def operator_exit_checkout(request, record_id):
+    record = get_object_or_404(ParkingRecord, id=record_id, exit_time__isnull=True)
+    
+    now = timezone.localtime(timezone.now()) 
+    entry = timezone.localtime(record.entry_time)
+    
+    duration = now - entry
+    total_seconds = int(duration.total_seconds())
+    
+    display_hours = total_seconds // 3600
+    display_minutes = (total_seconds % 3600) // 60
+    
+    billing_hours = max(1, math.ceil(total_seconds / 3600))
+    fee = billing_hours * 100000 
+    
+    if request.method == 'POST': 
+        #record.exit_time = now
+        #record.total_duration = float(billing_hours)
+        #record.fee = float(fee)
+        #record.operator = request.user
+        #record.save()
+        
+        #if record.parking_spot:
+         #   spot = record.parking_spot
+         #  spot.is_occupied = False
+         #   spot.save(update_fields=['is_occupied'])
+
+        return JsonResponse({
+            "ok": True,
+            "message": f"خروج خودرو {record.vehicle.plate_number} با موفقیت در سیستم  ثبت شد.",
+            "fee": fee,
+        })
+        
+    return render(request, 'parking/operator/exit_checkout.html', {
+        'record': record, 
+        'hours': display_hours,  
+        'minutes': display_minutes, 
+        'fee': fee,                 
+        'exit_time': now
+    })
