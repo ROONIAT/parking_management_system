@@ -1,0 +1,94 @@
+{% extends 'parking/manager/base_manager.html' %}
+{% block title %}ویرایش تعرفه‌ها{% endblock %}
+
+{% block content %}
+<div class="glass-panel tariff-page">
+
+  <div class="tariff-header">
+    <div>
+      <h1 class="tariff-title">ویرایش تعرفه‌ها</h1>
+      <div class="tariff-subtitle">
+        <i class="fas fa-clock"></i>
+        آخرین بروزرسانی: {{ tariff.last_update|date:"Y/m/d - H:i" }}
+      </div>
+    </div>
+
+    <div class="tariff-actions">
+      <button type="button" class="btn btn-secondary" onclick="resetTariff()">
+        <i class="fas fa-undo"></i>
+        بازگردانی
+      </button>
+
+      <button type="submit" form="tariffForm" class="btn btn-primary">
+        <i class="fas fa-save"></i>
+        ذخیره
+      </button>
+    </div>
+  </div>
+
+  <div class="tariff-current">
+    <div class="chip">
+      <div class="chip-label">ساعت اول</div>
+      <div class="chip-value">{{ tariff.first_hour_rate }} <small>تومان</small></div>
+    </div>
+    <div class="chip">
+      <div class="chip-label">ساعت اضافه</div>
+      <div class="chip-value">{{ tariff.extra_hour_rate }} <small>تومان</small></div>
+    </div>
+    <div class="chip">
+      <div class="chip-label">شبانه روزی</div>
+      <div class="chip-value">{{ tariff.daily_rate }} <small>تومان</small></div>
+    </div>
+  </div>
+
+  <form method="POST" id="tariffForm" class="tariff-card">
+    {% csrf_token %}
+
+    <div class="tariff-grid">
+      <div class="field">
+        <label for="first_hour">نرخ ساعت اول</label>
+        <div class="control">
+          <input type="number" id="first_hour" name="first_hour_rate"
+                 value="{{ tariff.first_hour_rate }}" step="0.01" required>
+          <span class="suffix">تومان</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="extra_hour">نرخ هر ساعت اضافه</label>
+        <div class="control">
+          <input type="number" id="extra_hour" name="extra_hour_rate"
+                 value="{{ tariff.extra_hour_rate }}" step="0.01" required>
+          <span class="suffix">تومان</span>
+        </div>
+      </div>
+
+      <div class="field field-full">
+        <label for="daily_rate">نرخ شبانه‌روزی (حداکثر)</label>
+        <div class="control">
+          <input type="number" id="daily_rate" name="daily_rate"
+                 value="{{ tariff.daily_rate }}" step="0.01" required>
+          <span class="suffix">تومان</span>
+        </div>
+        <div class="hint">پیشنهاد: عددی وارد کنید که سقف هزینه در یک روز را مشخص کند.</div>
+      </div>
+    </div>
+
+  </form>
+
+</div>
+
+<script>
+  const originalValues = {
+    first: "{{ tariff.first_hour_rate }}",
+    extra: "{{ tariff.extra_hour_rate }}",
+    daily: "{{ tariff.daily_rate }}"
+  };
+
+  function resetTariff(){
+    document.getElementById("first_hour").value = originalValues.first;
+    document.getElementById("extra_hour").value = originalValues.extra;
+    document.getElementById("daily_rate").value = originalValues.daily;
+  }
+</script>
+{% endblock %}
