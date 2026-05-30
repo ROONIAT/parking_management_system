@@ -1,0 +1,29 @@
+{% extends 'parking/owner/base_owner.html' %}
+{% block title %}
+داشبورد مالک
+{% endblock %}
+{% block content %}
+<div class="glass-panel owner-dashboard-panel">
+    <h1>مالک عزیز خوش آمدید</h1>
+    <p>در این بخش می‌توانید خلاصه وضعیت و گزارش‌های اصلی را مشاهده کنید.</p>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <i class="fas fa-car"></i>
+            <span class="stat-number">0</span>
+            <span class="stat-label">خودروهای داخل پارکینگ</span>
+        </div>
+        <div class="stat-card">
+            <i class="fas fa-coins"></i>
+            <span class="stat-number">0</span>
+            <span class="stat-label">درآمد امروز (تومان)</span>
+        </div>
+        <div class="stat-card">
+            <i class="fas fa-bar-chart"></i>
+            <span class="stat-number">0%</span>
+            <span class="stat-label">درصد اشغال فضا</span>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

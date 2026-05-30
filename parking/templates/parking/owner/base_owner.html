@@ -1,0 +1,177 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سیستم پارکینگ | {% block title %}{% endblock %}</title>
+
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/sahel-font@v3.4.0/dist/font-face.css" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'parking/css/manager.css' %}">
+    <link rel="stylesheet" href="{% static 'parking/css/owner.css' %}">
+</head>
+<body class="owner-body-fix">
+    <div class="dashboard-container">
+
+        <button class="sidebar-toggle" type="button" aria-label="باز و بسته کردن سایدبار">
+            <i class="fas fa-bars"></i>
+        </button>
+
+        <div class="sidebar-overlay" aria-hidden="true"></div>
+
+        <aside class="sidebar" id="ownerSidebar">
+            <div class="sidebar-header">
+                <i class="fas fa-parking"></i>
+                <h2>پنل مالک</h2>
+            </div>
+
+            <nav class="nav-menu">
+                <ul class="nav-list">
+                    <li class="nav-item">
+                        <a href="{% url 'owner_dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'owner_dashboard' %}active{% endif %}">
+                            <i class="fas fa-home"></i>
+                            <span>داشبورد</span>
+                        </a>
+                    </li>
+
+                    <li class="nav-item has-submenu">
+                        <button type="button" class="nav-link submenu-toggle" aria-expanded="false">
+                            <i class="fas fa-chart-line"></i>
+                            <span>گزارش تردد</span>
+                            <i class="fas fa-chevron-down submenu-caret"></i>
+                        </button>
+
+                        <ul class="submenu">
+                            <li>
+                                <a href="{% url 'vehicle_traffic_report' %}" class="nav-link sub-link{% if request.resolver_match.url_name == 'vehicle_traffic_report' %}active{% endif %}">
+                                    <i class="fas fa-car"></i>
+                                    <span>بر اساس نوع خودرو</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{% url 'time_traffic_report' %}" class="nav-link sub-link{% if request.resolver_match.url_name == 'time_traffic_report' %}active{% endif %}">
+                                    <i class="fas fa-calendar-alt"></i>
+                                    <span>بر اساس بازه زمانی</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+
+                    <li class="nav-item">
+                        <a href="{% url 'revenue_report' %}" class="nav-link {% if request.resolver_match.url_name == 'revenue_report' %}active{% endif %}">
+                            <i class="fas fa-coins"></i>
+                            <span>گزارش درآمد</span>
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a href="{% url 'entry_exit_report' %}" class="nav-link {% if request.resolver_match.url_name == 'entry_exit_report' %}active{% endif %}">
+                            <i class="fas fa-sign-in-alt"></i>
+                            <span>گزارش تعداد ورودی/خروجی</span>
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a href="{% url 'occupancy_report' %}" class="nav-link {% if request.resolver_match.url_name == 'occupancy_report' %}active{% endif %}">
+                            <i class="fas fa-bar-chart"></i>
+                            <span>گزارش اشغال فضا</span>
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a href="{% url 'operator_report' %}" class="nav-link {% if request.resolver_match.url_name == 'operator_report' %}active{% endif %}">
+                            <i class="fas fa-user-cog"></i>
+                            <span>گزارش عملکرد اپراتورها</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
+            <div class="sidebar-footer">
+                <a href="#" class="nav-link logout-link">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>خروج</span>
+                </a>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <section class="content-body">
+                {% block content %}{% endblock %}
+            </section>
+        </main>
+    </div>
+
+    <script>
+        (function() {
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', initOwnerSidebar);
+            } else {
+                initOwnerSidebar();
+            }
+
+            function initOwnerSidebar() {
+                const body = document.body;
+                const toggleBtn = document.querySelector('.sidebar-toggle');
+                
+                if (!toggleBtn) {
+                    console.warn('دکمه سایدبار پیدا نشد');
+                    return;
+                }
+
+                function toggleSidebar() {
+                    body.classList.toggle('sidebar-collapsed');
+                    const isCollapsed = body.classList.contains('sidebar-collapsed');
+                    localStorage.setItem('ownerSidebarCollapsed', isCollapsed);
+                }
+
+                toggleBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    toggleSidebar();
+                });
+
+                const savedState = localStorage.getItem('ownerSidebarCollapsed');
+                if (savedState === 'true') {
+                    body.classList.add('sidebar-collapsed');
+                }
+
+                document.addEventListener('keydown', function(e) {
+                    if (e.key === 'Escape' && !body.classList.contains('sidebar-collapsed')) {
+                        body.classList.add('sidebar-collapsed');
+                        localStorage.setItem('ownerSidebarCollapsed', true);
+                    }
+                });
+
+                const overlay = document.querySelector('.sidebar-overlay');
+                if (overlay) {
+                    overlay.addEventListener('click', function() {
+                        if (!body.classList.contains('sidebar-collapsed')) {
+                            body.classList.add('sidebar-collapsed');
+                            localStorage.setItem('ownerSidebarCollapsed', true);
+                        }
+                    });
+                }
+
+
+                const submenuToggles = document.querySelectorAll('.submenu-toggle');
+                
+                submenuToggles.forEach(toggle => {
+                    toggle.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        const isExpanded = this.getAttribute('aria-expanded') === 'true';
+                        this.setAttribute('aria-expanded', !isExpanded);
+                        
+                        const submenu = this.parentElement.querySelector('.submenu');
+                        if (submenu) {
+                            submenu.classList.toggle('show');
+                        }
+                    });
+                });
+            }
+        })();
+    </script>
+</body>
+</html>

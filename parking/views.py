@@ -53,10 +53,6 @@ def log_in(request):
 def home(request):
     return HttpResponse("<h1>صفحه اصلی</h1><p>کاربر لاگین نکرده است.</p>")
 
-def owner_dashboard(request):
-
-    return HttpResponse(f"<h1>داشبورد مالک</h1><p>خوش آمدید {request.user.username}</p>")
-
 def manager_dashboard(request):
     return render(request, 'parking/manager/dashboard.html')
 
@@ -231,4 +227,25 @@ def operator_traffic_history(request):
         "history": history,
         "history_test": None,
     })
+
+def owner_dashboard(request):
+    return render(request, 'parking/owner/dashboard.html')
+
+def vehicle_traffic_report(request):
+    return render(request, 'parking/owner/vehicle_traffic_report.html')
+
+def time_traffic_report(request):
+    return render(request, 'parking/owner/time_traffic_report.html')
+
+def revenue_report(request):
+    return render(request, 'parking/owner/revenue_report.html')
+
+def operator_report(request):
+    return render(request, 'parking/owner/operator_report.html')
+
+def occupancy_report(request):
+    return render(request, 'parking/owner/occupancy_report.html')
+
+def entry_exit_report(request):
+    return render(request, 'parking/owner/entry_exit_report.html')
 
