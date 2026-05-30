@@ -23,7 +23,7 @@ urlpatterns = [
     path("owner/report/revenue", views.revenue_report, name="revenue_report" ),
     path("owner/report/operator", views.operator_report, name="operator_report" ),
     path("owner/report/ocuppancy", views.occupancy_report, name="occupancy_report" ),
-    path("owner/report/entryexit", views.entry_exit_report, name="entry_exit_report" ),  
+    path("owner/report/entry-exit", views.entry_exit_report, name="entry_exit_report" ),  
 ]
 
 

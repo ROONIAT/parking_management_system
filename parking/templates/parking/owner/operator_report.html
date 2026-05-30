@@ -1,0 +1,69 @@
+{% extends 'parking/owner/base_owner.html' %}
+{% block title %}
+گزارش عملکرد اپراتورها
+{% endblock %}
+{% block content %}
+<div class="glass-panel owner-dashboard-panel">
+    <div class="report-header">
+        <h1>گزارش عملکرد اپراتورها</h1>
+        <p>ارزیابی عملکرد پرسنل پارکینگ</p>
+    </div>
+
+    <div class="report-filters">
+        <div class="filter-group">
+            <label>نوع گزارش:</label>
+            <div class="period-buttons">
+                <a href="?period=daily" class="period-btn active">روزانه</a>
+                <a href="?period=weekly" class="period-btn">هفتگی</a>
+                <a href="?period=monthly" class="period-btn">ماهانه</a>
+            </div>
+        </div>
+        <div class="filter-group">
+            <label>بازه زمانی:</label>
+            <input type="text" class="filter-input" placeholder="۱۴۰۳/۰۹/۰۱ - ۱۴۰۳/۰۹/۰۷">
+        </div>
+        <button class="filter-btn">اعمال</button>
+    </div>
+
+    <div class="chart-container">
+        <h3>مقایسه عملکرد اپراتورها</h3>
+        <div class="operator-chart">
+            {% for op in performance_data %}
+            <div class="operator-row">
+                <span class="operator-name">{{ op.name }}</span>
+                <div class="operator-stats">
+                    <span>{{ op.count }} تردد</span>
+                    <span>{{ op.hours }} ساعت</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="report-table-container">
+        <h3>جزئیات عملکرد</h3>
+        <div class="table-wrapper">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>اپراتور</th>
+                        <th>تعداد شیفت</th>
+                        <th>ساعت کاری</th>
+                        <th>تعداد تردد</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for op in table_data %}
+                    <tr>
+                        <td><strong>{{ op.name }}</strong></td>
+                        <td>{{ op.shifts }}</td>
+                        <td>{{ op.hours }}</td>
+                        <td>{{ op.count }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

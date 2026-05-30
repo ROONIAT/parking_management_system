@@ -1,0 +1,73 @@
+{% extends 'parking/owner/base_owner.html' %}
+{% block title %}
+گزارش اشغال فضا
+{% endblock %}
+{% block content %}
+<div class="glass-panel owner-dashboard-panel">
+    <div class="report-header">
+        <h1>گزارش اشغال فضا</h1>
+        <p>وضعیت اشغال پارکینگ در ساعات مختلف</p>
+    </div>
+
+    <div class="report-filters">
+        <div class="filter-group">
+            <label>نوع گزارش:</label>
+            <div class="period-buttons">
+                <a href="?period=daily" class="period-btn active">روزانه</a>
+                <a href="?period=weekly" class="period-btn">هفتگی</a>
+                <a href="?period=monthly" class="period-btn">ماهانه</a>
+            </div>
+        </div>
+        <div class="filter-group">
+            <label>بازه زمانی:</label>
+            <input type="text" class="filter-input" placeholder="۱۴۰۳/۰۹/۰۱ - ۱۴۰۳/۰۹/۰۷">
+        </div>
+        <button class="filter-btn">اعمال</button>
+    </div>
+
+    <div class="chart-container">
+        <h3>درصد اشغال در ساعات مختلف</h3>
+        <div class="occupancy-chart">
+            {% for item in occupancy_data %}
+            <div class="hour-row">
+                <span class="hour-label">{{ item.hour }}</span>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: {{ item.percent }}%;">{{ item.percent }}%</div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="report-table-container">
+        <h3>جزئیات اشغال روزانه</h3>
+        <div class="table-wrapper">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>تاریخ</th>
+                        <th>حداکثر اشغال</th>
+                        <th>حداقل اشغال</th>
+                        <th>ساعت اوج</th>
+                        <th>تعداد خودرو</th>
+                        <th>تعداد موتور</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in table_data %}
+                    <tr>
+                        <td>{{ item.date }}</td>
+                        <td>{{ item.max_occupancy }}%</td>
+                        <td>{{ item.min_occupancy }}%</td>
+                        <td>{{ item.avg_occupancy }}%</td>
+                        <td>{{ item.peak_hour }}</td>
+                        <td>{{ item.car_count }}</td>
+                        <td>{{ item.motor_count }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,73 @@
+{% extends 'parking/owner/base_owner.html' %}
+{% block title %}
+گزارش درآمد
+{% endblock %}
+{% block content %}
+<div class="glass-panel owner-dashboard-panel">
+    <div class="report-header">
+        <p>
+            <br>
+            <h1>گزارش درآمد</h1>
+        </p>
+        <p>مشاهده درآمد حاصل از پارکینگ در بازه‌های زمانی مختلف</p>
+    </div>
+
+    <div class="report-filters">
+        <div class="filter-group">
+            <label>نوع گزارش:</label>
+            <div class="period-buttons">
+                <a href="?period=daily" class="period-btn active">روزانه</a>
+                <a href="?period=weekly" class="period-btn">هفتگی</a>
+                <a href="?period=monthly" class="period-btn">ماهانه</a>
+            </div>
+        </div>
+        <div class="filter-group">
+            <label>بازه زمانی:</label>
+            <input type="text" class="filter-input" placeholder="۱۴۰۳/۰۹/۰۱ - ۱۴۰۳/۰۹/۰۷">
+        </div>
+        <button class="filter-btn">اعمال</button>
+    </div>
+
+    <div class="chart-container">
+        <h3>روند درآمد</h3>
+        <div class="simple-bar-chart">
+            {% for day in revenue_data %}
+            <div class="bar-item" style="height: {{ day.percentage }}px;">
+                <span>{{ day.value }}</span>
+                <span class="bar-label">{{ day.label }}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="report-table-container">
+        <h3>جزئیات درآمد</h3>
+        <div class="table-wrapper">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>تاریخ</th>
+                        <th>تعداد خودرو</th>
+                        <th>تعداد موتور</th>
+                        <th>درآمد خودرو</th>
+                        <th>درآمد موتور</th>
+                        <th>درآمد کل</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in table_data %}
+                    <tr>
+                        <td>{{ item.date }}</td>
+                        <td>{{ item.car_count }}</td>
+                        <td>{{ item.motor_count }}</td>
+                        <td>{{ item.car_revenue }}</td>
+                        <td>{{ item.motor_revenue }}</td>
+                        <td class="highlight">{{ item.total_revenue }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

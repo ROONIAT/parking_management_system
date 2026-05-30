@@ -1,0 +1,75 @@
+{% extends 'parking/owner/base_owner.html' %}
+{% block title %}
+گزارش ورودی و خروجی
+{% endblock %}
+{% block content %}
+<div class="glass-panel owner-dashboard-panel">
+    <div class="report-header">
+        <h1>گزارش ورودی و خروجی</h1>
+        <p>آمار تردد خودروها و موتورسیکلت‌ها</p>
+    </div>
+
+    <div class="report-filters">
+        <div class="filter-group">
+            <label>نوع گزارش:</label>
+            <div class="period-buttons">
+                <a href="?period=daily" class="period-btn active">روزانه</a>
+                <a href="?period=weekly" class="period-btn">هفتگی</a>
+                <a href="?period=monthly" class="period-btn">ماهانه</a>
+            </div>
+        </div>
+        <div class="filter-group">
+            <label>بازه زمانی:</label>
+            <input type="text" class="filter-input" placeholder="۱۴۰۳/۰۹/۰۱ - ۱۴۰۳/۰۹/۰۷">
+        </div>
+        <button class="filter-btn">اعمال</button>
+    </div>
+
+    <div class="chart-container">
+        <h3>مقایسه ورودی و خروجی</h3>
+        <div class="comparison-chart">
+            {% for item in chart_data %}
+            <div class="chart-row">
+                <span class="chart-label">{{ item.label }}</span>
+                <div class="chart-bars">
+                    <div class="bar-in" style="width: {{ item.in_percent }}px;">{{ item.entry }}</div>
+                    <div class="bar-out" style="width: {{ item.out_percent }}px;">{{ item.exit }}</div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="report-table-container">
+        <h3>جزئیات روزانه</h3>
+        <div class="table-wrapper">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>تاریخ</th>
+                        <th>ورودی خودرو</th>
+                        <th>خروجی خودرو</th>
+                        <th>ورودی موتور</th>
+                        <th>خروجی موتور</th>
+                        <th>کل ورودی</th>
+                        <th>کل خروجی</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in table_data %}
+                    <tr>
+                        <td>{{ item.date }}</td>
+                        <td>{{ item.car_in }}</td>
+                        <td>{{ item.car_out }}</td>
+                        <td>{{ item.motor_in }}</td>
+                        <td>{{ item.motor_out }}</td>
+                        <td>{{ item.total_in }}</td>
+                        <td>{{ item.total_out }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
