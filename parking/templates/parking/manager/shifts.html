@@ -1,0 +1,241 @@
+{% extends "parking/manager/base_manager.html" %}
+{% load static %}
+
+{% block title %}مدیریت شیفت اپراتورها{% endblock %}
+
+{% block content %}
+<div class="glass-panel shift-page">
+
+  <div class="tariff-history-header">
+    <div class="tariff-history-title-box">
+      <h1>مدیریت شیفت اپراتورها</h1>
+      <p>مشاهده، جستجو، ویرایش و افزودن شیفت‌های اپراتورها</p>
+    </div>
+
+    <div class="tariff-history-actions">
+      <button type="button" class="btn btn-primary" id="addShiftBtn">
+        <i class="fas fa-plus"></i>
+        افزودن شیفت جدید
+      </button>
+    </div>
+  </div>
+
+  <div class="tariff-history-summary">
+    <div class="chip">
+      <span class="chip-label">کل شیفت‌ها</span>
+      <span class="chip-value" id="totalShifts">0</span>
+    </div>
+
+    <div class="chip">
+      <span class="chip-label">برنامه‌ریزی شده</span>
+      <span class="chip-value" style="color:#f39c12" id="scheduledCount">0</span>
+    </div>
+
+    <div class="chip">
+      <span class="chip-label">فعال</span>
+      <span class="chip-value" style="color:#2ecc71" id="activeCount">0</span>
+    </div>
+
+    <div class="chip">
+      <span class="chip-label">پایان‌یافته</span>
+      <span class="chip-value" style="color:#95a5a6" id="finishedCount">0</span>
+    </div>
+  </div>
+
+  <div class="tariff-history-card">
+    <div class="tariff-history-card-head">
+      <div class="card-title">
+        <i class="fas fa-user-clock"></i>
+        <span>لیست شیفت‌ها</span>
+      </div>
+
+      <div class="shift-actions-wrapper">
+        <input
+          type="text"
+          id="searchInput"
+          placeholder="جستجوی نام اپراتور..."
+          class="search-field"
+        />
+
+        <select id="statusSelect" class="filter-select">
+          <option value="all">همه وضعیت‌ها</option>
+          <option value="Scheduled">برنامه‌ریزی شده</option>
+          <option value="Active">فعال</option>
+          <option value="Finished">پایان‌یافته</option>
+        </select>
+
+        <button id="resetBtn" type="button" class="btn btn-secondary">
+          <i class="fas fa-sync-alt"></i>
+          بازنشانی
+        </button>
+      </div>
+    </div>
+
+    <div class="tariff-history-table-wrap">
+      <table class="tariff-history-table">
+        <thead>
+          <tr>
+            <th style="width: 60px;">ردیف</th>
+            <th>اپراتور</th>
+            <th style="width: 120px;">شروع</th>
+            <th style="width: 120px;">پایان</th>
+            <th style="width: 130px;">وضعیت</th>
+            <th style="width: 140px;">عملیات</th>
+          </tr>
+        </thead>
+
+        <tbody id="shiftsTableBody">
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tariff-history-pagination">
+      <div class="pagination-info">
+        نمایش <span id="startRange">0</span> - <span id="endRange">0</span> از
+        <span id="totalCount">0</span>
+      </div>
+
+      <div class="pagination-actions">
+        <span class="disabled">قبلی</span>
+        <a href="#" class="active">1</a>
+        <span class="disabled">بعدی</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  let shiftsData = [
+    { id: 1, operator: "رضا محمدی", start: "08:00", end: "16:00", status: "Scheduled" },
+    { id: 2, operator: "سارا احمدی", start: "16:00", end: "00:00", status: "Active" },
+    { id: 3, operator: "علی کریمی", start: "00:00", end: "08:00", status: "Finished" },
+    { id: 4, operator: "مریم حسینی", start: "09:00", end: "17:00", status: "Scheduled" },
+    { id: 5, operator: "حسین نوری", start: "17:00", end: "01:00", status: "Active" },
+  ];
+
+  function updateStats() {
+    document.getElementById("totalShifts").innerText = shiftsData.length;
+    document.getElementById("scheduledCount").innerText = shiftsData.filter(
+      s => s.status === "Scheduled"
+    ).length;
+    document.getElementById("activeCount").innerText = shiftsData.filter(
+      s => s.status === "Active"
+    ).length;
+    document.getElementById("finishedCount").innerText = shiftsData.filter(
+      s => s.status === "Finished"
+    ).length;
+  }
+
+  function statusView(status) {
+    if (status === "Scheduled") {
+      return { text: "برنامه‌ریزی شده", cls: "status-scheduled" };
+    }
+    if (status === "Active") {
+      return { text: "فعال", cls: "status-active" };
+    }
+    return { text: "پایان‌یافته", cls: "status-finished" };
+  }
+
+  function renderTable() {
+    const searchTerm = document.getElementById("searchInput").value.trim().toLowerCase();
+    const statusFilter = document.getElementById("statusSelect").value;
+
+    const filtered = shiftsData.filter(shift => {
+      const matchSearch = shift.operator.toLowerCase().includes(searchTerm);
+      const matchStatus = statusFilter === "all" || shift.status === statusFilter;
+      return matchSearch && matchStatus;
+    });
+
+    const tbody = document.getElementById("shiftsTableBody");
+
+    if (filtered.length === 0) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="6" class="empty-state">هیچ شیفتی یافت نشد</td>
+        </tr>
+      `;
+      document.getElementById("totalCount").innerText = "0";
+      document.getElementById("startRange").innerText = "0";
+      document.getElementById("endRange").innerText = "0";
+      return;
+    }
+
+    tbody.innerHTML = filtered.map((shift, idx) => {
+      const st = statusView(shift.status);
+      return `
+        <tr>
+          <td class="muted">${idx + 1}</td>
+          <td>${shift.operator}</td>
+          <td>${shift.start}</td>
+          <td>${shift.end}</td>
+          <td><span class="status-badge ${st.cls}">${st.text}</span></td>
+          <td>
+            <button class="btn btn-secondary shift-edit-btn" onclick="editShift(${shift.id})">
+              <i class="fas fa-pen"></i>
+              ویرایش
+            </button>
+          </td>
+        </tr>
+      `;
+    }).join("");
+
+    document.getElementById("totalCount").innerText = filtered.length;
+    document.getElementById("startRange").innerText = filtered.length ? "1" : "0";
+    document.getElementById("endRange").innerText = filtered.length;
+  }
+
+  function editShift(id) {
+    const shift = shiftsData.find(item => item.id === id);
+    if (!shift) return;
+
+    const newStart = prompt(`ساعت شروع جدید برای ${shift.operator} را وارد کنید:`, shift.start);
+    if (newStart === null) return;
+
+    const newEnd = prompt(`ساعت پایان جدید برای ${shift.operator} را وارد کنید:`, shift.end);
+    if (newEnd === null) return;
+
+    shift.start = newStart;
+    shift.end = newEnd;
+
+    renderTable();
+  }
+
+  document.getElementById("addShiftBtn").addEventListener("click", function () {
+    const operator = prompt("نام اپراتور را وارد کنید:");
+    if (!operator) return;
+
+    const start = prompt("ساعت شروع شیفت را وارد کنید:", "08:00");
+    if (!start) return;
+
+    const end = prompt("ساعت پایان شیفت را وارد کنید:", "16:00");
+    if (!end) return;
+
+    const status = prompt("وضعیت شیفت را وارد کنید: Scheduled / Active / Finished", "Scheduled");
+    if (!status) return;
+
+    shiftsData.push({
+      id: Date.now(),
+      operator,
+      start,
+      end,
+      status
+    });
+
+    updateStats();
+    renderTable();
+  });
+
+  document.getElementById("searchInput").addEventListener("input", renderTable);
+  document.getElementById("statusSelect").addEventListener("change", renderTable);
+
+  document.getElementById("resetBtn").addEventListener("click", function () {
+    document.getElementById("searchInput").value = "";
+    document.getElementById("statusSelect").value = "all";
+    renderTable();
+  });
+
+  updateStats();
+  renderTable();
+</script>
+{% endblock %}
