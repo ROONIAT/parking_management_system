@@ -1,0 +1,213 @@
+{% extends "parking/operator/base_operator.html" %}
+{% load static %}
+
+{% block content %}
+
+<style>
+    
+    .custom-container {
+        width: 100% !important;
+        padding-left: 20px;
+        padding-right: 20px;
+        margin-top: 20px !important; 
+        margin-bottom: auto !important; 
+        align-self: flex-start !important; 
+    }
+
+    
+    .traffic-card {
+        background-color: #2c3e50 !important;
+        border-radius: 15px !important;
+        border: none !important;
+        width: 100% !important;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3) !important; 
+    }
+
+    .traffic-card-header { 
+        background-color: #1a252f !important;
+        color: #ecf0f1 !important;
+        border-bottom: 2px solid #34495e !important;
+        padding: 18px 15px !important;
+        border-radius: 15px 15px 0 0 !important; 
+    }
+
+    .traffic-table {
+        width: 100% !important;
+        table-layout: fixed;
+        margin-bottom: 0 !important; 
+    }
+
+    .traffic-table th, .traffic-table td {
+        width: 12.5%; 
+        padding: 15px 5px !important;
+        vertical-align: middle !important;
+        word-wrap: break-word;
+    }
+
+    .traffic-table thead th {
+        background-color: #1a252f !important;
+        color: #ecf0f1 !important;
+        border-bottom: 2px solid #34495e !important;
+        font-weight: bold;
+    }
+
+   
+    .traffic-table tbody tr:hover td {
+        background-color: #34495e !important;
+    }
+
+    .traffic-badge {
+        font-size: 0.9rem !important;
+        padding: 8px 12px !important;
+        border-radius: 6px !important;
+        font-weight: normal;
+    }
+    
+    .text-info-custom { 
+        color: #3498db !important;
+        font-family: 'monospace', sans-serif;
+    }
+
+    .text-warning-custom { 
+        color: #f39c12 !important; 
+        font-family: 'monospace', sans-serif;
+    }
+    
+    .text-success-custom { 
+        color: #2ecc71 !important; 
+        font-weight: bold;
+    }
+
+    .search-container {
+        display: flex;
+        align-items: center;
+        gap: 8px; 
+        background-color: #2c3e50 !important; 
+        border: 1px solid #4a6278;
+        border-radius: 20px; 
+        padding: 0 15px; 
+        height: 38px; 
+        width: 250px;
+        transition: all 0.3s ease;
+    }
+
+    .search-container:focus-within {
+        border-color: #3498db;
+        box-shadow: 0 0 8px rgba(52, 152, 219, 0.4); 
+    }
+
+    .search-icon {
+        color: #95a5a6;
+        font-size: 0.95rem;
+        flex-shrink: 0;
+    }
+
+    .search-input {
+        flex: 1;
+        width: 100%;
+        height: 100%;
+        background: transparent !important;
+        border: none !important;
+        outline: none !important;
+        color: white !important;
+        font-size: 0.9rem;
+        padding: 0;
+        margin: 0;
+    }
+
+    .search-input::placeholder {
+        color: #95a5a6 !important;
+    }
+
+    .search-input:-webkit-autofill,
+    .search-input:-webkit-autofill:hover,
+    .search-input:-webkit-autofill:focus {
+        -webkit-box-shadow: 0 0 0px 1000px #2c3e50 inset !important;
+        -webkit-text-fill-color: white !important;
+        transition: background-color 5000s ease-in-out 0s;
+    }
+
+</style>
+
+<div class="custom-container">
+    <div class="card traffic-card">
+        <div class="traffic-card-header d-flex justify-content-between align-items-center">
+
+            <form method="GET" class="search-form m-0">
+                <div class="search-container">
+                    <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                    <input type="text" name="plate_number" value="{{ plate_number|default:'' }}" 
+                           placeholder="جستجو..." class="search-input">
+                </div>
+            </form>
+        </div>
+
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table traffic-table text-center">
+                    <thead>
+                        <tr>
+                            <th>ردیف</th>
+                            <th>پلاک</th>
+                            <th>نوع وسیله</th>
+                            <th>رنگ</th>
+                            <th>مدل</th>
+                            <th>زمان ورود</th>
+                            <th>زمان خروج</th>
+                            <th>هزینه پرداخت شده</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        
+                    {% if history %}
+                        
+                        {% for record in history %}
+                        <tr>
+                            <td>{{ forloop.revcounter }}</td>
+                            <td><span class="badge bg-secondary traffic-badge">{{ record.plate_number }}</span></td>
+                            <td>{{ record.vehicle_type }}</td>
+                            <td>{{ record.color }}</td>
+                            <td>{{ record.model_name }}</td>
+                            <td class="text-info-custom">{{ record.entry_time|date:"H:i - Y/m/d" }}</td>
+                            <td class="text-warning-custom">
+                                {% if record.exit_time %}
+                                    {{ record.exit_time|date:"H:i - Y/m/d" }}
+                                {% else %}
+                                    در پارکینگ
+                                {% endif %}
+                            </td>
+                            <td class="text-success-custom">{{ record.fee_paid }} تومان</td>
+                        </tr>
+                        {% endfor %}
+
+                    {% elif history_test %}
+                        {% for record in history_test %}
+                        <tr class="table-info">
+                            <td>تست</td>
+                            <td><span class="badge bg-primary traffic-badge">{{ record.plate_number }}</span></td>
+                            <td>{{ record.vehicle_type }}</td>
+                            <td>{{ record.color }}</td>
+                            <td>{{ record.model_name }}</td>
+                            <td class="text-info-custom">{{ record.entry_time|date:"H:i - Y/m/d" }}</td>
+                            <td class="text-warning-custom">
+                                {% if record.exit_time %}
+                                    {{ record.exit_time|date:"H:i - Y/m/d" }}
+                                {% else %}
+                                    در پارکینگ
+                                {% endif %}
+                            </td>
+                            <td class="text-success-custom">{{ record.fee_paid }} تومان</td>
+                        </tr>
+                        {% endfor %}
+                    {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+
+
+
