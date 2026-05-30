@@ -167,3 +167,411 @@
     max-width: 1200px !important;
     width: 100% !important;
 }
+
+/* ============================================
+   TRAFFIC REPORT PAGES STYLES 
+   ============================================ */
+
+
+.report-header {
+    margin-bottom: 30px;
+}
+
+.report-header h1 {
+    font-size: 1.8rem;
+    margin-bottom: 10px;
+}
+
+.report-header p {
+    color: #bdc3c7;
+    font-size: 0.95rem;
+}
+
+
+.report-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    background: rgba(255, 255, 255, 0.05);
+    padding: 20px;
+    border-radius: 16px;
+    margin-bottom: 30px;
+    align-items: flex-end;
+}
+
+.filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.filter-group label {
+    color: #bdc3c7;
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+.filter-input {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    padding: 10px 15px;
+    border-radius: 10px;
+    color: white;
+    font-family: 'Sahel', sans-serif;
+    font-size: 0.9rem;
+    transition: all 0.3s ease;
+}
+
+.filter-input:focus {
+    outline: none;
+    border-color: #f39c12;
+    background: rgba(255, 255, 255, 0.15);
+}
+
+.filter-input option {
+    background: #1e2b37;
+}
+
+.filter-btn, .export-btn {
+    padding: 10px 25px;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    font-family: 'Sahel', sans-serif;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.3s ease;
+}
+
+.filter-btn {
+    background: #f39c12;
+    color: #1e2b37;
+    font-weight: bold;
+}
+
+.filter-btn:hover {
+    background: #e67e22;
+    transform: translateY(-2px);
+}
+
+.export-btn {
+    background: rgba(46, 204, 113, 0.2);
+    color: #2ecc71;
+    border: 1px solid #2ecc71;
+}
+
+.export-btn:hover {
+    background: rgba(46, 204, 113, 0.3);
+    transform: translateY(-2px);
+}
+
+
+.chart-container {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 30px;
+}
+
+.chart-header h3 {
+    color: white;
+    margin-bottom: 20px;
+}
+
+.pie-chart-placeholder {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 40px;
+}
+
+.pie-chart {
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    position: relative;
+    background: #2c3e50;
+    overflow: hidden;
+}
+
+.pie-segment {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+}
+
+.car-segment {
+    background: conic-gradient(#3498db 0deg calc(var(--percentage) * 3.6deg), transparent calc(var(--percentage) * 3.6deg) 360deg);
+}
+
+.motorcycle-segment {
+    background: conic-gradient(#e74c3c 0deg calc(var(--percentage) * 3.6deg), transparent calc(var(--percentage) * 3.6deg) 360deg);
+}
+
+.pie-center {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 100px;
+    height: 100px;
+    background: #2c5364;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: white;
+    font-size: 0.9rem;
+}
+
+.chart-legend {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: white;
+}
+
+.legend-color {
+    width: 20px;
+    height: 20px;
+    border-radius: 4px;
+}
+
+.car-color {
+    background: #3498db;
+}
+
+.motorcycle-color {
+    background: #e74c3c;
+}
+
+
+.report-table-container {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 16px;
+    padding: 20px;
+}
+
+.table-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.table-header h3 {
+    color: white;
+    margin: 0;
+}
+
+.table-controls {
+    display: flex;
+    gap: 10px;
+}
+
+.table-search {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    padding: 8px 15px;
+    border-radius: 10px;
+    color: white;
+    font-family: 'Sahel', sans-serif;
+}
+
+.table-search::placeholder {
+    color: #bdc3c7;
+}
+
+.table-rows-per-page {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    padding: 8px 15px;
+    border-radius: 10px;
+    color: white;
+    font-family: 'Sahel', sans-serif;
+    cursor: pointer;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    color: white;
+}
+
+.data-table th,
+.data-table td {
+    padding: 12px 15px;
+    text-align: right;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.data-table th {
+    background: rgba(243, 156, 18, 0.15);
+    color: #f39c12;
+    font-weight: 600;
+}
+
+.data-table tr:hover {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.vehicle-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+}
+
+.car-badge {
+    background: rgba(52, 152, 219, 0.2);
+    color: #3498db;
+}
+
+.motorcycle-badge {
+    background: rgba(231, 76, 60, 0.2);
+    color: #e74c3c;
+}
+
+
+.pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.page-btn {
+    background: rgba(255, 255, 255, 0.1);
+    border: none;
+    padding: 8px 15px;
+    border-radius: 8px;
+    color: white;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.page-btn:hover:not(:disabled) {
+    background: #f39c12;
+    transform: translateY(-2px);
+}
+
+.page-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.page-numbers {
+    display: flex;
+    gap: 5px;
+}
+
+.page-num {
+    width: 35px;
+    height: 35px;
+    border: none;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.page-num:hover {
+    background: rgba(243, 156, 18, 0.5);
+}
+
+.page-num.active {
+    background: #f39c12;
+    color: #1e2b37;
+    font-weight: bold;
+}
+
+
+@media (max-width: 768px) {
+    .report-filters {
+        flex-direction: column;
+    }
+    
+    .filter-group {
+        width: 100%;
+    }
+    
+    .filter-btn, .export-btn {
+        width: 100%;
+        justify-content: center;
+    }
+    
+    .table-header {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .table-controls {
+        flex-direction: column;
+    }
+    
+    .stats-summary {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+.bar-chart-wrapper {
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 16px;
+    padding: 20px;
+    margin-top: 10px;
+}
+
+canvas {
+    max-width: 100%;
+    height: auto;
+}
+
+
+.data-table td:nth-child(4),
+.data-table td:nth-child(5),
+.data-table td:nth-child(6) {
+    direction: ltr;
+    text-align: right;
+}
+
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+}
+
+.badge.car {
+    background: rgba(52, 152, 219, 0.2);
+    color: #3498db;
+}
+
+.badge.motorcycle {
+    background: rgba(231, 76, 60, 0.2);
+    color: #e74c3c;
+}

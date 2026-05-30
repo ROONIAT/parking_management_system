@@ -1,0 +1,211 @@
+{% extends 'parking/owner/base_owner.html' %}
+{% block title %}
+گزارش تردد
+{% endblock %}
+{% block content %}
+<div class="glass-panel owner-dashboard-panel">
+    <div class="report-header">
+        <p>
+            <br>
+        <h1> گزارش تردد بر اساس بازه زمانی</h1>
+        </p>
+        <p>مشاهده آمار تردد در بازه‌های زمانی مختلف (روزانه، هفتگی، ماهانه)</p>
+    </div>
+
+    <div class="report-filters">
+        <div class="filter-group">
+            <label for="date-from">از تاریخ:</label>
+            <input type="date" id="date-from" class="filter-input">
+        </div>
+        <div class="filter-group">
+            <label for="date-to">تا تاریخ:</label>
+            <input type="date" id="date-to" class="filter-input">
+        </div>
+        <div class="filter-group">
+            <label for="group-by">دسته‌بندی بر اساس:</label>
+            <select id="group-by" class="filter-input">
+                <option value="day">روزانه</option>
+                <option value="week">هفتگی</option>
+                <option value="month">ماهانه</option>
+                <option value="hour">ساعتی</option>
+            </select>
+        </div>
+        <button class="filter-btn">اعمال فیلتر</button>
+    </div>
+
+
+    <div class="chart-container">
+        <h3> نمودار تردد در بازه زمانی انتخابی</h3>
+        <div class="bar-chart-wrapper">
+            <canvas id="trafficBarChart" width="800" height="400" style="max-width:100%; height:auto;"></canvas>
+        </div>
+    </div>
+
+    <div class="report-table-container">
+        <div class="table-header">
+            <h3> جزئیات تردد در بازه زمانی</h3>
+            <div class="table-controls">
+                <input type="text" placeholder="جستجو..." class="table-search">
+            </div>
+        </div>
+        <div class="table-wrapper">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ردیف</th>
+                        <th>بازه زمانی</th>
+                        <th>تعداد تردد خودرو</th>
+                        <th>تعداد تردد موتور</th>
+                        <th>کل تردد</th>
+                        <th>درآمد (تومان)</th>
+                        <th>میانگین توقف</th>
+                    </tr>
+                </thead>
+                <tbody id="timeRangeTableBody">
+                    <tr>
+                        <td>۱</td>
+                        <td>۱۴۰۳/۱۲/۰۱</td>
+                        <td>۱۲۴</td>
+                        <td>۸۶</td>
+                        <td>۲۱۰</td>
+                        <td>۴,۲۰۰,۰۰۰</td>
+                        <td>۲.۸ ساعت</td>
+                    </tr>
+                    <tr>
+                        <td>۲</td>
+                        <td>۱۴۰۳/۱۲/۰۲</td>
+                        <td>۱۴۲</td>
+                        <td>۹۲</td>
+                        <td>۲۳۴</td>
+                        <td>۴,۶۸۰,۰۰۰</td>
+                        <td>۳.۱ ساعت</td>
+                    </tr>
+                    <tr>
+                        <td>۳</td>
+                        <td>۱۴۰۳/۱۲/۰۳</td>
+                        <td>۱۵۶</td>
+                        <td>۱۰۱</td>
+                        <td>۲۵۷</td>
+                        <td>۵,۱۴۰,۰۰۰</td>
+                        <td>۳.۴ ساعت</td>
+                    </tr>
+                    <tr>
+                        <td>۴</td>
+                        <td>۱۴۰۳/۱۲/۰۴</td>
+                        <td>۱۶۸</td>
+                        <td>۱۱۰</td>
+                        <td>۲۷۸</td>
+                        <td>۵,۵۶۰,۰۰۰</td>
+                        <td>۳.۶ ساعت</td>
+                    </tr>
+                    <tr>
+                        <td>۵</td>
+                        <td>۱۴۰۳/۱۲/۰۵</td>
+                        <td>۱۸۵</td>
+                        <td>۱۲۳</td>
+                        <td>۳۰۸</td>
+                        <td>۶,۱۶۰,۰۰۰</td>
+                        <td>۳.۹ ساعت</td>
+                    </tr>
+                    <tr>
+                        <td>۶</td>
+                        <td>۱۴۰۳/۱۲/۰۶</td>
+                        <td>۱۷۲</td>
+                        <td>۱۱۵</td>
+                        <td>۲۸۷</td>
+                        <td>۵,۷۴۰,۰۰۰</td>
+                        <td>۳.۷ ساعت</td>
+                    </tr>
+                    <tr>
+                        <td>۷</td>
+                        <td>۱۴۰۳/۱۲/۰۷</td>
+                        <td>۱۳۴</td>
+                        <td>۸۹</td>
+                        <td>۲۲۳</td>
+                        <td>۴,۴۶۰,۰۰۰</td>
+                        <td>۲.۹ ساعت</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="pagination">
+            <button class="page-btn" disabled>قبلی</button>
+            <div class="page-numbers">
+                <button class="page-num active">۱</button>
+                <button class="page-num">۲</button>
+                <button class="page-num">۳</button>
+            </div>
+            <button class="page-btn">بعدی</button>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+    (function() {
+        const ctx = document.getElementById('trafficBarChart').getContext('2d');
+        
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['۱ آذر', '۲ آذر', '۳ آذر', '۴ آذر', '۵ آذر', '۶ آذر', '۷ آذر'],
+                datasets: [
+                    {
+                        label: 'سواری ',
+                        data: [124, 142, 156, 168, 185, 172, 134],
+                        backgroundColor: 'rgba(52, 152, 219, 0.7)',
+                        borderColor: '#3498db',
+                        borderWidth: 1,
+                        borderRadius: 8
+                    },
+                    {
+                        label: 'موتورسیکلت ',
+                        data: [86, 92, 101, 110, 123, 115, 89],
+                        backgroundColor: 'rgba(231, 76, 60, 0.7)',
+                        borderColor: '#e74c3c',
+                        borderWidth: 1,
+                        borderRadius: 8
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        labels: {
+                            color: 'white',
+                            font: { family: 'Sahel' }
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: '#1e2b37',
+                        titleColor: '#f39c12',
+                        bodyColor: 'white',
+                        bodyFont: { family: 'Sahel' }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: 'rgba(255,255,255,0.1)' },
+                        ticks: { color: 'white', font: { family: 'Sahel' } },
+                        title: {
+                            display: true,
+                            text: 'تعداد تردد',
+                            color: 'white',
+                            font: { family: 'Sahel' }
+                        }
+                    },
+                    x: {
+                        grid: { color: 'rgba(255,255,255,0.1)' },
+                        ticks: { color: 'white', font: { family: 'Sahel' } }
+                    }
+                }
+            }
+        });
+    })();
+</script>
+{% endblock %}

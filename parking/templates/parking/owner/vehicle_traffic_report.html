@@ -1,0 +1,152 @@
+{% extends 'parking/owner/base_owner.html' %}
+{% block title %}
+گزارش تردد
+{% endblock %}
+{% block content %}
+<div class="glass-panel owner-dashboard-panel">
+    <div class="report-header">
+        <p>
+            <br>
+            <h1> گزارش تردد بر اساس نوع خودرو</h1>
+        </p>
+        <p>مشاهده آمار ورود و خروج سواری‌ها و موتورسیکلت‌ها در بازه‌های زمانی مختلف</p>
+    </div>
+
+    <div class="report-filters">
+        <div class="filter-group">
+            <label for="date-from">از تاریخ:</label>
+            <input type="date" id="date-from" class="filter-input">
+        </div>
+        
+        <div class="filter-group">
+            <label for="date-to">تا تاریخ:</label>
+            <input type="date" id="date-to" class="filter-input">
+        </div>
+        
+        <div class="filter-group">
+            <label for="vehicle-type">نوع خودرو:</label>
+            <select id="vehicle-type" class="filter-input">
+                <option value="all">همه</option>
+                <option value="car"> سواری</option>
+                <option value="motorcycle"> موتورسیکلت</option>
+            </select>
+        </div>
+        
+        <button class="filter-btn" id="apply-filter">
+            <i class="fas fa-search"></i>
+            اعمال فیلتر
+        </button>
+        
+    </div>
+
+    <div class="chart-container">
+        <div class="chart-header">
+            <h3>درصد تردد بر اساس نوع خودرو</h3>
+        </div>
+        <div class="pie-chart-placeholder">
+            <div class="pie-chart">
+                <div class="pie-segment car-segment" style="--percentage: 65;"></div>
+                <div class="pie-segment motorcycle-segment" style="--percentage: 35;"></div>
+                <div class="pie-center">
+                    <span>کل تردد<br>0</span>
+                </div>
+            </div>
+            <div class="chart-legend">
+                <div class="legend-item">
+                    <span class="legend-color car-color"></span>
+                    <span>خودرو (0%)</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-color motorcycle-color"></span>
+                    <span>موتورسیکلت (0%)</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="report-table-container">
+        <div class="table-header">
+            <h3> لیست ترددها</h3>
+            <div class="table-controls">
+                <input type="text" placeholder="جستجو در جدول..." class="table-search" id="table-search">
+                <select class="table-rows-per-page" id="rows-per-page">
+                    <option value="10">۱۰ ردیف</option>
+                    <option value="25">۲۵ ردیف</option>
+                    <option value="50">۵۰ ردیف</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="table-wrapper">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ردیف</th>
+                        <th>نوع خودرو</th>
+                        <th>پلاک</th>
+                        <th>زمان ورود</th>
+                        <th>زمان خروج</th>
+                        <th>مدت توقف (ساعت)</th>
+                        <th>هزینه (تومان)</th>
+                        <th>اپراتور</th>
+                    </tr>
+                </thead>
+                <tbody id="traffic-table-body">
+                    <tr>
+                        <td>۱</td>
+                        <td><span class="vehicle-badge car-badge"> خودرو</span></td>
+                        <td>۱۲۳۴۵۶۷۸</td>
+                        <td>۱۴۰۳/۱۲/۰۱ ۰۸:۳۰</td>
+                        <td>۱۴۰۳/۱۲/۰۱ ۱۲:۴۵</td>
+                        <td>۴.۲۵</td>
+                        <td>۶۸,۰۰۰</td>
+                        <td>رضا کریمی</td>
+                    </tr>
+                    <tr>
+                        <td>۲</td>
+                        <td><span class="vehicle-badge motorcycle-badge"> موتور</span></td>
+                        <td>۵۶۷۸۱۲۳۴</td>
+                        <td>۱۴۰۳/۱۲/۰۱ ۰۹:۱۵</td>
+                        <td>۱۴۰۳/۱۲/۰۱ ۱۰:۳۰</td>
+                        <td>۱.۲۵</td>
+                        <td>۱۲,۰۰۰</td>
+                        <td>سارا محمدی</td>
+                    </tr>
+                    <tr>
+                        <td>۳</td>
+                        <td><span class="vehicle-badge car-badge"> خودرو</span></td>
+                        <td>۹۸۷۶۵۴۳۲</td>
+                        <td>۱۴۰۳/۱۲/۰۱ ۱۰:۰۰</td>
+                        <td>۱۴۰۳/۱۲/۰۱ ۱۷:۲۰</td>
+                        <td>۷.۳۳</td>
+                        <td>۱۱۰,۰۰۰</td>
+                        <td>علی رضایی</td>
+                    </tr>
+                    <tr>
+                        <td>۴</td>
+                        <td><span class="vehicle-badge motorcycle-badge"> موتور</span></td>
+                        <td>۳۴۵۶۷۸۹۰</td>
+                        <td>۱۴۰۳/۱۲/۰۱ ۱۱:۴۵</td>
+                        <td>۱۴۰۳/۱۲/۰۱ ۱۴:۰۰</td>
+                        <td>۲.۲۵</td>
+                        <td>۲۰,۰۰۰</td>
+                        <td>رضا کریمی</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="pagination">
+            <button class="page-btn" disabled>قبلی</button>
+            <div class="page-numbers">
+                <button class="page-num active">۱</button>
+                <button class="page-num">۲</button>
+                <button class="page-num">۳</button>
+                <button class="page-num">۴</button>
+                <button class="page-num">۵</button>
+            </div>
+            <button class="page-btn">بعدی</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
