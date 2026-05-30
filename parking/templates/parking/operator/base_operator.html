@@ -50,9 +50,11 @@
                             <span>ثبت ورود خودرو</span>
                         </a>
                     </li>
+                    
                     <li class="nav-item">
-                        <a href="{% url 'operator_exit_search' %}" class="nav-link nav-exit {% if request.resolver_match.url_name == 'operator_exit_search' %}active-exit{% endif %}">
-                            <i class="fas fa-car"></i> 
+                        <a href="{% url 'operator_exit_search' %}"
+                            class="nav-link {% if request.resolver_match.url_name == 'operator_exit_search' %}active{% endif %}">
+                            <i class="fa-solid fa-right-from-bracket"></i>
                             <span>ثبت خروج خودرو</span>
                         </a>
                     </li>
@@ -63,6 +65,15 @@
                             <span>مدیریت جای پارک</span>
                         </a>
                     </li>
+
+                    <li class="nav-item">
+                        <a href="{% url 'operator-traffic-history' %}"
+                            class="nav-link {% if request.resolver_match.url_name == 'operator-traffic-history' %}active{% endif %}">
+                            <i class="fa-solid fa-clock-rotate-left"></i>
+                            <span>تاریخچه تردد</span>
+                        </a>
+                    </li>
+
                 </ul>
 
                 <div class="sidebar-footer">

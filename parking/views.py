@@ -1,5 +1,3 @@
-# parking_management/parking/views.py
-
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import authenticate, login
 from django.contrib import messages
@@ -146,7 +144,6 @@ def operator_exit_search(request):
     })
 
 
-
 def operator_exit_checkout(request, record_id):
     record = get_object_or_404(ParkingRecord, id=record_id, exit_time__isnull=True)
     
@@ -188,6 +185,44 @@ def operator_exit_checkout(request, record_id):
         'exit_time': now
     })
 
-
 def operator_spots(request):
     return render(request, "parking/operator/spots.html")
+
+def operator_traffic_history(request):
+
+    plate_number = request.GET.get("plate_number", "").strip()
+
+    history =  ParkingRecord.objects.filter(vehicle__plate_number=plate_number).select_related("vehicle").order_by("-entry_time")
+    if not history.exists():
+        hardcoded_history = [
+            {
+                "plate_number": plate_number or "12الف345",
+                "vehicle_type": "سواری",
+                "color": "سفید",
+                "model_name": "پراید",
+                "entry_time": timezone.now(),
+                "exit_time": None,
+                "fee_paid": 0,
+            },
+            {
+                "plate_number": plate_number or "12الف345",
+                "vehicle_type": "سواری",
+                "color": "سفید",
+                "model_name": "پراید",
+                "entry_time": timezone.now(),
+                "exit_time": timezone.now(),
+                "fee_paid": 25000,
+            },
+        ]
+        return render(request, "parking/operator/traffic_history.html", {
+            "plate_number": plate_number,
+            "history_test": hardcoded_history,   
+            "history": None,                     
+        })
+
+    return render(request, "parking/operator/traffic_history.html", {
+        "plate_number": plate_number,
+        "history": history,
+        "history_test": None,
+    })
+
