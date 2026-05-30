@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>پنل مدیر | {% block title %}{% endblock %}</title>
+    <title>سیستم پارکینگ | {% block title %}{% endblock %}</title>
     
     <link href="https://cdn.jsdelivr.net/gh/rastikerdar/sahel-font@v3.4.0/dist/font-face.css" rel="stylesheet" type="text/css" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
@@ -35,19 +35,19 @@
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a href="{% url 'edit_tariff' %}" class="nav-link {% if request.resolver_match.url_name == 'edit_tariff' %}active{% endif %}">
+                         <a href="{% url 'edit_tariff' %}" class="nav-link {% if request.resolver_match.url_name == 'edit_tariff' %}active{% endif %}">
                             <i class="fas fa-money-bill-wave"></i> 
-                            <span>ویرایش تعرفه‌ها</span>
+                            <span>مدیریت تعرفه‌ها</span>
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a href="#" class="nav-link">
+                        <a href="{% url 'tariff_history' %}" class="nav-link {% if request.resolver_match.url_name == 'tariff_history' %}active{% endif %}">
                             <i class="fas fa-history"></i> 
                             <span>سوابق تغییرات قیمت</span>
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a href="#" class="nav-link">
+                        <a href="{% url 'shifts' %}" class="nav-link {% if request.resolver_match.url_name == 'shifts' %}active{% endif %}">
                             <i class="fas fa-user-clock"></i> 
                             <span>مدیریت شیفت‌ها</span>
                         </a>

@@ -1,0 +1,138 @@
+{% extends 'parking/manager/base_manager.html' %}
+{% block title %}سوابق تغییرات تعرفه{% endblock %}
+
+{% block content %}
+<div class="glass-panel tariff-history-page">
+
+  <div class="tariff-history-header">
+    <div>
+      <h1 class="tariff-history-title">سوابق تغییرات تعرفه</h1>
+      <div class="tariff-history-subtitle">
+        آخرین تغییرات ثبت‌شده تعرفه‌ها را در این بخش مشاهده می‌کنید.
+      </div>
+    </div>
+
+    <div class="tariff-history-actions">
+      <a href="{% url 'edit_tariff' %}" class="btn btn-primary">
+        <i class="fas fa-pen"></i>
+        ویرایش تعرفه
+      </a>
+    </div>
+  </div>
+
+  <div class="tariff-history-summary">
+    <div class="chip">
+      <div class="chip-label">تعداد رکوردها</div>
+      <div class="chip-value">
+        {% if history %}
+          {{ history|length }}
+        {% else %}
+          0
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="chip">
+      <div class="chip-label">نمایش</div>
+      <div class="chip-value"><small>جدول تاریخچه</small></div>
+    </div>
+
+    <div class="chip">
+      <div class="chip-label">مرتب‌سازی</div>
+      <div class="chip-value"><small>جدیدترین به قدیمی‌ترین</small></div>
+    </div>
+  </div>
+
+  <div class="tariff-history-card">
+    <div class="tariff-history-card-head">
+      <div class="card-title">
+        <i class="fas fa-history"></i>
+        لیست تغییرات
+      </div>
+
+      {# فیلتر بر اساس تاریخ #}
+      <form method="GET" class="table-tools">
+        <input
+          type="date"
+          name="from"
+          value="{{ request.GET.from }}"
+          placeholder="از تاریخ"
+        />
+        <input
+          type="date"
+          name="to"
+          value="{{ request.GET.to }}"
+          placeholder="تا تاریخ"
+        />
+        <button type="submit" class="btn btn-secondary">
+          <i class="fas fa-filter"></i>
+          فیلتر
+        </button>
+      </form>
+    </div>
+
+    <div class="tariff-history-table-wrap">
+      <table class="tariff-history-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>زمان تغییر</th>
+            <th>ساعت اول</th>
+            <th>ساعت اضافه</th>
+            <th>روزانه</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {% if history %}
+            {% for item in history %}
+              <tr>
+                <td class="muted">{{ forloop.counter }}</td>
+                <td>
+                  <div class="date-main">{{ item.changed_at|date:"Y/m/d" }}</div>
+                  <div class="date-sub muted">{{ item.changed_at|date:"H:i" }}</div>
+                </td>
+                <td class="money">{{ item.first_hour_rate }} <small class="muted">تومان</small></td>
+                <td class="money">{{ item.extra_hour_rate }} <small class="muted">تومان</small></td>
+                <td class="money highlight">{{ item.daily_rate }} <small class="muted">تومان</small></td>
+              </tr>
+            {% endfor %}
+          {% else %}
+            <tr>
+              <td colspan="5" class="empty-state">
+                هنوز هیچ سابقه‌ای ثبت نشده است.
+              </td>
+            </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if page_obj %}
+    <div class="tariff-history-pagination">
+      <div class="muted">
+        صفحه {{ page_obj.number }} از {{ page_obj.paginator.num_pages }}
+      </div>
+
+      <div class="pagination-actions">
+        {% if page_obj.has_previous %}
+          <a class="btn btn-secondary"
+             href="?page={{ page_obj.previous_page_number }}{% if request.GET.from %}&from={{ request.GET.from }}{% endif %}{% if request.GET.to %}&to={{ request.GET.to }}{% endif %}">
+            قبلی
+          </a>
+        {% endif %}
+
+        {% if page_obj.has_next %}
+          <a class="btn btn-secondary"
+             href="?page={{ page_obj.next_page_number }}{% if request.GET.from %}&from={{ request.GET.from }}{% endif %}{% if request.GET.to %}&to={{ request.GET.to }}{% endif %}">
+            بعدی
+          </a>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+
+  </div>
+
+</div>
+{% endblock %}

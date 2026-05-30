@@ -63,6 +63,12 @@ def manager_dashboard(request):
 def edit_tariff(request):
     return render(request, 'parking/manager/edit_tariff.html')
 
+def tariff_history(request):
+    return render(request, 'parking/manager/tariff_history.html')
+
+def manage_shifts(request):
+    return render(request, 'parking/manager/shifts.html')
+
 def operator_dashboard(request):
     return render(request, 'parking/operator/dashboard.html')
 

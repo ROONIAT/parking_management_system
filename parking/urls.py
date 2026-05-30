@@ -6,7 +6,9 @@ urlpatterns = [
     
     path("dashboard/owner/", views.owner_dashboard, name="owner_dashboard"),
     path("manager/dashboard/", views.manager_dashboard, name="manager_dashboard"),
-    path("manager/tariff/edit", views.edit_tariff, name="edit_tariff"),
+    path("manager/tariff-edit", views.edit_tariff, name="edit_tariff"),
+    path("manager/tariff-history", views.tariff_history, name="tariff_history"),
+    path("manager/shifts", views.manage_shifts, name="shifts"),
     
     path('operator/dashboard/', views.operator_dashboard, name='operator_dashboard'),
     path('operator/vehicle-entry/', views.vehicle_entry, name='vehicle_entry'),

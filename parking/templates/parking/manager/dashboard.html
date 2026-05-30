@@ -1,5 +1,9 @@
 {% extends 'parking/manager/base_manager.html' %}
 
+{% block title %}
+داشبورد مدیر
+{% endblock title %}
+
 {% block content %}
 <div class="glass-panel">
     <h1>مدیر عزیز خوش آمدید</h1>
@@ -15,7 +19,7 @@
             </div>
         </a>
 
-        <a href="#" class="manager-card history">
+        <a href="{% url 'tariff_history' %}" class="manager-card history{% if request.resolver_match.url_name == 'tariff_history' %}active{% endif %}">
             <i class="fas fa-history"></i>
             <div>
                 <h3>سوابق تغییرات قیمت</h3>
@@ -23,7 +27,7 @@
             </div>
         </a>
 
-        <a href="#" class="manager-card">
+        <a href="{% url 'shifts' %}" class="manager-card {% if request.resolver_match.url_name == 'shifts' %}active{% endif %}">
             <i class="fas fa-user-clock"></i>
             <div>
                 <h3>مدیریت شیفت اپراتورها</h3>
