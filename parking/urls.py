@@ -10,7 +10,7 @@ urlpatterns = [
     
     path('operator/dashboard/', views.operator_dashboard, name='operator_dashboard'),
     path('operator/vehicle-entry/', views.vehicle_entry, name='vehicle_entry'),
-
+    path("operator/spots/", views.operator_spots, name="operator_spots"),
 
     path('operator/exit/', views.operator_exit_search, name='operator_exit_search'),
     path('operator/exit/checkout/<int:record_id>/', views.operator_exit_checkout, name='operator_exit_checkout'),

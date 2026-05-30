@@ -187,3 +187,7 @@ def operator_exit_checkout(request, record_id):
         'fee': fee,                 
         'exit_time': now
     })
+
+
+def operator_spots(request):
+    return render(request, "parking/operator/spots.html")

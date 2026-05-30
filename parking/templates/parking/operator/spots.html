@@ -1,0 +1,129 @@
+{% extends "parking/operator/base_operator.html" %}
+{% load static %}
+
+{% block title %}مدیریت جای پارک{% endblock %}
+
+{% block content %}
+<div class="spots-page">
+
+  <header class="spots-header">
+    <div class="title">
+      <h2>مدیریت جای پارک</h2>
+      <p></p>
+    </div>
+
+    <div class="spots-actions">
+      <button id="btnAddSpot" class="btn btn-primary">
+        <i class="fa fa-plus"></i>
+        افزودن جایگاه
+      </button>
+
+      <button id="btnReset" class="btn btn-ghost">
+        ریست دمو
+      </button>
+    </div>
+  </header>
+
+  <section class="spots-toolbar">
+    <div class="filters">
+      <label>فیلتر وضعیت:</label>
+      <select id="filterStatus">
+        <option value="all">همه</option>
+        <option value="empty">خالی</option>
+        <option value="occupied">پر</option>
+      </select>
+
+      <label>فیلتر نوع مجاز:</label>
+      <select id="filterAllowed">
+        <option value="all">همه</option>
+        <option value="car">ماشین</option>
+        <option value="motor">موتور</option>
+      </select>
+    </div>
+
+    <div class="legend">
+      <span class="legend-item"><span class="dot dot-empty"></span> خالی</span>
+      <span class="legend-item"><span class="dot dot-occupied"></span> پر</span>
+      <span class="legend-item"><span class="dot dot-car"></span> ماشین</span>
+      <span class="legend-item"><span class="dot dot-motor"></span> موتور</span>
+    </div>
+  </section>
+
+  <div class="spots-layout">
+    <div class="parking-map">
+      <div class="map-header">
+        <div class="entrance">ورودی</div>
+        <div class="exit">خروجی</div>
+      </div>
+
+      <div class="spots-pagination">
+        <button id="btnPrevPage" class="btn btn-ghost">صفحه قبل</button>
+        <div id="pageInfo" class="page-info">صفحه 1 از 1</div>
+        <button id="btnNextPage" class="btn btn-ghost">صفحه بعد</button>
+      </div>
+
+      <div id="spotsGrid" class="spots-grid" aria-label="نقشه جایگاه‌ها"></div>
+    </div>
+
+    <aside class="spot-sidepanel">
+      <h3>جزئیات جایگاه</h3>
+      <div id="selectedInfo" class="selected-info">
+        <p class="hint">روی یک جایگاه کلیک کن.</p>
+      </div>
+
+      <div class="side-actions">
+        <button id="btnToggleStatus" class="btn btn-warning" disabled>تغییر وضعیت (خالی/پر)</button>
+        <button id="btnDeleteSpot" class="btn btn-danger" disabled>حذف جایگاه</button>
+      </div>
+    </aside>
+  </div>
+
+  <div id="modalBackdrop" class="modal-backdrop hidden"></div>
+  <div id="modalAdd" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-header">
+      <h3>افزودن جایگاه</h3>
+      <button id="modalClose" class="icon-btn" aria-label="بستن">×</button>
+    </div>
+
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label>شماره جایگاه</label>
+          <input id="spotNumber" type="number" min="1" placeholder="مثلاً 12">
+        </div>
+
+        <div class="form-group">
+          <label>نوع مجاز</label>
+          <select id="spotAllowed">
+            <option value="car">ماشین</option>
+            <option value="motor">موتور</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>وضعیت اولیه</label>
+          <select id="spotStatus">
+            <option value="empty">خالی</option>
+            <option value="occupied">پر</option>
+          </select>
+        </div>
+      </div>
+
+      <p class="form-hint">
+        نکته: فعلاً دیتا در localStorage ذخیره می‌شود تا با رفرش از بین نرود.
+      </p>
+    </div>
+
+    <div class="modal-footer">
+      <button id="modalSave" class="btn btn-primary">ذخیره</button>
+      <button id="modalCancel" class="btn btn-ghost">انصراف</button>
+    </div>
+  </div>
+
+</div>
+
+<link rel="stylesheet" href="{% static 'parking/css/spots.css' %}">
+<script defer src="{% static 'parking/js/spots.js' %}"></script>
+{% endblock %}
