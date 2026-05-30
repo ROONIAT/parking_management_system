@@ -37,10 +37,17 @@
             <button type="submit" class="btn-submit">ورود به سامانه</button>
         </form>
 
-        <div style="text-align: center; margin-top: 20px;">
-            <a href="{% url 'admin:login' %}" style="color: rgba(255, 255, 255, 0.6); text-decoration: none; font-size: 14px; transition: 0.3s;">
-                <i class="fa-solid fa-user-shield"></i> ورود به عنوان ادمین
+        <div class="extra-links">
+            <a href="{% url 'contact_admin' %}" class="forgot-password">
+                <i class="fa-solid fa-envelope-open-text"></i> فراموشی رمز عبور / تماس با مدیر
             </a>
+
+
+            <div class="admin-link-wrapper">
+                <a href="{% url 'admin:login' %}">
+                    <i class="fa-solid fa-user-shield"></i> ورود به عنوان ادمین
+                </a>
+            </div>
         </div>
     </div>
 </body>

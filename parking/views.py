@@ -249,3 +249,41 @@ def occupancy_report(request):
 def entry_exit_report(request):
     return render(request, 'parking/owner/entry_exit_report.html')
 
+
+from django.shortcuts import render, redirect
+from django.contrib import messages
+from django.core.mail import send_mail
+from django.conf import settings
+
+
+def contact_admin(request):
+    if request.method == 'POST':
+        full_name = request.POST.get('full_name')
+        username = request.POST.get('username')
+        user_email = request.POST.get('email')
+        message_text = request.POST.get('message')
+
+        subject = 'درخواست بازیابی رمز عبور / تماس با مدیر سامانه پارکینگ'
+        message = f"""
+        نام و نام خانوادگی: {full_name}
+        نام کاربری: {username}
+        ایمیل کاربر: {user_email}
+
+متن پیام:
+{message_text}
+"""
+
+        try:
+            send_mail(
+                subject,
+                message,
+                settings.DEFAULT_FROM_EMAIL,
+                ['admin@example.com'],  
+                fail_silently=False,
+            )
+            messages.success(request, 'پیام شما با موفقیت برای ادمین ارسال شد.')
+            return redirect('contact_admin')
+        except Exception:
+            messages.error(request, 'ارسال پیام با خطا مواجه شد. لطفاً دوباره تلاش کنید.')
+
+    return render(request, 'parking/contact_admin.html')

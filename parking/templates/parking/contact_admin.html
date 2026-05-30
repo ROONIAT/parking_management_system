@@ -1,0 +1,69 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تماس با ادمین | سیستم مدیریت پارکینگ</title>
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.0.0/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/contact.css' %}">
+
+</head>
+<body>
+    <div class="login-wrapper">
+        <div class="logo-area">
+            <i class="fa-solid fa-envelope"></i>
+            <h2>تماس با ادمین</h2>
+        </div>
+
+        <p class="extra-note">
+            اگر رمز عبور خود را فراموش کرده‌اید یا در ورود به سامانه مشکل دارید،
+            فرم زیر را تکمیل کنید تا درخواست شما برای مدیر سامانه ارسال شود.
+        </p>
+
+        {% if messages %}
+            {% for message in messages %}
+                {% if message.tags == 'success' %}
+                    <p class="successnote">{{ message }}</p>
+                {% else %}
+                    <p class="errornote">{{ message }}</p>
+                {% endif %}
+            {% endfor %}
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+            
+            <div class="input-group">
+                <input type="text" name="full_name" placeholder="نام و نام خانوادگی" required>
+                <i class="fa-solid fa-id-card"></i>
+            </div>
+
+            <div class="input-group">
+                <input type="text" name="username" placeholder="نام کاربری" required>
+                <i class="fa-solid fa-user"></i>
+            </div>
+
+            <div class="input-group">
+                <input type="email" name="email" placeholder="ایمیل شما" required>
+                <i class="fa-solid fa-at"></i>
+            </div>
+
+            <div class="input-group">
+                <textarea name="message" placeholder="توضیح مشکل یا درخواست شما..." required></textarea>
+            </div>
+
+            <button type="submit" class="btn-submit">ارسال پیام به ادمین</button>
+        </form>
+
+        <div class="back-link">
+            <a href="{% url 'login' %}">
+                <i class="fa-solid fa-arrow-right"></i>
+                بازگشت به صفحه ورود
+            </a>
+        </div>
+    </div>
+</body>
+</html>

@@ -124,3 +124,48 @@ body {
     text-align: center;
     border: 1px solid rgba(255, 0, 0, 0.3);
 }
+
+.extra-links {
+    text-align: center;
+    margin-top: 25px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.forgot-password {
+    color: rgba(255, 255, 255, 0.8);
+    text-decoration: none;
+    font-size: 13px;
+    transition: all 0.3s ease;
+    display: inline-block;
+}
+
+.forgot-password i {
+    margin-left: 5px;
+    font-size: 14px;
+    vertical-align: middle;
+}
+
+.forgot-password:hover {
+    color: #f39c12;
+    text-shadow: 0 0 8px rgba(243, 156, 18, 0.3);
+}
+
+.admin-link-wrapper {
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    padding-top: 15px;
+    margin-top: 5px;
+}
+
+.admin-link-wrapper a {
+    color: rgba(255, 255, 255, 0.5);
+    text-decoration: none;
+    font-size: 13px;
+    transition: 0.3s;
+}
+
+.admin-link-wrapper a:hover {
+    color: #fff;
+}
+
