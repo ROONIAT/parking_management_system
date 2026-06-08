@@ -9,6 +9,8 @@
     <link href="https://cdn.jsdelivr.net/gh/rastikerdar/sahel-font@v3.4.0/dist/font-face.css" rel="stylesheet" type="text/css" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <link rel="stylesheet" href="{% static 'parking/css/manager.css' %}">
+    <link rel="stylesheet" href="{% static 'css/logout.css' %}">
+
 </head>
 <body class="manager-body-fix">
 
@@ -55,7 +57,7 @@
                 </ul>
 
                 <div class="sidebar-footer">
-                    <a href="#" class="nav-link logout-link">
+                    <a href="{% url 'logout' %}" class="nav-link logout-link" id="logoutLink">
                         <i class="fas fa-sign-out-alt"></i> 
                         <span>خروج</span>
                     </a>
@@ -132,5 +134,6 @@
             }
         })();
     </script>
+    <script src="{% static 'parking/js/logout.js' %}"></script>
 </body>
 </html>

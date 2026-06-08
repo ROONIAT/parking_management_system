@@ -1,13 +1,11 @@
 from django.shortcuts import render, redirect, get_object_or_404
-from django.contrib.auth import authenticate, login
+from django.contrib.auth import authenticate, login, logout
 from django.contrib import messages
-from django.http import HttpResponse
+from django.http import HttpResponse, JsonResponse
 from .forms import VehicleEntryForm
-from .models import Vehicle, ParkingRecord, ParkingSpot
+from .models import Vehicle, ParkingRecord
 import math
 from django.utils import timezone
-from .models import ParkingRecord
-from django.http import JsonResponse
 
 def redirect_based_on_role(user):
 
@@ -49,6 +47,9 @@ def log_in(request):
             
     return render(request, "parking/login.html")
 
+def logout_view(request):
+    logout(request)
+    return redirect('login')
 
 def home(request):
     return HttpResponse("<h1>صفحه اصلی</h1><p>کاربر لاگین نکرده است.</p>")

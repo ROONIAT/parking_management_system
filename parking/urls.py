@@ -1,8 +1,11 @@
 from django.urls import path
+from django.contrib.auth import views as auth_views
 from . import views
 
 urlpatterns = [
     path("", views.log_in, name="login"),
+    path("logout/", views.logout_view, name="logout"),
+
      path('contact-admin/', views.contact_admin, name='contact_admin'),
 
     path("manager/dashboard/", views.manager_dashboard, name="manager_dashboard"),

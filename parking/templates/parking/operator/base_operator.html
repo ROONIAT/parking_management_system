@@ -12,8 +12,10 @@
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
     <link rel="stylesheet" href="{% static 'parking/css/operator.css' %}">
     <link rel="stylesheet" href="{% static 'parking/css/operator_exit.css' %}">
+    <link rel="stylesheet" href="{% static 'css/logout.css' %}">
 
     <script defer src="{% static 'parking/js/operator_sidebar.js' %}"></script>
+    <script src="{% static 'parking/js/logout.js' %}"></script>
 
 </head>
 <body class="operator-body-fix">
@@ -77,7 +79,7 @@
                 </ul>
 
                 <div class="sidebar-footer">
-                    <a href="#" class="nav-link logout-link">
+                    <a href="{% url 'logout' %}" class="nav-link logout-link" id="logoutLink">
                         <i class="fas fa-sign-out-alt"></i> 
                         <span>خروج</span>
                     </a>
