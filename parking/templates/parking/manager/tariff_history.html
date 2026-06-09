@@ -33,11 +33,6 @@
     </div>
 
     <div class="chip">
-      <div class="chip-label">نمایش</div>
-      <div class="chip-value"><small>جدول تاریخچه</small></div>
-    </div>
-
-    <div class="chip">
       <div class="chip-label">مرتب‌سازی</div>
       <div class="chip-value"><small>جدیدترین به قدیمی‌ترین</small></div>
     </div>
@@ -50,7 +45,6 @@
         لیست تغییرات
       </div>
 
-      {# فیلتر بر اساس تاریخ #}
       <form method="GET" class="table-tools">
         <input
           type="date"
@@ -77,6 +71,7 @@
           <tr>
             <th>#</th>
             <th>زمان تغییر</th>
+            <th>تغییر توسط</th>
             <th>ساعت اول</th>
             <th>ساعت اضافه</th>
             <th>روزانه</th>
@@ -89,8 +84,15 @@
               <tr>
                 <td class="muted">{{ forloop.counter }}</td>
                 <td>
-                  <div class="date-main">{{ item.changed_at|date:"Y/m/d" }}</div>
-                  <div class="date-sub muted">{{ item.changed_at|date:"H:i" }}</div>
+                  <div class="date-main">{{ item.created_at|date:"Y/m/d" }}</div>
+                  <div class="date-sub muted">{{ item.created_at|date:"H:i" }}</div>
+                </td>
+                <td>
+                  {% if item.changed_by %}
+                    {{ item.changed_by.get_full_name|default:item.changed_by.username }}
+                  {% else %}
+                    ---
+                  {% endif %}
                 </td>
                 <td class="money">{{ item.first_hour_rate }} <small class="muted">تومان</small></td>
                 <td class="money">{{ item.extra_hour_rate }} <small class="muted">تومان</small></td>
@@ -99,7 +101,7 @@
             {% endfor %}
           {% else %}
             <tr>
-              <td colspan="5" class="empty-state">
+              <td colspan="6" class="empty-state">
                 هنوز هیچ سابقه‌ای ثبت نشده است.
               </td>
             </tr>
