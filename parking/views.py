@@ -2,10 +2,11 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import authenticate, login, logout
 from django.contrib import messages
 from django.http import HttpResponse, JsonResponse
-from .forms import VehicleEntryForm
-from .models import Vehicle, ParkingRecord
+from .forms import VehicleEntryForm, TariffForm
+from .models import Vehicle, ParkingRecord, Tariff, Shift
 import math
 from django.utils import timezone
+from django.db import transaction
 
 def redirect_based_on_role(user):
 
@@ -55,13 +56,62 @@ def home(request):
     return HttpResponse("<h1>صفحه اصلی</h1><p>کاربر لاگین نکرده است.</p>")
 
 def manager_dashboard(request):
-    return render(request, 'parking/manager/dashboard.html')
+    active_tariff = Tariff.objects.filter(is_active=True).first()
+
+    today = timezone.localdate()
+
+    today_shifts = Shift.objects.filter(
+        start_time__date=today
+    ).order_by('start_time')
+
+    context = {
+        'active_tariff': active_tariff,
+        'today_shifts': today_shifts,
+    }
+
+    return render(request, 'parking/manager/dashboard.html', context)
+
 
 def edit_tariff(request):
-    return render(request, 'parking/manager/edit_tariff.html')
+    active_tariff = Tariff.objects.filter(is_active=True).first()
+
+    if request.method == "POST":
+        form = TariffForm(request.POST)
+        if form.is_valid():
+            with transaction.atomic():
+
+                Tariff.objects.filter(is_active=True).update(is_active=False)
+
+                new_tariff = form.save(commit=False)
+                new_tariff.changed_by = request.user
+                new_tariff.is_active = True
+                new_tariff.save()
+
+            return redirect('edit_tariff')
+
+    else:
+        form = TariffForm(instance=active_tariff)
+
+    return render(request, 'parking/manager/edit_tariff.html', {
+        'form': form,
+        'tariff': active_tariff
+    })
 
 def tariff_history(request):
-    return render(request, 'parking/manager/tariff_history.html')
+    history = Tariff.objects.all()
+
+    from_date = request.GET.get('from')
+    to_date = request.GET.get('to')
+
+    if from_date:
+        history = history.filter(created_at__date__gte=from_date)
+
+    if to_date:
+        history = history.filter(created_at__date__lte=to_date)
+
+    return render(request, 'parking/manager/tariff_history.html', {
+        'history': history
+    })
 
 def manage_shifts(request):
     return render(request, 'parking/manager/shifts.html')

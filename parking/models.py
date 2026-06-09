@@ -69,13 +69,21 @@ class ParkingSpot(models.Model):
 
 
 class Tariff(models.Model):
-    first_hour_rate = models.FloatField()
-    extra_hour_rate = models.FloatField()
-    daily_rate = models.FloatField()
-    last_update = models.DateTimeField(auto_now=True)
+    first_hour_rate = models.DecimalField(max_digits=10, decimal_places=0)
+    extra_hour_rate = models.DecimalField(max_digits=10, decimal_places=0)
+    daily_rate = models.DecimalField(max_digits=10, decimal_places=0)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    changed_by = models.ForeignKey(User, on_delete=models.CASCADE, limit_choices_to={'role': 'Manager'}, related_name='tariffs', null=True, blank=True)
+
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ['-created_at']
 
     def __str__(self):
-        return f"Tariff (Updated: {self.last_update.date()})"
+        return f"Tariff {self.created_at.date()} - Active: {self.is_active}"
 
 
 class ParkingRecord(models.Model):

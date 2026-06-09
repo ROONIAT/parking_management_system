@@ -39,7 +39,7 @@
                     <li class="nav-item">
                          <a href="{% url 'edit_tariff' %}" class="nav-link {% if request.resolver_match.url_name == 'edit_tariff' %}active{% endif %}">
                             <i class="fas fa-money-bill-wave"></i> 
-                            <span>مدیریت تعرفه‌ها</span>
+                            <span>ویرایش تعرفه‌ها</span>
                         </a>
                     </li>
                     <li class="nav-item">
@@ -73,67 +73,7 @@
         
     </div>
 
-    <script>
-        (function() {
-           
-            if (document.readyState === 'loading') {
-                document.addEventListener('DOMContentLoaded', initSidebarToggle);
-            } else {
-                initSidebarToggle();
-            }
-
-            function initSidebarToggle() {
-                const body = document.body;
-                const toggleBtn = document.querySelector('.sidebar-toggle');
-                
-                if (!toggleBtn) {
-                    console.warn('دکمه سایدبار پیدا نشد');
-                    return;
-                }
-
-                
-                function toggleSidebar() {
-                    body.classList.toggle('sidebar-collapsed');
-                    
-                 
-                    const isCollapsed = body.classList.contains('sidebar-collapsed');
-                    localStorage.setItem('sidebarCollapsed', isCollapsed);
-                }
-
-             
-                toggleBtn.addEventListener('click', function(e) {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    toggleSidebar();
-                });
-
-               
-                const savedState = localStorage.getItem('sidebarCollapsed');
-                if (savedState === 'true') {
-                    body.classList.add('sidebar-collapsed');
-                }
-
-                
-                document.addEventListener('keydown', function(e) {
-                    if (e.key === 'Escape' && !body.classList.contains('sidebar-collapsed')) {
-                        body.classList.add('sidebar-collapsed');
-                        localStorage.setItem('sidebarCollapsed', true);
-                    }
-                });
-
-                
-                const overlay = document.querySelector('.sidebar-overlay');
-                if (overlay) {
-                    overlay.addEventListener('click', function() {
-                        if (!body.classList.contains('sidebar-collapsed')) {
-                            body.classList.add('sidebar-collapsed');
-                            localStorage.setItem('sidebarCollapsed', true);
-                        }
-                    });
-                }
-            }
-        })();
-    </script>
+    <script src="{% static 'parking/js/manager_sidebar.js' %}"></script>
     <script src="{% static 'parking/js/logout.js' %}"></script>
 </body>
 </html>

@@ -81,9 +81,20 @@ class ParkingSpotAdmin(admin.ModelAdmin):
 
 @admin.register(Tariff)
 class TariffAdmin(admin.ModelAdmin):
-    list_display = ('first_hour_rate', 'extra_hour_rate', 'daily_rate', 'last_update')
-    readonly_fields = ('last_update',)
+    list_display = (
+        'first_hour_rate',
+        'extra_hour_rate',
+        'daily_rate',
+        'created_at',
+        'changed_by',
+        'is_active'
+    )
 
+    readonly_fields = ('created_at',)
+
+    list_filter = ('is_active', 'created_at')
+
+    search_fields = ('changed_by__username',)
 
 @admin.register(ParkingRecord)
 class ParkingRecordAdmin(admin.ModelAdmin):

@@ -1,5 +1,5 @@
 from django import forms
-from .models import ParkingSpot, Vehicle
+from .models import ParkingSpot, Tariff
 
 class VehicleEntryForm(forms.Form):
     PLATE_LETTERS = [
@@ -57,3 +57,14 @@ class VehicleEntryForm(forms.Form):
         empty_label="انتخاب کنید...",
         widget=forms.Select(attrs={'class': 'form-control'})
     )
+
+
+class TariffForm(forms.ModelForm):
+    class Meta:
+        model = Tariff
+        fields = ['first_hour_rate', 'extra_hour_rate', 'daily_rate']
+        widgets = {
+            'first_hour_rate': forms.NumberInput(attrs={'step': '0.01'}),
+            'extra_hour_rate': forms.NumberInput(attrs={'step': '0.01'}),
+            'daily_rate': forms.NumberInput(attrs={'step': '0.01'}),
+        }
