@@ -53,11 +53,15 @@ class CustomUserAdmin(UserAdmin):
 
 @admin.register(Shift)
 class ShiftAdmin(admin.ModelAdmin):
-    list_display = ('id', 'operator', 'start_time', 'end_time', 'status')
-    list_filter = ('status', 'start_time')
+    list_display = ('id', 'operator', 'start_time', 'end_time', 'display_status', 'is_cancelled')
+    list_filter = ('start_time', 'is_cancelled')
     search_fields = ('operator__username', 'operator__first_name', 'operator__last_name')
     date_hierarchy = 'start_time'
 
+    def display_status(self, obj):
+        return obj.status
+
+    display_status.short_description = 'Status'
 
 @admin.register(Vehicle)
 class VehicleAdmin(admin.ModelAdmin):

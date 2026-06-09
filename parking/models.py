@@ -1,6 +1,8 @@
 from django.db import models
 from django.contrib.auth.models import AbstractUser
 from django.utils import timezone
+from django.core.exceptions import ValidationError
+
 
 class User(AbstractUser):
     class RoleChoices(models.TextChoices):
@@ -10,7 +12,9 @@ class User(AbstractUser):
         OWNER = 'Owner', 'Owner'
 
     national_id = models.CharField(max_length=10, unique=True, null=True, blank=True)
-    role = models.CharField(max_length=10, choices=RoleChoices.choices, default=RoleChoices.OPERATOR)
+    role = models.CharField(max_length=10,
+                             choices=RoleChoices.choices,
+                               default=RoleChoices.OPERATOR)
 
     def __str__(self):
         return f"{self.first_name} {self.last_name} ({self.role})"
@@ -22,10 +26,58 @@ class Shift(models.Model):
         ACTIVE = 'Active', 'Active'
         FINISHED = 'Finished', 'Finished'
 
-    operator = models.ForeignKey(User, on_delete=models.CASCADE, limit_choices_to={'role': 'Operator'}, related_name='shifts')
+    operator = models.ForeignKey(User,
+                                 on_delete=models.CASCADE, 
+                                 limit_choices_to={'role': 'Operator'}, 
+                                 related_name='shifts')
     start_time = models.DateTimeField()
-    end_time = models.DateTimeField(null=True, blank=True)
-    status = models.CharField(max_length=15, choices=StatusChoices.choices, default=StatusChoices.SCHEDULED)
+    end_time = models.DateTimeField()
+    
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    is_cancelled = models.BooleanField(default=False)
+
+    def get_status(self):
+        if self.is_cancelled:
+            return self.StatusChoices.CANCELLED
+
+        now = timezone.localtime(timezone.now())
+        start = timezone.localtime(self.start_time)
+        end = timezone.localtime(self.end_time)
+
+        if now < start:
+            return self.StatusChoices.SCHEDULED
+
+        if start <= now <= end:
+            return self.StatusChoices.ACTIVE
+
+        return self.StatusChoices.FINISHED
+
+    @property
+    def status(self):
+        return self.get_status()
+
+    def clean(self):
+        if self.end_time <= self.start_time:
+            raise ValidationError('زمان پایان شیفت باید بعد از زمان شروع باشد.')
+
+        overlapping_shift = Shift.objects.filter(
+            operator=self.operator,
+            is_cancelled=False,
+            start_time__lt=self.end_time,
+            end_time__gt=self.start_time,
+        )
+
+        if self.pk:
+            overlapping_shift = overlapping_shift.exclude(pk=self.pk)
+
+        if overlapping_shift.exists():
+            raise ValidationError('این اپراتور در این بازه زمانی شیفت دیگری دارد.')
+        
+    def save(self, *args, **kwargs):
+        self.full_clean()
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return f"Shift {self.id} - {self.operator.username}"
