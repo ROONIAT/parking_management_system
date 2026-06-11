@@ -1,5 +1,6 @@
 from django import forms
-from .models import ParkingSpot, Tariff
+from .models import ParkingSpot, Tariff, Shift, User
+from django.utils import timezone
 
 class VehicleEntryForm(forms.Form):
     PLATE_LETTERS = [
@@ -68,3 +69,38 @@ class TariffForm(forms.ModelForm):
             'extra_hour_rate': forms.NumberInput(attrs={'step': '0.01'}),
             'daily_rate': forms.NumberInput(attrs={'step': '0.01'}),
         }
+
+class ShiftForm(forms.ModelForm):
+    class Meta:
+        model = Shift
+        fields = ['operator', 'start_time', 'end_time']
+        widgets = {
+            'start_time': forms.DateTimeInput(attrs={
+                'type': 'datetime-local',
+                'class': 'form-control'
+            }),
+            'end_time': forms.DateTimeInput(attrs={
+                'type': 'datetime-local',
+                'class': 'form-control'
+            }),
+            'operator': forms.Select(attrs={
+                'class': 'form-select'
+            }),
+        }
+    
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        self.fields['operator'].queryset = User.objects.filter(role='Operator')
+        self.fields['operator'].label = 'اپراتور'
+        self.fields['start_time'].label = 'زمان شروع'
+        self.fields['end_time'].label = 'زمان پایان'
+
+        if self.instance and self.instance.pk:
+            self.fields['start_time'].initial = timezone.localtime(
+                self.instance.start_time
+            ).strftime('%Y-%m-%dT%H:%M')
+
+            self.fields['end_time'].initial = timezone.localtime(
+                self.instance.end_time
+            ).strftime('%Y-%m-%dT%H:%M')
