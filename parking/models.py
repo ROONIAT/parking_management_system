@@ -40,7 +40,7 @@ class Shift(models.Model):
 
     def get_status(self):
         if self.is_cancelled:
-            return self.StatusChoices.CANCELLED
+            return "Cancelled"
 
         now = timezone.localtime(timezone.now())
         start = timezone.localtime(self.start_time)
