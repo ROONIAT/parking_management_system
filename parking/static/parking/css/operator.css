@@ -657,3 +657,16 @@ p, span, div, a, li, label {
     background-color: #f39c12; 
     color: white !important;
 }
+
+.full-width {
+    flex: 1 1 100% !important;
+}
+
+/* استایل اختصاصی برای موبایل اگر نیاز بود */
+@media (max-width: 480px) {
+    .form-row {
+        flex-direction: column;
+    }
+}
+
+.vehicle-table .col-phone { width: 20%; }

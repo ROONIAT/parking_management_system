@@ -3,14 +3,22 @@ from django.contrib.auth import authenticate, login, logout
 from django.contrib import messages
 from django.http import HttpResponse, JsonResponse
 from .forms import VehicleEntryForm, TariffForm
-from .models import Vehicle, ParkingRecord, Tariff, Shift
+from .models import Vehicle, ParkingRecord, Tariff, Shift , ParkingSpot
 import math
 from django.utils import timezone
 from django.db import transaction
+from django.contrib.auth.decorators import login_required, user_passes_test
+from django.shortcuts import get_object_or_404
+from django.views.decorators.http import require_POST
+from django.db.models.functions import Cast
+from django.db.models import IntegerField
+import json
+from django.http import JsonResponse
+from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_http_methods
 
 def redirect_based_on_role(user):
-
-    if user.is_superuser or user.role == 'Admin':
+    if user.role == 'Admin':
         return redirect('/admin/')
     elif user.role == 'Owner':
         return redirect('owner_dashboard')
@@ -19,10 +27,10 @@ def redirect_based_on_role(user):
     elif user.role == 'Operator':
         return redirect('operator_dashboard')
     else:
-        return redirect('home')
+        return redirect('login') 
+
 
 def log_in(request):
-
     if request.user.is_authenticated:
         return redirect_based_on_role(request.user)
 
@@ -34,19 +42,32 @@ def log_in(request):
             messages.error(request, 'نام کاربری و رمز عبور الزامی است.')
             return render(request, "parking/login.html")
 
+        
         user = authenticate(request, username=username, password=password)
         
         if user is not None:
-            if user.role == 'Admin' or user.is_superuser:
-                messages.error(request, 'کاربران ادمین باید از صفحه ورود ادمین وارد شوند.')
+            if user.is_superuser or user.role == 'Admin':
+                messages.error(request, 'مدیران سیستم (Admin) باید از پنل مدیریت وارد شوند.')
                 return render(request, "parking/login.html")
             
+           
             login(request, user)
-            return redirect_based_on_role(user)
+            
+           
+            if user.role == 'Operator':
+                return redirect('operator_dashboard')
+            elif user.role == 'Manager':
+                return redirect('manager_dashboard')
+            elif user.role == 'Owner':
+                return redirect('owner_dashboard')
+            else:
+                messages.error(request, 'نقش کاربری شما در سیستم تعریف نشده است.')
+                return redirect('login')
         else:
             messages.error(request, 'نام کاربری یا رمز عبور اشتباه است.')
             
     return render(request, "parking/login.html")
+
 
 def logout_view(request):
     logout(request)
@@ -116,8 +137,17 @@ def tariff_history(request):
 def manage_shifts(request):
     return render(request, 'parking/manager/shifts.html')
 
+def is_operator(user):
+    return user.is_authenticated and user.role == 'Operator'
+
+@login_required(login_url='login')
 def operator_dashboard(request):
+    if not is_operator(request.user):
+        messages.error(request, "شما اجازه دسترسی به داشبورد اپراتور را ندارید. لطفاً با حساب کاربری مناسب وارد شوید.")
+        return redirect('login')
+    
     return render(request, 'parking/operator/dashboard.html')
+
 
 def vehicle_entry(request):
     active_records = ParkingRecord.objects.filter(exit_time__isnull=True).select_related(
@@ -148,6 +178,7 @@ def vehicle_entry(request):
                     'vehicle_type': data['vehicle_type'],
                     'model_name': data.get('car_model'),
                     'color': data.get('car_color'),
+                    'driver_phone': data.get('driver_phone'),
                 }
             )
 
@@ -338,3 +369,55 @@ def contact_admin(request):
             messages.error(request, 'ارسال پیام با خطا مواجه شد. لطفاً دوباره تلاش کنید.')
 
     return render(request, 'parking/contact_admin.html')
+
+
+def api_get_spots(request):
+    spots = ParkingSpot.objects.annotate(
+        num_number=Cast('spot_number', IntegerField())
+    ).order_by('num_number')
+    data = []
+    for s in spots:
+        allowed = "car" if s.allowed_type == ParkingSpot.AllowedTypeChoices.CAR else "motor"
+        
+        data.append({
+            'id': s.id,
+            'spot_number': s.spot_number,
+            'is_free': s.is_free,
+            'allowed_type': allowed, 
+        })
+    return JsonResponse(data, safe=False)
+
+@require_POST
+def api_toggle_spot(request, spot_id):
+    spot = get_object_or_404(ParkingSpot, id=spot_id)
+    spot.is_free = not spot.is_free 
+    spot.save()
+    return JsonResponse({'status': 'success', 'is_free': spot.is_free})
+
+
+def add_spot_api(request):
+    if request.method == 'POST':
+        try:
+            data = json.loads(request.body)
+            allowed_type = 'Car' if data.get('allowed') == 'car' else 'Motorcycle'
+            is_free = True if data.get('status') == 'empty' else False
+            
+            new_spot = ParkingSpot.objects.create(
+                spot_number=data.get('number'),
+                allowed_type=allowed_type,
+                is_free=is_free
+            )
+            return JsonResponse({'ok': True, 'id': new_spot.id})
+        except Exception as e:
+            return JsonResponse({'ok': False, 'error': str(e)}, status=400)
+    return JsonResponse({'ok': False}, status=405)
+
+
+@require_http_methods(["DELETE", "POST"]) 
+def delete_spot_api(request, spot_id):
+    try:
+        spot = get_object_or_404(ParkingSpot, id=spot_id)
+        spot.delete()
+        return JsonResponse({'ok': True})
+    except Exception as e:
+        return JsonResponse({'ok': False, 'error': str(e)}, status=400)

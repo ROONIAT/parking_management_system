@@ -9,7 +9,7 @@
   <header class="spots-header">
     <div class="title">
       <h2>مدیریت جای پارک</h2>
-      <p></p>
+      <p>نمای کلی وضعیت پارکینگ</p>
     </div>
 
     <div class="spots-actions">
@@ -19,7 +19,7 @@
       </button>
 
       <button id="btnReset" class="btn btn-ghost">
-        ریست دمو
+        به روزرسانی لیست
       </button>
     </div>
   </header>
@@ -68,7 +68,7 @@
     <aside class="spot-sidepanel">
       <h3>جزئیات جایگاه</h3>
       <div id="selectedInfo" class="selected-info">
-        <p class="hint">روی یک جایگاه کلیک کن.</p>
+        <p class="hint">روی یک جایگاه کلیک کنید.</p>
       </div>
 
       <div class="side-actions">
@@ -78,18 +78,19 @@
     </aside>
   </div>
 
+  <!-- Modal -->
   <div id="modalBackdrop" class="modal-backdrop hidden"></div>
   <div id="modalAdd" class="modal hidden" role="dialog" aria-modal="true">
     <div class="modal-header">
-      <h3>افزودن جایگاه</h3>
-      <button id="modalClose" class="icon-btn" aria-label="بستن">×</button>
+      <h3>افزودن جایگاه جدید</h3>
+      <button id="modalClose" class="icon-btn">×</button>
     </div>
 
     <div class="modal-body">
       <div class="form-row">
         <div class="form-group">
           <label>شماره جایگاه</label>
-          <input id="spotNumber" type="number" min="1" placeholder="مثلاً 12">
+          <input id="spotNumber" type="number" min="1" placeholder="مثلاً 1">
         </div>
 
         <div class="form-group">
@@ -110,20 +111,17 @@
           </select>
         </div>
       </div>
-
-      <p class="form-hint">
-        نکته: فعلاً دیتا در localStorage ذخیره می‌شود تا با رفرش از بین نرود.
-      </p>
     </div>
 
     <div class="modal-footer">
-      <button id="modalSave" class="btn btn-primary">ذخیره</button>
+      <button id="modalSave" class="btn btn-primary">ذخیره جایگاه</button>
       <button id="modalCancel" class="btn btn-ghost">انصراف</button>
     </div>
   </div>
-
 </div>
 
 <link rel="stylesheet" href="{% static 'parking/css/spots.css' %}">
-<script defer src="{% static 'parking/js/spots.js' %}"></script>
+
+<script src="{% static 'parking/js/spots.js' %}" defer></script>
+
 {% endblock %}

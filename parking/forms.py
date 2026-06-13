@@ -51,12 +51,23 @@ class VehicleEntryForm(forms.Form):
         widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'مثلاً سفید'})
     )
     
+    driver_phone = forms.CharField(
+        label="شماره راننده",
+        required=False,
+        widget=forms.TextInput(attrs={
+            'class': 'form-control', 
+            'placeholder': 'مثلاً ۰۹۱۲۳۴۵۶۷۸۹',
+            'pattern': '[0-9]*'
+        })
+    )
+
     parking_spot = forms.ModelChoiceField(
         queryset=ParkingSpot.objects.filter(is_free=True),
         label="انتخاب جای پارک",
         empty_label="انتخاب کنید...",
         widget=forms.Select(attrs={'class': 'form-control'})
     )
+
 
 
 class TariffForm(forms.ModelForm):

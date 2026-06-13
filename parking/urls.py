@@ -17,9 +17,16 @@ urlpatterns = [
     path('operator/vehicle-entry/', views.vehicle_entry, name='vehicle_entry'),
     path("operator/spots/", views.operator_spots, name="operator_spots"),
 
+    path('api/spots/', views.api_get_spots, name='api_get_spots'),
+    path('api/spots/toggle/<int:spot_id>/', views.api_toggle_spot, name='api_toggle_spot'),
+    path('api/spots/add/', views.add_spot_api, name='add_spot_api'),
+
+
     path('operator/exit/', views.operator_exit_search, name='operator_exit_search'),
     path('operator/exit/checkout/<int:record_id>/', views.operator_exit_checkout, name='operator_exit_checkout'),
     path("operator/traffic-history/", views.operator_traffic_history, name="operator-traffic-history"),
+    path('api/spots/delete/<int:spot_id>/', views.delete_spot_api, name='delete_spot_api'),
+
 
     path("owner/dashboard/", views.owner_dashboard, name="owner_dashboard"),
     path("owner/traffic/vehicle", views.vehicle_traffic_report, name="vehicle_traffic_report"),

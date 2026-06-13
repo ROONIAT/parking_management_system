@@ -188,7 +188,10 @@
   box-shadow: 0 18px 55px rgba(0,0,0,0.45);
 }
 
-.hidden { display: none; }
+.hidden {
+    display: none !important;
+}
+
 
 .modal-header, .modal-footer { padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .modal-body { padding: 12px 14px; }
@@ -237,5 +240,11 @@
   font-size: 0.85rem;
   font-weight: 700;
   text-align: center;
-  flex: 1; /* Allows it to take available space */
+  flex: 1; 
+}
+
+
+#btnAddSpot {
+    position: relative;
+    z-index: 10; 
 }

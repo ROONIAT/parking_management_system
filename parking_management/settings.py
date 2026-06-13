@@ -132,3 +132,6 @@ AUTH_USER_MODEL = 'parking.User'
 STATICFILES_DIRS = [
     BASE_DIR / 'static' ,
 ]
+
+
+LOGIN_URL = 'login'
