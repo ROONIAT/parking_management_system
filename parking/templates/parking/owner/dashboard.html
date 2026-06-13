@@ -10,18 +10,24 @@
     <div class="stats-grid">
         <div class="stat-card">
             <i class="fas fa-car"></i>
-            <span class="stat-number">0</span>
-            <span class="stat-label">خودروهای داخل پارکینگ</span>
+             <div class="stat-label">خودروهای حاضر</div>
+            <div class="stat-number">{{ present_count }}</div>
         </div>
         <div class="stat-card">
             <i class="fas fa-coins"></i>
-            <span class="stat-number">0</span>
-            <span class="stat-label">درآمد امروز (تومان)</span>
+            <div class="stat-label">درآمد امروز (تومان)</div>
+            <div class="stat-number">
+                {% if today_revenue %}
+                    {{ today_revenue }}
+                {% else %}
+                    0
+                {% endif %}
+            </div>
         </div>
         <div class="stat-card">
             <i class="fas fa-bar-chart"></i>
-            <span class="stat-number">0%</span>
-            <span class="stat-label">درصد اشغال فضا</span>
+           <div class="stat-label">نرخ اشغال فضا</div>
+            <div class="stat-number">{{ occupancy_rate }}%</div>
         </div>
     </div>
 
