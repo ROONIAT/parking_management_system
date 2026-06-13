@@ -107,3 +107,9 @@ class ParkingRecordAdmin(admin.ModelAdmin):
     search_fields = ('vehicle__plate_number', 'operator__username')
     date_hierarchy = 'entry_time'
     readonly_fields = ('entry_time',)
+    def display_operator(self, obj):
+        if obj.operator:
+            return obj.operator.username
+        return "نامشخص"
+
+

@@ -216,27 +216,42 @@ def operator_dashboard(request):
 
 
 def vehicle_entry(request):
-    active_records = ParkingRecord.objects.filter(exit_time__isnull=True).select_related(
-        'vehicle', 'parking_spot'
-    )
+    active_records = ParkingRecord.objects.filter(
+        exit_time__isnull=True
+    ).select_related('vehicle', 'parking_spot').order_by('-entry_time')
 
     if request.method == 'POST':
         form = VehicleEntryForm(request.POST)
-
         if form.is_valid():
             data = form.cleaned_data
             
-            p2 = data['plate_two']
-            pl = data['plate_letter']
-            p3 = data['plate_three']
-            pc = data['plate_city']
-            full_plate = f"{p2}{pl}{p3}-{pc}"
+            plate_two = data['plate_two']
+            plate_letter = data['plate_letter']
+            plate_three = data['plate_three']
+            plate_city = data['plate_city']
+            full_plate = f"{plate_two}{plate_letter}{plate_three}-{plate_city}"
 
-            if ParkingRecord.objects.filter(vehicle__plate_number=full_plate, exit_time__isnull=True).exists():
-                messages.error(request, "این خودرو در حال حاضر در پارکینگ موجود است.")
-                return render(request, 'parking/operator/vehicle_entry.html', {'form': form, 'active_records': active_records})
+            is_currently_parked = ParkingRecord.objects.filter(
+                vehicle__plate_number=full_plate, 
+                exit_time__isnull=True
+            ).exists()
+
+            if is_currently_parked:
+                
+                messages.error(request, f"خطا: خودرو با پلاک {full_plate} در حال حاضر در پارکینگ حضور دارد و خارج نشده است!")
+                
+                return render(request, 'parking/operator/vehicle_entry.html', {
+                    'form': form, 
+                    'all_records': active_records 
+                })
 
             spot = data['parking_spot']
+            if not spot.is_free:
+                messages.error(request, f"خطا: جای پارک {spot.number} قبلاً اشغال شده است!")
+                return render(request, 'parking/operator/vehicle_entry.html', {
+                    'form': form, 
+                    'all_records': active_records
+                })
 
             vehicle, _ = Vehicle.objects.update_or_create(
                 plate_number=full_plate,
@@ -248,27 +263,29 @@ def vehicle_entry(request):
                 }
             )
 
+       
             ParkingRecord.objects.create(
                 vehicle=vehicle,
                 parking_spot=spot,
-                operator=None, 
+                operator=request.user,
                 entry_time=timezone.now()
             )
 
+            
             spot.is_free = False
             spot.save()
 
-            messages.success(request, f"ورود خودرو {full_plate} با موفقیت ثبت شد.")
-            return redirect('vehicle_entry') 
+            messages.success(request, f"ورود خودرو با پلاک {full_plate} با موفقیت ثبت شد.")
+            return redirect('vehicle_entry')
 
     else:
         form = VehicleEntryForm()
 
-    context = {
-        'form': form,
-        'active_records': active_records
-    }
-    return render(request, 'parking/operator/vehicle_entry.html', context)
+    return render(request, 'parking/operator/vehicle_entry.html', {
+        'form': form, 
+        'all_records': active_records 
+    })
+
 
 def operator_exit_search(request):
     plate = request.GET.get('plate', '').strip()
@@ -339,42 +356,17 @@ def operator_spots(request):
     return render(request, "parking/operator/spots.html")
 
 def operator_traffic_history(request):
-
-    plate_number = request.GET.get("plate_number", "").strip()
-
-    history =  ParkingRecord.objects.filter(vehicle__plate_number=plate_number).select_related("vehicle").order_by("-entry_time")
-    if not history.exists():
-        hardcoded_history = [
-            {
-                "plate_number": plate_number or "12الف345",
-                "vehicle_type": "سواری",
-                "color": "سفید",
-                "model_name": "پراید",
-                "entry_time": timezone.now(),
-                "exit_time": None,
-                "fee_paid": 0,
-            },
-            {
-                "plate_number": plate_number or "12الف345",
-                "vehicle_type": "سواری",
-                "color": "سفید",
-                "model_name": "پراید",
-                "entry_time": timezone.now(),
-                "exit_time": timezone.now(),
-                "fee_paid": 25000,
-            },
-        ]
-        return render(request, "parking/operator/traffic_history.html", {
-            "plate_number": plate_number,
-            "history_test": hardcoded_history,   
-            "history": None,                     
-        })
+    
+    history = ParkingRecord.objects.all().select_related("vehicle", "operator").order_by("-entry_time")
+    
+    plate_number = request.GET.get("plate_number")
+    if plate_number:
+        history = history.filter(vehicle__plate_number__icontains=plate_number)
 
     return render(request, "parking/operator/traffic_history.html", {
-        "plate_number": plate_number,
         "history": history,
-        "history_test": None,
     })
+
 
 def owner_dashboard(request):
     return render(request, 'parking/owner/dashboard.html')

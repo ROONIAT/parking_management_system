@@ -10,6 +10,18 @@
         <p></p>
     </div>
 
+    {% if messages %}
+    <div class="messages-container" style="margin-bottom: 20px;">
+        {% for message in messages %}
+            <div class="alert {% if message.tags == 'error' %}alert-danger{% else %}alert-success{% endif %} alert-dismissible fade show" role="alert" style="padding: 15px; border-radius: 8px; margin-bottom: 10px; position: relative; list-style: none;">
+                <i class="fas {% if message.tags == 'error' %}fa-exclamation-triangle{% else %}fa-check-circle{% endif %}"></i>
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close" style="position: absolute; right: 10px; top: 15px; background: none; border: none; cursor: pointer;"></button>
+            </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
     <div class="entry-layout-container">
         
         <div class="form-card">
@@ -51,7 +63,7 @@
                         <label>مدل خودرو</label>
                         {{ form.car_model }}
                     </div>
-                    <div class="form-group full-width">
+                    <div class="form-group">
                         <label>شماره تماس</label>
                         {{ form.driver_phone }}
                     </div>
@@ -95,26 +107,15 @@
                         </tr>
                     </thead>
                     <tbody id="vehicleTableBody">
+                        {% for record in all_records %}
                         <tr>
-                            <td class="col-plate">
-                                <div class="plate-display plate-display-sm">
-                                    <span class="plate-flag">
-                                        <span class="flag-ir">I.R.</span>
-                                        <span class="flag-iran">IRAN</span>
-                                    </span>
-                                    <span class="plate-num two-digit">۴۲</span>
-                                    <span class="plate-letter">ج</span>
-                                    <span class="plate-num three-digit">۳۴۵</span>
-                                    <span class="plate-code">
-                                        <span class="code-num">۶۸</span>
-                                        <span class="code-label">ایران</span>
-                                    </span>
-                                </div>
-                            </td>
-                            <td class="col-type">سواری</td>
-                            <td class="col-model"><strong>سمند LX</strong></td>
-                            <td class="col-color">سفید</td>
+                            <td class="col-plate">{{ record.vehicle.plate_number }}</td>
+                            <td class="col-type">{% if record.vehicle.vehicle_type == 'Car' %}سواری{% else %}موتور{% endif %}</td>
+                            <td class="col-model">{{ record.vehicle.model_name }}</td>
+                            <td class="col-color">{{ record.vehicle.color }}</td>
+                            <td class="col-phone">{{ record.vehicle.driver_phone }}</td>
                         </tr>
+                        {% endfor %}
                     </tbody>
                 </table>
             </div>

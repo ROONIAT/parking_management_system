@@ -212,10 +212,14 @@ body.sidebar-collapsed .main-content {
 
 .form-row {
     display: flex;
-    gap: 15px;
+    gap: 10px;
+    flex-wrap: nowrap;
 }
 
-.form-row .form-group { flex: 1; }
+.form-row .form-group { 
+    flex: 1;
+    min-width: 0;
+}
 
 /* ---------- گرافیک پلاک خودرو (فرم) ---------- */
 .plate-container-new {
@@ -660,13 +664,14 @@ p, span, div, a, li, label {
 
 .full-width {
     flex: 1 1 100% !important;
+    display: none;
 }
 
-/* استایل اختصاصی برای موبایل اگر نیاز بود */
+
 @media (max-width: 480px) {
     .form-row {
         flex-direction: column;
     }
 }
 
-.vehicle-table .col-phone { width: 20%; }
+.vehicle-table .col-phone { width: 10%; }
