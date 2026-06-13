@@ -16,6 +16,14 @@ import json
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
+from .forms import VehicleEntryForm, TariffForm, ShiftForm
+from .models import Vehicle, ParkingRecord, Tariff, Shift
+import math
+from django.utils import timezone
+from django.db import transaction
+from django.contrib import messages
+from django.db.models import Q
+
 
 def redirect_based_on_role(user):
     if user.role == 'Admin':
@@ -135,7 +143,65 @@ def tariff_history(request):
     })
 
 def manage_shifts(request):
-    return render(request, 'parking/manager/shifts.html')
+    form = ShiftForm()
+
+    if request.method == 'POST':
+        form = ShiftForm(request.POST)
+
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'شیفت جدید با موفقیت ثبت شد.')
+            return redirect('shifts')
+        
+        for field, errors in form.errors.items():
+            for error in errors:
+                messages.error(request, error)
+
+    shifts = Shift.objects.select_related('operator').order_by('-start_time')
+
+    search = request.GET.get('search', '').strip()
+    status = request.GET.get('status', 'all')
+
+    if search:
+        shifts = shifts.filter(
+            Q(operator__username__icontains=search) |
+            Q(operator__first_name__icontains=search) |
+            Q(operator__last_name__icontains=search)
+        )
+
+    shifts_list = list(shifts)
+
+    if status != 'all':
+        shifts_list = [
+            shift for shift in shifts_list
+            if shift.computed_status == status
+        ]
+
+    total_shifts = len(shifts_list)
+    scheduled_count = sum(1 for shift in shifts_list if shift.get_status() == Shift.StatusChoices.SCHEDULED)
+    active_count = sum(1 for shift in shifts_list if shift.get_status() == Shift.StatusChoices.ACTIVE)
+    finished_count = sum(1 for shift in shifts_list if shift.get_status() == Shift.StatusChoices.FINISHED)
+
+    context = {
+        'form': form,
+        'shifts': shifts_list,
+        'total_shifts': total_shifts,
+        'scheduled_count': scheduled_count,
+        'active_count': active_count,
+        'finished_count': finished_count,
+        'search': search,
+        'status': status,
+    }
+
+    return render(request, 'parking/manager/shifts.html', context)
+
+def cancel_shift(request, shift_id):
+    shift = get_object_or_404(Shift, id=shift_id)
+    shift.is_cancelled = True
+    shift.save()
+    messages.warning(request, "شیفت کنسل شد.")
+    return redirect('shifts')
+
 
 def is_operator(user):
     return user.is_authenticated and user.role == 'Operator'
