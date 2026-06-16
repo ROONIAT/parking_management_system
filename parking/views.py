@@ -22,7 +22,7 @@ import math
 from django.utils import timezone
 from django.db import transaction
 from django.contrib import messages
-from django.db.models import Q
+from django.db.models import Q, Sum, Count
 
 
 def redirect_based_on_role(user):
@@ -358,7 +358,24 @@ def operator_traffic_history(request):
 
 
 def owner_dashboard(request):
-    return render(request, 'parking/owner/dashboard.html')
+    today = timezone.now().date()
+    
+    present_vehicles = ParkingRecord.objects.filter(exit_time__isnull=True).count()
+    
+    today_revenue = ParkingRecord.objects.filter(
+        exit_time__date=today
+    ).aggregate(total=Sum('fee'))['total'] or 0
+    
+    total_capacity = 100 
+    occupancy_rate = (present_vehicles / total_capacity) * 100 if total_capacity > 0 else 0
+
+    context = {
+        'present_count': present_vehicles,
+        'today_revenue': f"{today_revenue:,}",
+        'occupancy_rate': int(occupancy_rate),
+    }
+    return render(request, 'parking/owner/dashboard.html', context)
+
 
 def vehicle_traffic_report(request):
     return render(request, 'parking/owner/vehicle_traffic_report.html')
