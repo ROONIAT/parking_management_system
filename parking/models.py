@@ -63,17 +63,16 @@ class Shift(models.Model):
             raise ValidationError('زمان پایان شیفت باید بعد از زمان شروع باشد.')
 
         overlapping_shift = Shift.objects.filter(
-            operator=self.operator,
-            is_cancelled=False,
-            start_time__lt=self.end_time,
-            end_time__gt=self.start_time,
-        )
+        is_cancelled=False,
+        start_time__lt=self.end_time,
+        end_time__gt=self.start_time,
+    )
 
         if self.pk:
             overlapping_shift = overlapping_shift.exclude(pk=self.pk)
 
         if overlapping_shift.exists():
-            raise ValidationError('این اپراتور در این بازه زمانی شیفت دیگری دارد.')
+            raise ValidationError('در این بازه زمانی شیفت دیگری (برای این اپراتور یا اپراتور دیگر) رزرو شده است.')
         
     def save(self, *args, **kwargs):
         self.full_clean()

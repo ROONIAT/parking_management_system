@@ -46,35 +46,21 @@
         <div class="manager-card history">
             <i class="fas fa-user-clock"></i>
             <div>
+                <h3>شیفت فعال </h3>
 
-                <h3>شیفت‌های امروز</h3>
-
-                {% if today_shifts %}
-                    {% for shift in today_shifts %}
-                        <span>
-                            {{ shift.operator.get_full_name|default:shift.operator.username }}
-                            |
-                            {{ shift.start_time|date:"H:i" }}
-                            -
-                            {% if shift.end_time %}
-                                {{ shift.end_time|date:"H:i" }}
-                            {% else %}
-                                ---
-                            {% endif %}
-
-                            |
-                            {% if shift.status == "Active" %}
-                                🟢 فعال
-                            {% elif shift.status == "Scheduled" %}
-                                🟡 برنامه‌ریزی‌شده
-                            {% elif shift.status == "Finished" %}
-                                🔵 پایان‌یافته
-                            {% endif %}
-                        </span>
-                        <br>
-                    {% endfor %}
+                {% if active_shift %}
+                    <span>
+                        <strong>اپراتور:</strong> 
+                        {{ active_shift.operator.get_full_name|default:active_shift.operator.username }}
+                    </span><br>
+                    <span>
+                        <strong>بازه زمانی:</strong> 
+                        {{ active_shift.start_time|date:"H:i" }} تا {{ active_shift.end_time|date:"H:i" }}
+                    </span><br>
+                    <span>
+                    </span>
                 {% else %}
-                    <span>امروز هیچ شیفتی ثبت نشده است.</span>
+                    <span>در حال حاضر هیچ اپراتوری در شیفت نیست.</span>
                 {% endif %}
 
                 <div style="margin-top:10px;">
@@ -82,7 +68,6 @@
                         مدیریت شیفت‌ها
                     </a>
                 </div>
-
             </div>
         </div>
 

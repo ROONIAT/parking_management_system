@@ -87,15 +87,17 @@ def home(request):
 def manager_dashboard(request):
     active_tariff = Tariff.objects.filter(is_active=True).first()
 
-    today = timezone.localdate()
+    now = timezone.now()
 
-    today_shifts = Shift.objects.filter(
-        start_time__date=today
-    ).order_by('start_time')
+    active_shift = Shift.objects.filter(
+        start_time__lte=now,
+        end_time__gte=now,
+        is_cancelled=False
+    ).first()
 
     context = {
         'active_tariff': active_tariff,
-        'today_shifts': today_shifts,
+        'active_shift': active_shift,
     }
 
     return render(request, 'parking/manager/dashboard.html', context)
