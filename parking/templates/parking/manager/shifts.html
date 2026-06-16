@@ -20,7 +20,9 @@
     </div>
   </div>
 
-  <div class="tariff-history-card" id="shiftFormCard" style="display:none; margin-bottom:20px;">
+  <div class="tariff-history-card" id="shiftFormCard"
+  style="{% if form.errors %}display:block{% else %}display:none{% endif %}; margin-bottom:20px;">
+
 
     <div class="tariff-history-card-head">
       <div class="card-title">
@@ -34,7 +36,6 @@
       <input type="hidden" name="shift_id" id="shift_id">
 
       <div class="shift-actions-wrapper">
-
         {{ form.operator }}
 
         {{ form.start_time }}
@@ -236,4 +237,39 @@
 
 </div>
 <script src="{% static 'parking/js/shifts.js' %}"></script>
+<script>
+function closeForm() {
+    const formCard = document.getElementById("shiftFormCard");
+    const form = document.getElementById("shiftForm");
+
+    formCard.style.display = "none";
+    document.getElementById("formTitle").innerText = "افزودن شیفت";
+    document.getElementById("shift_id").value = "";
+
+    const operator = document.getElementById("id_operator");
+    const start = document.getElementById("id_start_time");
+    const end = document.getElementById("id_end_time");
+
+    if (operator) {
+        operator.value = "";
+        operator.removeAttribute("value");
+    }
+    if (start) {
+        start.value = "";
+        start.removeAttribute("value");
+    }
+    if (end) {
+        end.value = "";
+        end.removeAttribute("value");
+    }
+
+    form.reset();
+
+    {% if form.errors %}
+        setTimeout(function() {
+            window.location.href = window.location.pathname;
+        }, 80);
+    {% endif %}
+}
+</script>
 {% endblock %}

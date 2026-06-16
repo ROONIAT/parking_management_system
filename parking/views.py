@@ -145,19 +145,29 @@ def tariff_history(request):
     })
 
 def manage_shifts(request):
-    form = ShiftForm()
+    shift_id = request.POST.get('shift_id') or request.GET.get('shift_id')
+    instance = None
+
+    if shift_id:
+        try:
+            instance = Shift.objects.get(pk=shift_id)
+        except Shift.DoesNotExist:
+            pass
 
     if request.method == 'POST':
-        form = ShiftForm(request.POST)
+        form = ShiftForm(request.POST, instance=instance)
 
         if form.is_valid():
             form.save()
-            messages.success(request, 'شیفت جدید با موفقیت ثبت شد.')
+            messages.success(request, 'شیفت با موفقیت ثبت/ویرایش شد.')
             return redirect('shifts')
-        
-        for field, errors in form.errors.items():
-            for error in errors:
-                messages.error(request, error)
+        else:
+            for field, errors in form.errors.items():
+                for error in errors:
+                    messages.error(request, error)
+    else:
+        form = ShiftForm(instance=instance)
+
 
     shifts = Shift.objects.select_related('operator').order_by('-start_time')
 
@@ -187,12 +197,9 @@ def manage_shifts(request):
     context = {
         'form': form,
         'shifts': shifts_list,
-        'total_shifts': total_shifts,
         'scheduled_count': scheduled_count,
         'active_count': active_count,
         'finished_count': finished_count,
-        'search': search,
-        'status': status,
     }
 
     return render(request, 'parking/manager/shifts.html', context)

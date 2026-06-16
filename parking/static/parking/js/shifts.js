@@ -3,15 +3,6 @@ function openAddForm(){
     document.getElementById("formTitle").innerText="افزودن شیفت"
     document.getElementById("shift_id").value=""
 }
-
-function closeForm(){
-    document.getElementById("shiftFormCard").style.display = "none"
-    document.getElementById("formTitle").innerText = "افزودن شیفت"
-    document.getElementById("shift_id").value = ""
-    document.getElementById("shiftForm").reset()
-}
-
-
 function editShift(id, operator, start, end){
 
     openAddForm()
