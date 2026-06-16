@@ -134,11 +134,11 @@
     <div class="card traffic-card">
         <div class="traffic-card-header d-flex justify-content-between align-items-center">
 
-            <form method="GET" class="search-form m-0">
+            <form method="GET" action="{% url 'operator-traffic-history' %}" class="search-form m-0">
                 <div class="search-container">
                     <i class="fa-solid fa-magnifying-glass search-icon"></i>
                     <input type="text" name="plate_number" value="{{ plate_number|default:'' }}" 
-                           placeholder="جستجو..." class="search-input">
+                           placeholder="جستجو بر اساس پلاک..." class="search-input">
                 </div>
             </form>
         </div>
@@ -153,55 +153,48 @@
                             <th>نوع وسیله</th>
                             <th>رنگ</th>
                             <th>مدل</th>
+                            <th>اپراتور</th>
                             <th>زمان ورود</th>
                             <th>زمان خروج</th>
                             <th>هزینه پرداخت شده</th>
                         </tr>
                     </thead>
                     <tbody>
-                        
-                    {% if history %}
-                        
                         {% for record in history %}
                         <tr>
                             <td>{{ forloop.revcounter }}</td>
-                            <td><span class="badge bg-secondary traffic-badge">{{ record.plate_number }}</span></td>
-                            <td>{{ record.vehicle_type }}</td>
-                            <td>{{ record.color }}</td>
-                            <td>{{ record.model_name }}</td>
-                            <td class="text-info-custom">{{ record.entry_time|date:"H:i - Y/m/d" }}</td>
-                            <td class="text-warning-custom">
-                                {% if record.exit_time %}
-                                    {{ record.exit_time|date:"H:i - Y/m/d" }}
-                                {% else %}
-                                    در پارکینگ
-                                {% endif %}
-                            </td>
-                            <td class="text-success-custom">{{ record.fee_paid }} تومان</td>
-                        </tr>
-                        {% endfor %}
+                            <!-- دسترسی به فیلدهای مدل Vehicle از طریق record.vehicle -->
+                            <td><span class="badge bg-secondary traffic-badge">{{ record.vehicle.plate_number }}</span></td>
+                            <td>{{ record.vehicle.get_vehicle_type_display }}</td>
+                            <td>{{ record.vehicle.color|default:"-" }}</td>
+                            <td>{{ record.vehicle.model_name|default:"-" }}</td>
+                            <td>{{ record.operator.get_full_name|default:record.operator.username }}</td>
 
-                    {% elif history_test %}
-                        {% for record in history_test %}
-                        <tr class="table-info">
-                            <td>تست</td>
-                            <td><span class="badge bg-primary traffic-badge">{{ record.plate_number }}</span></td>
-                            <td>{{ record.vehicle_type }}</td>
-                            <td>{{ record.color }}</td>
-                            <td>{{ record.model_name }}</td>
-                            <td class="text-info-custom">{{ record.entry_time|date:"H:i - Y/m/d" }}</td>
+                            <td class="text-info-custom">{{ record.entry_time|date:"Y/m/d - H:i" }}</td>
+                            
                             <td class="text-warning-custom">
                                 {% if record.exit_time %}
-                                    {{ record.exit_time|date:"H:i - Y/m/d" }}
+                                    {{ record.exit_time|date:"Y/m/d - H:i" }}
                                 {% else %}
                                     در پارکینگ
                                 {% endif %}
                             </td>
-                            <td class="text-success-custom">{{ record.fee_paid }} تومان</td>
+                            
+                            <td class="text-success-custom">
+                                {% if record.fee %}
+                                    {{ record.fee }} تومان
+                                {% else %}
+                                    0 تومان
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="8" class="text-center text-white">هیچ رکوردی یافت نشد.</td>
                         </tr>
                         {% endfor %}
-                    {% endif %}
                     </tbody>
+
                 </table>
             </div>
         </div>

@@ -17,7 +17,7 @@ from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
 from .forms import VehicleEntryForm, TariffForm, ShiftForm
-from .models import Vehicle, ParkingRecord, Tariff, Shift
+from .models import Vehicle, ParkingRecord, Tariff, Shift , ParkingLot
 import math
 from django.utils import timezone
 from django.db import transaction
@@ -212,7 +212,24 @@ def operator_dashboard(request):
         messages.error(request, "شما اجازه دسترسی به داشبورد اپراتور را ندارید. لطفاً با حساب کاربری مناسب وارد شوید.")
         return redirect('login')
     
-    return render(request, 'parking/operator/dashboard.html')
+    # ۱. دریافت ظرفیت کل از اولین پارکینگ ثبت شده در دیتابیس
+    parking_lot = ParkingLot.objects.first()
+    total_capacity = parking_lot.capacity if parking_lot else 0
+    
+    # ۲. محاسبه تعداد جایگاه‌های اشغال شده
+    occupied_count = ParkingSpot.objects.filter(is_free=False).count()
+    
+    # ۳. محاسبه تعداد جایگاه‌های خالی
+    empty_count = ParkingSpot.objects.filter(is_free=True).count()
+    
+    # ارسال داده‌ها به قالب
+    context = {
+        'total_capacity': total_capacity,
+        'occupied_count': occupied_count,
+        'empty_count': empty_count,
+    }
+    
+    return render(request, 'parking/operator/dashboard.html', context)
 
 
 def vehicle_entry(request):
@@ -311,45 +328,17 @@ def operator_exit_search(request):
     })
 
 
-def operator_exit_checkout(request, record_id):
-    record = get_object_or_404(ParkingRecord, id=record_id, exit_time__isnull=True)
+def operator_exit_checkout(request):
+    query = request.GET.get("plate_number", "").strip()
+    history = ParkingRecord.objects.all().select_related("vehicle", "operator").order_by("-entry_time")
     
-    now = timezone.localtime(timezone.now()) 
-    entry = timezone.localtime(record.entry_time)
-    
-    duration = now - entry
-    total_seconds = int(duration.total_seconds())
-    
-    display_hours = total_seconds // 3600
-    display_minutes = (total_seconds % 3600) // 60
-    
-    billing_hours = max(1, math.ceil(total_seconds / 3600))
-    fee = billing_hours * 100000 
-    
-    if request.method == 'POST': 
-        #record.exit_time = now
-        #record.total_duration = float(billing_hours)
-        #record.fee = float(fee)
-        #record.operator = request.user
-        #record.save()
-        
-        #if record.parking_spot:
-         #   spot = record.parking_spot
-         #  spot.is_occupied = False
-         #   spot.save(update_fields=['is_occupied'])
+    plate_number = request.GET.get("plate_number")
+    if plate_number:
+        history = history.filter(vehicle__plate_number__icontains=plate_number)
 
-        return JsonResponse({
-            "ok": True,
-            "message": f"خروج خودرو {record.vehicle.plate_number} با موفقیت در سیستم  ثبت شد.",
-            "fee": fee,
-        })
-        
-    return render(request, 'parking/operator/exit_checkout.html', {
-        'record': record, 
-        'hours': display_hours,  
-        'minutes': display_minutes, 
-        'fee': fee,                 
-        'exit_time': now
+    return render(request, "parking/operator/traffic_history.html", {
+        "history": history,
+        "plate_number": query 
     })
 
 def operator_spots(request):
