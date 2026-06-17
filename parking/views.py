@@ -2,28 +2,19 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import authenticate, login, logout
 from django.contrib import messages
 from django.http import HttpResponse, JsonResponse
-from .forms import VehicleEntryForm, TariffForm
-from .models import Vehicle, ParkingRecord, Tariff, Shift , ParkingSpot
-import math
+from .forms import VehicleEntryForm, TariffForm, ShiftForm
+from .models import Vehicle, ParkingRecord, Tariff, Shift , ParkingSpot, ParkingLot
 from django.utils import timezone
 from django.db import transaction
 from django.contrib.auth.decorators import login_required, user_passes_test
-from django.shortcuts import get_object_or_404
 from django.views.decorators.http import require_POST
 from django.db.models.functions import Cast
 from django.db.models import IntegerField
 import json
-from django.http import JsonResponse
-from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
-from .forms import VehicleEntryForm, TariffForm, ShiftForm
-from .models import Vehicle, ParkingRecord, Tariff, Shift , ParkingLot
 import math
-from django.utils import timezone
-from django.db import transaction
-from django.contrib import messages
 from django.db.models import Q, Sum, Count
-
+from functools import wraps
 
 def redirect_based_on_role(user):
     if user.role == 'Admin':
@@ -84,6 +75,18 @@ def logout_view(request):
 def home(request):
     return HttpResponse("<h1>صفحه اصلی</h1><p>کاربر لاگین نکرده است.</p>")
 
+def manager_required(view_func):
+    @login_required(login_url='login')
+    @wraps(view_func)
+    def wrapper(request, *args, **kwargs):
+        if request.user.role != 'Manager':
+            return redirect_based_on_role(request.user)
+        
+        return view_func(request, *args, **kwargs)
+    return wrapper
+
+
+@manager_required
 def manager_dashboard(request):
     active_tariff = Tariff.objects.filter(is_active=True).first()
 
@@ -102,7 +105,7 @@ def manager_dashboard(request):
 
     return render(request, 'parking/manager/dashboard.html', context)
 
-
+@manager_required
 def edit_tariff(request):
     active_tariff = Tariff.objects.filter(is_active=True).first()
 
@@ -128,6 +131,7 @@ def edit_tariff(request):
         'tariff': active_tariff
     })
 
+@manager_required
 def tariff_history(request):
     history = Tariff.objects.all()
 
@@ -144,6 +148,7 @@ def tariff_history(request):
         'history': history
     })
 
+@manager_required
 def manage_shifts(request):
     shift_id = request.POST.get('shift_id') or request.GET.get('shift_id')
     instance = None
@@ -204,6 +209,7 @@ def manage_shifts(request):
 
     return render(request, 'parking/manager/shifts.html', context)
 
+@manager_required
 def cancel_shift(request, shift_id):
     shift = get_object_or_404(Shift, id=shift_id)
     shift.is_cancelled = True
