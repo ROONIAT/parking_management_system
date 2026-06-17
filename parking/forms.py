@@ -130,7 +130,9 @@ class ShiftForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
-        self.fields['operator'].queryset = User.objects.filter(role='Operator')
+        self.fields['operator'].queryset = User.objects.filter(
+        role='Operator',
+         is_active=True).order_by('last_name', 'first_name')
         self.fields['operator'].label = 'اپراتور'
         self.fields['start_time'].label = 'زمان شروع'
         self.fields['end_time'].label = 'زمان پایان'
