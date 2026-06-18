@@ -1,7 +1,8 @@
-from django.db import models
+from django.db import models, transaction
 from django.contrib.auth.models import AbstractUser
 from django.utils import timezone
 from django.core.exceptions import ValidationError
+
 
 
 class User(AbstractUser):
@@ -15,7 +16,33 @@ class User(AbstractUser):
     role = models.CharField(max_length=10,
                              choices=RoleChoices.choices,
                                default=RoleChoices.OPERATOR)
+    
 
+    def save(self, *args, **kwargs):
+        was_deactivated = False
+
+        if self.pk:
+            old_user = User.objects.filter(pk=self.pk).only("is_active", "role").first()
+
+            if old_user:
+                was_deactivated = (
+                    old_user.is_active is True and
+                    self.is_active is False and
+                    old_user.role == self.RoleChoices.OPERATOR
+                )
+
+        with transaction.atomic():
+            super().save(*args, **kwargs)
+
+            if was_deactivated:
+                now = timezone.now()
+
+                self.shifts.filter(
+                    is_cancelled=False,
+                    end_time__gte=now
+                ).update(
+                    is_cancelled=True
+                )
     def __str__(self):
         return f"{self.first_name} {self.last_name} ({self.role})"
 
