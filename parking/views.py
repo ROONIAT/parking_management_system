@@ -46,7 +46,7 @@ def log_in(request):
         
         if user is not None:
             if user.is_superuser or user.role == 'Admin':
-                messages.error(request, 'مدیران سیستم (Admin) باید از پنل مدیریت وارد شوند.')
+                messages.error(request, 'ادمین های سامانه از طریق پنل ورود ادمین می‌توانند وارد شوند.')
                 return render(request, "parking/login.html")
             
            
@@ -63,7 +63,7 @@ def log_in(request):
                 messages.error(request, 'نقش کاربری شما در سیستم تعریف نشده است.')
                 return redirect('login')
         else:
-            messages.error(request, 'نام کاربری یا رمز عبور اشتباه است.')
+            messages.error(request,'نام کاربری یا رمز عبور اشتباه است. توجه داشته باشید که ممکن است هر دو به کوچکی و بزرگی حروف حساس باشند.')
             
     return render(request, "parking/login.html")
 
