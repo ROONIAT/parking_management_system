@@ -17,40 +17,80 @@ function editShift(id, operator, start, end){
     window.scrollTo({top:0,behavior:"smooth"})
 }
 
+let allRows = [];
+let filteredRows = [];
+let currentPage = 1;
+const rowsPerPage = 5;
 
+const searchInput = document.getElementById("searchInput");
+const statusSelect = document.getElementById("statusSelect");
+const prevBtn = document.getElementById("prevBtn");
+const nextBtn = document.getElementById("nextBtn");
+const paginationInfo = document.getElementById("paginationInfo");
 
-const searchInput=document.getElementById("searchInput")
-const statusSelect=document.getElementById("statusSelect")
-const rows=document.querySelectorAll("#shiftsTableBody tr")
-
-function filterTable(){
-
-    const search=searchInput.value.toLowerCase()
-    const status=statusSelect.value
-
-    rows.forEach(row=>{
-
-        const name=row.children[1].innerText.toLowerCase()
-        const rowStatus=row.dataset.status
-
-        const matchSearch=name.includes(search)
-        const matchStatus=(status==="all" || status===rowStatus)
-
-        if(matchSearch && matchStatus){
-            row.style.display=""
-        }else{
-            row.style.display="none"
-        }
-
-    })
-
+function initPagination() {
+    allRows = Array.from(document.querySelectorAll("#shiftsTableBody tr"));
+    filterTable();
 }
 
-searchInput.addEventListener("input",filterTable)
-statusSelect.addEventListener("change",filterTable)
+function filterTable() {
+    const search = searchInput.value.toLowerCase().trim();
+    const status = statusSelect.value;
 
-document.getElementById("resetBtn").addEventListener("click",function(){
-    searchInput.value=""
-    statusSelect.value="all"
-    filterTable()
-})
+    filteredRows = allRows.filter(row => {
+        const name = row.children[1].innerText.toLowerCase();
+        const rowStatus = row.dataset.status;
+
+        const matchSearch = name.includes(search);
+        const matchStatus = (status === "all" || status === rowStatus);
+
+        return matchSearch && matchStatus;
+    });
+
+    currentPage = 1;
+    renderPage();
+}
+
+function renderPage() {
+
+    allRows.forEach(row => row.style.display = "none");
+
+    const start = (currentPage - 1) * rowsPerPage;
+    const end = start + rowsPerPage;
+    const pageRows = filteredRows.slice(start, end);
+
+    pageRows.forEach(row => row.style.display = "");
+
+    const totalPages = Math.ceil(filteredRows.length / rowsPerPage) || 1;
+    paginationInfo.innerText = `صفحه ${currentPage} از ${totalPages} | ${filteredRows.length} نتیجه`;
+
+    prevBtn.disabled = currentPage === 1;
+    nextBtn.disabled = currentPage >= totalPages;
+}
+
+searchInput.addEventListener("input", filterTable);
+statusSelect.addEventListener("change", filterTable);
+
+prevBtn.addEventListener("click", () => {
+    if (currentPage > 1) {
+        currentPage--;
+        renderPage();
+    }
+});
+
+nextBtn.addEventListener("click", () => {
+    const totalPages = Math.ceil(filteredRows.length / rowsPerPage);
+    if (currentPage < totalPages) {
+        currentPage++;
+        renderPage();
+    }
+});
+
+document.getElementById("resetBtn").addEventListener("click", function () {
+    searchInput.value = "";
+    statusSelect.value = "all";
+    filterTable();
+});
+
+document.addEventListener("DOMContentLoaded", initPagination);
+

@@ -198,6 +198,7 @@ def manage_shifts(request):
     scheduled_count = sum(1 for shift in shifts_list if shift.get_status() == Shift.StatusChoices.SCHEDULED)
     active_count = sum(1 for shift in shifts_list if shift.get_status() == Shift.StatusChoices.ACTIVE)
     finished_count = sum(1 for shift in shifts_list if shift.get_status() == Shift.StatusChoices.FINISHED)
+    cancelled_count = sum(1 for shift in shifts_list if shift.is_cancelled == True)
 
     context = {
         'form': form,
@@ -205,6 +206,7 @@ def manage_shifts(request):
         'scheduled_count': scheduled_count,
         'active_count': active_count,
         'finished_count': finished_count,
+        'cancelled_count' : cancelled_count,
     }
 
     return render(request, 'parking/manager/shifts.html', context)

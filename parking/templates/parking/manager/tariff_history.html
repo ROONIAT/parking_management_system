@@ -46,12 +46,14 @@
       </div>
 
       <form method="GET" class="table-tools">
+        <label>از تاریخ:</label>
         <input
           type="date"
           name="from"
           value="{{ request.GET.from }}"
           placeholder="از تاریخ"
         />
+        <label>تا تاریخ:</label>
         <input
           type="date"
           name="to"
@@ -69,7 +71,7 @@
       <table class="tariff-history-table">
         <thead>
           <tr>
-            <th>#</th>
+            <th>ردیف</th>
             <th>زمان تغییر</th>
             <th>تغییر توسط</th>
             <th>ساعت اول</th>

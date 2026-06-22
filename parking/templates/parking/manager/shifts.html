@@ -30,16 +30,16 @@
         <span id="formTitle">افزودن شیفت</span>
       </div>
     </div>
-    <form method="post" id="shiftForm" style="padding:20px;">
+    <form method="post" id="shiftForm" style="padding:20px" class="filter-select">
       {% csrf_token %}
 
       <input type="hidden" name="shift_id" id="shift_id">
 
       <div class="shift-actions-wrapper">
         {{ form.operator }}
-
+        <label>از تاریخ:</label>
         {{ form.start_time }}
-
+        <label>تا تاریخ:</label>
         {{ form.end_time }}
 
         <button type="submit" class="btn btn-primary">
@@ -83,6 +83,13 @@
       </span>
     </div>
 
+    <div class="chip">
+      <span class="chip-label">لغو شده</span>
+      <span class="chip-value" style="color:#e74c3c">
+        {{ cancelled_count }}
+      </span>
+    </div>
+
   </div>
 
   <div class="tariff-history-card">
@@ -106,6 +113,7 @@
           <option value="Scheduled">برنامه‌ریزی شده</option>
           <option value="Active">فعال</option>
           <option value="Finished">پایان‌یافته</option>
+          <option value="Cancelled">لغو شده</option>
         </select>
 
         <button id="resetBtn" type="button" class="btn btn-secondary">
@@ -158,7 +166,7 @@
 
             {% if shift.is_cancelled %}
 
-              <span class="status-badge status-finished">
+              <span class="status-badge status-cancelled">
                 لغو شده
               </span>
 
@@ -230,6 +238,16 @@
         </tbody>
 
       </table>
+
+      <div class="pagination-wrapper" style="display: flex; justify-content: space-between; align-items: center; margin-top: 15px; padding: 0 10px;">
+          <div>
+              <span id="paginationInfo" style="color: #ffffff; font-size: 14px;"></span>
+          </div>
+          <div>
+              <button id="prevBtn" class="btn btn-secondary">قبلی</button>
+              <button id="nextBtn" class="btn btn-secondary">بعدی</button>
+          </div>
+      </div>
 
     </div>
 
