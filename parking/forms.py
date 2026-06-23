@@ -104,9 +104,9 @@ class TariffForm(forms.ModelForm):
         model = Tariff
         fields = ['first_hour_rate', 'extra_hour_rate', 'daily_rate']
         widgets = {
-            'first_hour_rate': forms.NumberInput(attrs={'step': '0.01'}),
-            'extra_hour_rate': forms.NumberInput(attrs={'step': '0.01'}),
-            'daily_rate': forms.NumberInput(attrs={'step': '0.01'}),
+            'first_hour_rate': forms.NumberInput(attrs={'step': '1000', 'min': '0'}),
+            'extra_hour_rate': forms.NumberInput(attrs={'step': '1000', 'min': '0'}),
+            'daily_rate': forms.NumberInput(attrs={'step': '1000', 'min': '0'}),
         }
 
 class ShiftForm(forms.ModelForm):
@@ -130,7 +130,9 @@ class ShiftForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
-        self.fields['operator'].queryset = User.objects.filter(role='Operator')
+        self.fields['operator'].queryset = User.objects.filter(
+        role='Operator',
+         is_active=True).order_by('last_name', 'first_name')
         self.fields['operator'].label = 'اپراتور'
         self.fields['start_time'].label = 'زمان شروع'
         self.fields['end_time'].label = 'زمان پایان'

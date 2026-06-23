@@ -1,7 +1,8 @@
-from django.db import models
+from django.db import models, transaction
 from django.contrib.auth.models import AbstractUser
 from django.utils import timezone
 from django.core.exceptions import ValidationError
+
 
 
 class User(AbstractUser):
@@ -15,7 +16,7 @@ class User(AbstractUser):
     role = models.CharField(max_length=10,
                              choices=RoleChoices.choices,
                                default=RoleChoices.OPERATOR)
-
+    
     def __str__(self):
         return f"{self.first_name} {self.last_name} ({self.role})"
 
@@ -63,17 +64,16 @@ class Shift(models.Model):
             raise ValidationError('زمان پایان شیفت باید بعد از زمان شروع باشد.')
 
         overlapping_shift = Shift.objects.filter(
-            operator=self.operator,
-            is_cancelled=False,
-            start_time__lt=self.end_time,
-            end_time__gt=self.start_time,
-        )
+        is_cancelled=False,
+        start_time__lt=self.end_time,
+        end_time__gt=self.start_time,
+    )
 
         if self.pk:
             overlapping_shift = overlapping_shift.exclude(pk=self.pk)
 
         if overlapping_shift.exists():
-            raise ValidationError('این اپراتور در این بازه زمانی شیفت دیگری دارد.')
+            raise ValidationError('در این بازه زمانی شیفت دیگری (برای این اپراتور یا اپراتور دیگر) رزرو شده است.')
         
     def save(self, *args, **kwargs):
         self.full_clean()

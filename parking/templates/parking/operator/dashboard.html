@@ -7,22 +7,25 @@
 
 {% block content %}
 <div class="glass-panel">
-    <h2>اپراتور عزیز خوش آمدید</h2>
+    <h2>اپراتور عزیز، {{ user.first_name }} خوش آمدید</h2>
     <p></p>
     <p style="color: #bdc3c7;">وضعیت لحظه‌ای پارکینگ به شرح زیر است:</p>
 
     <div class="stats-container">
         <div class="stat-card total">
             <span>ظرفیت کل</span>
-            <h2>100</h2>
+            <!-- نمایش متغیر ظرفیت کل -->
+            <h2>{{ total_capacity }}</h2>
         </div>
         <div class="stat-card occupied">
             <span>ظرفیت اشغال شده</span>
-            <h2>42</h2>
+            <!-- نمایش متغیر ظرفیت اشغال شده -->
+            <h2>{{ occupied_count }}</h2>
         </div>
         <div class="stat-card empty">
             <span>ظرفیت خالی</span>
-            <h2>58</h2>
+            <!-- نمایش متغیر ظرفیت خالی -->
+            <h2>{{ empty_count }}</h2>
         </div>
     </div>
 </div>

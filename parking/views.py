@@ -2,22 +2,16 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import authenticate, login, logout
 from django.contrib import messages
 from django.http import HttpResponse, JsonResponse
-from .forms import VehicleEntryForm, TariffForm
-from .models import Vehicle, ParkingRecord, Tariff, Shift , ParkingSpot
-import math
+from .forms import VehicleEntryForm, TariffForm, ShiftForm
+from .models import Vehicle, ParkingRecord, Tariff, Shift , ParkingSpot, ParkingLot, User
 from django.utils import timezone
 from django.db import transaction
 from django.contrib.auth.decorators import login_required, user_passes_test
-from django.shortcuts import get_object_or_404
 from django.views.decorators.http import require_POST
 from django.db.models.functions import Cast
 from django.db.models import IntegerField
 import json
-from django.http import JsonResponse
-from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
-from .forms import VehicleEntryForm, TariffForm, ShiftForm
-from .models import Vehicle, ParkingRecord, Tariff, Shift
 import math
 from django.utils import timezone
 from django.db import transaction
@@ -26,7 +20,9 @@ from django.db.models import Q, Sum, Count, F , Avg
 from django.db.models.functions import TruncDate, TruncWeek, TruncMonth
 from datetime import timedelta
 from django.core.paginator import Paginator
-
+from functools import wraps
+from django.core.mail import send_mail
+from django.conf import settings
 
 
 def redirect_based_on_role(user):
@@ -59,7 +55,7 @@ def log_in(request):
         
         if user is not None:
             if user.is_superuser or user.role == 'Admin':
-                messages.error(request, 'مدیران سیستم (Admin) باید از پنل مدیریت وارد شوند.')
+                messages.error(request, 'ادمین های سامانه از طریق پنل ورود ادمین می‌توانند وارد شوند.')
                 return render(request, "parking/login.html")
             
            
@@ -76,7 +72,7 @@ def log_in(request):
                 messages.error(request, 'نقش کاربری شما در سیستم تعریف نشده است.')
                 return redirect('login')
         else:
-            messages.error(request, 'نام کاربری یا رمز عبور اشتباه است.')
+            messages.error(request,'نام کاربری یا رمز عبور اشتباه است. توجه داشته باشید که ممکن است هر دو به کوچکی و بزرگی حروف حساس باشند.')
             
     return render(request, "parking/login.html")
 
@@ -88,31 +84,50 @@ def logout_view(request):
 def home(request):
     return HttpResponse("<h1>صفحه اصلی</h1><p>کاربر لاگین نکرده است.</p>")
 
+def manager_required(view_func):
+    @login_required(login_url='login')
+    @wraps(view_func)
+    def wrapper(request, *args, **kwargs):
+        if request.user.role != 'Manager':
+            return redirect_based_on_role(request.user)
+        
+        return view_func(request, *args, **kwargs)
+    return wrapper
+
+
+@manager_required
 def manager_dashboard(request):
     active_tariff = Tariff.objects.filter(is_active=True).first()
 
-    today = timezone.localdate()
+    now = timezone.now()
 
-    today_shifts = Shift.objects.filter(
-        start_time__date=today
-    ).order_by('start_time')
+    active_shift = Shift.objects.filter(
+        start_time__lte=now,
+        end_time__gte=now,
+        is_cancelled=False
+    ).first()
 
     context = {
         'active_tariff': active_tariff,
-        'today_shifts': today_shifts,
+        'active_shift': active_shift,
     }
 
     return render(request, 'parking/manager/dashboard.html', context)
 
-
+@manager_required
 def edit_tariff(request):
     active_tariff = Tariff.objects.filter(is_active=True).first()
 
     if request.method == "POST":
-        form = TariffForm(request.POST)
-        if form.is_valid():
-            with transaction.atomic():
+        form = TariffForm(request.POST, instance=active_tariff)
 
+        if form.is_valid():
+
+            if not form.has_changed():
+                messages.warning(request, "تعرفه تغییری نکرده است.")
+                return redirect('edit_tariff')
+
+            with transaction.atomic():
                 Tariff.objects.filter(is_active=True).update(is_active=False)
 
                 new_tariff = form.save(commit=False)
@@ -120,6 +135,7 @@ def edit_tariff(request):
                 new_tariff.is_active = True
                 new_tariff.save()
 
+            messages.success(request, "تعرفه با موفقیت بروزرسانی شد.")
             return redirect('edit_tariff')
 
     else:
@@ -130,6 +146,7 @@ def edit_tariff(request):
         'tariff': active_tariff
     })
 
+@manager_required
 def tariff_history(request):
     history = Tariff.objects.all()
 
@@ -146,20 +163,31 @@ def tariff_history(request):
         'history': history
     })
 
+@manager_required
 def manage_shifts(request):
-    form = ShiftForm()
+    shift_id = request.POST.get('shift_id') or request.GET.get('shift_id')
+    instance = None
+
+    if shift_id:
+        try:
+            instance = Shift.objects.get(pk=shift_id)
+        except Shift.DoesNotExist:
+            pass
 
     if request.method == 'POST':
-        form = ShiftForm(request.POST)
+        form = ShiftForm(request.POST, instance=instance)
 
         if form.is_valid():
             form.save()
-            messages.success(request, 'شیفت جدید با موفقیت ثبت شد.')
+            messages.success(request, 'شیفت با موفقیت ثبت/ویرایش شد.')
             return redirect('shifts')
-        
-        for field, errors in form.errors.items():
-            for error in errors:
-                messages.error(request, error)
+        else:
+            for field, errors in form.errors.items():
+                for error in errors:
+                    messages.error(request, error)
+    else:
+        form = ShiftForm(instance=instance)
+
 
     shifts = Shift.objects.select_related('operator').order_by('-start_time')
 
@@ -185,20 +213,20 @@ def manage_shifts(request):
     scheduled_count = sum(1 for shift in shifts_list if shift.get_status() == Shift.StatusChoices.SCHEDULED)
     active_count = sum(1 for shift in shifts_list if shift.get_status() == Shift.StatusChoices.ACTIVE)
     finished_count = sum(1 for shift in shifts_list if shift.get_status() == Shift.StatusChoices.FINISHED)
+    cancelled_count = sum(1 for shift in shifts_list if shift.is_cancelled == True)
 
     context = {
         'form': form,
         'shifts': shifts_list,
-        'total_shifts': total_shifts,
         'scheduled_count': scheduled_count,
         'active_count': active_count,
         'finished_count': finished_count,
-        'search': search,
-        'status': status,
+        'cancelled_count' : cancelled_count,
     }
 
     return render(request, 'parking/manager/shifts.html', context)
 
+@manager_required
 def cancel_shift(request, shift_id):
     shift = get_object_or_404(Shift, id=shift_id)
     shift.is_cancelled = True
@@ -216,13 +244,34 @@ def operator_dashboard(request):
         messages.error(request, "شما اجازه دسترسی به داشبورد اپراتور را ندارید. لطفاً با حساب کاربری مناسب وارد شوید.")
         return redirect('login')
     
-    return render(request, 'parking/operator/dashboard.html')
+    # ۱. دریافت ظرفیت کل از اولین پارکینگ ثبت شده در دیتابیس
+    parking_lot = ParkingLot.objects.first()
+    total_capacity = parking_lot.capacity if parking_lot else 0
+    
+    # ۲. محاسبه تعداد جایگاه‌های اشغال شده
+    occupied_count = ParkingSpot.objects.filter(is_free=False).count()
+    
+    # ۳. محاسبه تعداد جایگاه‌های خالی
+    empty_count = ParkingSpot.objects.filter(is_free=True).count()
+    
+    # ارسال داده‌ها به قالب
+    context = {
+        'total_capacity': total_capacity,
+        'occupied_count': occupied_count,
+        'empty_count': empty_count,
+    }
+    
+    return render(request, 'parking/operator/dashboard.html', context)
 
 
 def vehicle_entry(request):
+    # ۱. خودروهای فعال (برای اعتبارسنجی‌ها استفاده می‌شود)
     active_records = ParkingRecord.objects.filter(
         exit_time__isnull=True
     ).select_related('vehicle', 'parking_spot').order_by('-entry_time')
+
+    # ۲. تمام خودروهایی که تا کنون حداقل یک‌بار ثبت شده‌اند (بدون حذف شدن بعد از خروج)
+    all_vehicles = Vehicle.objects.all().order_by('-id')
 
     if request.method == 'POST':
         form = VehicleEntryForm(request.POST)
@@ -235,28 +284,30 @@ def vehicle_entry(request):
             plate_city = data['plate_city']
             full_plate = f"{plate_two}{plate_letter}{plate_three}-{plate_city}"
 
+            # اعتبارسنجی حضور فعلی خودرو
             is_currently_parked = ParkingRecord.objects.filter(
                 vehicle__plate_number=full_plate, 
                 exit_time__isnull=True
             ).exists()
 
             if is_currently_parked:
-                
-                messages.error(request, f"خطا: خودرو با پلاک {full_plate} در حال حاضر در پارکینگ حضور دارد و خارج نشده است!")
-                
+                messages.error(request, f"خطا: خودرو با پلاک {full_plate} در حال حاضر در پارکینگ حضور دارد!")
                 return render(request, 'parking/operator/vehicle_entry.html', {
                     'form': form, 
-                    'all_records': active_records 
+                    'all_records': active_records,
+                    'all_vehicles': all_vehicles # ارسال لیست کامل خودروها در صورت بروز خطا
                 })
 
             spot = data['parking_spot']
             if not spot.is_free:
-                messages.error(request, f"خطا: جای پارک {spot.number} قبلاً اشغال شده است!")
+                messages.error(request, f"خطا: جای پارک {spot.spot_number} قبلاً اشغال شده است!")
                 return render(request, 'parking/operator/vehicle_entry.html', {
                     'form': form, 
-                    'all_records': active_records
+                    'all_records': active_records,
+                    'all_vehicles': all_vehicles # ارسال لیست کامل خودروها در صورت بروز خطا
                 })
 
+            # ایجاد یا آپدیت خودرو (در دیتابیس ماندگار می‌ماند)
             vehicle, _ = Vehicle.objects.update_or_create(
                 plate_number=full_plate,
                 defaults={
@@ -267,7 +318,7 @@ def vehicle_entry(request):
                 }
             )
 
-       
+            # ثبت رکورد جدید ورود
             ParkingRecord.objects.create(
                 vehicle=vehicle,
                 parking_spot=spot,
@@ -275,7 +326,7 @@ def vehicle_entry(request):
                 entry_time=timezone.now()
             )
 
-            
+            # اشغال کردن جای پارک
             spot.is_free = False
             spot.save()
 
@@ -287,74 +338,95 @@ def vehicle_entry(request):
 
     return render(request, 'parking/operator/vehicle_entry.html', {
         'form': form, 
-        'all_records': active_records 
+        'all_records': active_records, 
+        'all_vehicles': all_vehicles # این لیست کامل خودروها را به تمپلیت پاس می‌دهد
     })
 
 
+
 def operator_exit_search(request):
-    plate = request.GET.get('plate', '').strip()
-    city_code = request.GET.get('city_code', '').strip()
+    # دریافت ورودی‌ها از فرم exit_search.html
+    plate_part = request.GET.get('plate', '').strip() # مثلاً 12ب345
+    city_code = request.GET.get('city_code', '').strip() # مثلاً 68
     
     records = None
     searched = False
     
-    if plate or city_code:
+    if plate_part or city_code:
         searched = True
+        # فقط خودروهایی که هنوز خارج نشده‌اند (exit_time__isnull=True)
         records = ParkingRecord.objects.filter(exit_time__isnull=True)
         
-        if plate:
-            records = records.filter(vehicle__plate_number__icontains=plate)
+        # ساخت یک رشته برای جستجو
+        # اگر فقط بخش پلاک وارد شده: جستجو بر اساس آن (مثلاً "12ب345")
+        # اگر هم پلاک و هم کد شهر وارد شده: جستجو بر اساس ترکیب کامل (مثلاً "12ب345-68")
+        search_query = plate_part
         if city_code:
-            records = records.filter(vehicle__plate_number__icontains=city_code)
+            search_query += f"-{city_code}"
+            
+        # جستجوی هوشمند (هر رکوردی که شامل این رشته باشد را برمی‌گرداند)
+        records = records.filter(vehicle__plate_number__icontains=search_query)
             
     return render(request, 'parking/operator/exit_search.html', {
         'records': records, 
-        'plate': plate,
+        'plate': plate_part,
         'city_code': city_code,
         'searched': searched
     })
 
 
+
 def operator_exit_checkout(request, record_id):
+    # ۱. پیدا کردن رکورد خودرویی که هنوز خارج نشده
     record = get_object_or_404(ParkingRecord, id=record_id, exit_time__isnull=True)
     
-    now = timezone.localtime(timezone.now()) 
-    entry = timezone.localtime(record.entry_time)
+    # ۲. محاسبات زمان
+    exit_time = timezone.now()
+    duration = exit_time - record.entry_time
+    total_seconds = duration.total_seconds()
+    hours = math.ceil(total_seconds / 3600)  # رند کردن به بالا برای ساعت
+    minutes = int((total_seconds % 3600) // 60)
     
-    duration = now - entry
-    total_seconds = int(duration.total_seconds())
+    # ۳. محاسبه هزینه بر اساس آخرین تعرفه فعال
+    tariff = Tariff.objects.filter(is_active=True).last()
+    fee = 0
+    if tariff:
+        if hours <= 1:
+            fee = tariff.first_hour_rate
+        else:
+            fee = tariff.first_hour_rate + (tariff.extra_hour_rate * (hours - 1))
     
-    display_hours = total_seconds // 3600
-    display_minutes = (total_seconds % 3600) // 60
-    
-    billing_hours = max(1, math.ceil(total_seconds / 3600))
-    fee = billing_hours * 100000 
-    
-    if request.method == 'POST': 
-        #record.exit_time = now
-        #record.total_duration = float(billing_hours)
-        #record.fee = float(fee)
-        #record.operator = request.user
-        #record.save()
-        
-        #if record.parking_spot:
-         #   spot = record.parking_spot
-         #  spot.is_occupied = False
-         #   spot.save(update_fields=['is_occupied'])
+    # ۴. مدیریت تایید نهایی (درخواست POST)
+    if request.method == 'POST':
+        try:
+            # آپدیت رکورد پارکینگ
+            record.exit_time = exit_time
+            record.total_duration = hours
+            record.fee = fee
+            record.save()
+            
+            # آزاد کردن جای پارک
+            if record.parking_spot:
+                spot = record.parking_spot
+                spot.is_free = True
+                spot.save()
+            
+            return JsonResponse({
+                'ok': True,
+                'message': f"خروج خودرو {record.vehicle.plate_number} با موفقیت ثبت و جای پارک آزاد شد."
+            })
+        except Exception as e:
+            return JsonResponse({'ok': False, 'message': str(e)})
 
-        return JsonResponse({
-            "ok": True,
-            "message": f"خروج خودرو {record.vehicle.plate_number} با موفقیت در سیستم  ثبت شد.",
-            "fee": fee,
-        })
-        
-    return render(request, 'parking/operator/exit_checkout.html', {
-        'record': record, 
-        'hours': display_hours,  
-        'minutes': display_minutes, 
-        'fee': fee,                 
-        'exit_time': now
-    })
+    # ۵. نمایش رسید (درخواست GET)
+    context = {
+        'record': record,
+        'exit_time': exit_time,
+        'hours': hours,
+        'minutes': minutes,
+        'fee': int(fee), # تبدیل به عدد صحیح برای نمایش زیباتر
+    }
+    return render(request, 'parking/operator/exit_checkout.html', context)
 
 def operator_spots(request):
     return render(request, "parking/operator/spots.html")
@@ -531,13 +603,6 @@ def occupancy_report(request):
 def entry_exit_report(request):
     return render(request, 'parking/owner/entry_exit_report.html')
 
-
-from django.shortcuts import render, redirect
-from django.contrib import messages
-from django.core.mail import send_mail
-from django.conf import settings
-
-
 def contact_admin(request):
     if request.method == 'POST':
         full_name = request.POST.get('full_name')
@@ -551,22 +616,29 @@ def contact_admin(request):
         نام کاربری: {username}
         ایمیل کاربر: {user_email}
 
-متن پیام:
-{message_text}
-"""
+        متن پیام:
+        {message_text}
+        """
 
-        try:
-            send_mail(
-                subject,
-                message,
-                settings.DEFAULT_FROM_EMAIL,
-                ['admin@example.com'],  
-                fail_silently=False,
-            )
-            messages.success(request, 'پیام شما با موفقیت برای ادمین ارسال شد.')
-            return redirect('contact_admin')
-        except Exception:
-            messages.error(request, 'ارسال پیام با خطا مواجه شد. لطفاً دوباره تلاش کنید.')
+        admin_user = User.objects.filter(role=User.RoleChoices.ADMIN).exclude(email='').first()
+        
+        if admin_user:
+            try:
+                send_mail(
+                    subject,
+                    message,
+                    settings.DEFAULT_FROM_EMAIL,
+                   [admin_user.email],
+                    fail_silently=False,
+                )
+
+                messages.success(request, 'پیام شما با موفقیت برای ادمین‌ ارسال شد.')
+                return redirect('contact_admin')
+
+            except Exception:
+                messages.error(request, 'ارسال پیام با خطا مواجه شد. دوباره تلاش کنید.')
+        else:
+            messages.error(request, 'در حال حاضر مدیر فعالی برای پاسخگویی وجود ندارد.')
 
     return render(request, 'parking/contact_admin.html')
 

@@ -20,7 +20,9 @@
     </div>
   </div>
 
-  <div class="tariff-history-card" id="shiftFormCard" style="display:none; margin-bottom:20px;">
+  <div class="tariff-history-card" id="shiftFormCard"
+  style="{% if form.errors %}display:block{% else %}display:none{% endif %}; margin-bottom:20px;">
+
 
     <div class="tariff-history-card-head">
       <div class="card-title">
@@ -28,17 +30,16 @@
         <span id="formTitle">افزودن شیفت</span>
       </div>
     </div>
-    <form method="post" id="shiftForm" style="padding:20px;">
+    <form method="post" id="shiftForm" style="padding:20px" class="filter-select">
       {% csrf_token %}
 
       <input type="hidden" name="shift_id" id="shift_id">
 
       <div class="shift-actions-wrapper">
-
         {{ form.operator }}
-
+        <label>از تاریخ:</label>
         {{ form.start_time }}
-
+        <label>تا تاریخ:</label>
         {{ form.end_time }}
 
         <button type="submit" class="btn btn-primary">
@@ -82,6 +83,13 @@
       </span>
     </div>
 
+    <div class="chip">
+      <span class="chip-label">لغو شده</span>
+      <span class="chip-value" style="color:#e74c3c">
+        {{ cancelled_count }}
+      </span>
+    </div>
+
   </div>
 
   <div class="tariff-history-card">
@@ -105,6 +113,7 @@
           <option value="Scheduled">برنامه‌ریزی شده</option>
           <option value="Active">فعال</option>
           <option value="Finished">پایان‌یافته</option>
+          <option value="Cancelled">لغو شده</option>
         </select>
 
         <button id="resetBtn" type="button" class="btn btn-secondary">
@@ -157,7 +166,7 @@
 
             {% if shift.is_cancelled %}
 
-              <span class="status-badge status-finished">
+              <span class="status-badge status-cancelled">
                 لغو شده
               </span>
 
@@ -230,10 +239,55 @@
 
       </table>
 
+      <div class="pagination-wrapper" style="display: flex; justify-content: space-between; align-items: center; margin-top: 15px; padding: 0 10px;">
+          <div>
+              <span id="paginationInfo" style="color: #ffffff; font-size: 14px;"></span>
+          </div>
+          <div>
+              <button id="prevBtn" class="btn btn-secondary">قبلی</button>
+              <button id="nextBtn" class="btn btn-secondary">بعدی</button>
+          </div>
+      </div>
+
     </div>
 
   </div>
 
 </div>
 <script src="{% static 'parking/js/shifts.js' %}"></script>
+<script>
+function closeForm() {
+    const formCard = document.getElementById("shiftFormCard");
+    const form = document.getElementById("shiftForm");
+
+    formCard.style.display = "none";
+    document.getElementById("formTitle").innerText = "افزودن شیفت";
+    document.getElementById("shift_id").value = "";
+
+    const operator = document.getElementById("id_operator");
+    const start = document.getElementById("id_start_time");
+    const end = document.getElementById("id_end_time");
+
+    if (operator) {
+        operator.value = "";
+        operator.removeAttribute("value");
+    }
+    if (start) {
+        start.value = "";
+        start.removeAttribute("value");
+    }
+    if (end) {
+        end.value = "";
+        end.removeAttribute("value");
+    }
+
+    form.reset();
+
+    {% if form.errors %}
+        setTimeout(function() {
+            window.location.href = window.location.pathname;
+        }, 80);
+    {% endif %}
+}
+</script>
 {% endblock %}

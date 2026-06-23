@@ -3,6 +3,8 @@ from django.contrib.auth.admin import UserAdmin
 from django.contrib.auth.forms import UserChangeForm, UserCreationForm
 from django.utils.translation import gettext_lazy as _
 from .models import User, Shift, Vehicle, ParkingLot, ParkingSpot, Tariff, ParkingRecord
+from django.utils import timezone
+from django.db import transaction
 
 class CustomUserCreationForm(UserCreationForm):
     class Meta(UserCreationForm.Meta):
@@ -48,6 +50,33 @@ class CustomUserAdmin(UserAdmin):
             'fields': ('is_active', 'is_staff', 'is_superuser', 'groups'),
         }),
     )
+
+    def save_model(self, request, obj, form, change):
+        should_cancel_shifts = False
+
+        if change:
+            old_user = User.objects.filter(pk=obj.pk).only(
+                "is_active",
+                "role"
+            ).first()
+
+            if old_user:
+                should_cancel_shifts = (
+                    old_user.is_active is True and
+                    obj.is_active is False and
+                    old_user.role == User.RoleChoices.OPERATOR
+                )
+
+        with transaction.atomic():
+            super().save_model(request, obj, form, change)
+
+            if should_cancel_shifts:
+                obj.shifts.filter(
+                    is_cancelled=False,
+                    end_time__gte=timezone.now()
+                ).update(
+                    is_cancelled=True
+                )
 
 
 
@@ -111,5 +140,3 @@ class ParkingRecordAdmin(admin.ModelAdmin):
         if obj.operator:
             return obj.operator.username
         return "نامشخص"
-
-

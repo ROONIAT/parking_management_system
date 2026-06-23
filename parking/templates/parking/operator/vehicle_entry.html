@@ -107,16 +107,25 @@
                         </tr>
                     </thead>
                     <tbody id="vehicleTableBody">
-                        {% for record in all_records %}
+                        {% for vehicle in all_vehicles %}
                         <tr>
-                            <td class="col-plate">{{ record.vehicle.plate_number }}</td>
-                            <td class="col-type">{% if record.vehicle.vehicle_type == 'Car' %}سواری{% else %}موتور{% endif %}</td>
-                            <td class="col-model">{{ record.vehicle.model_name }}</td>
-                            <td class="col-color">{{ record.vehicle.color }}</td>
-                            <td class="col-phone">{{ record.vehicle.driver_phone }}</td>
+                            <td class="col-plate">{{ vehicle.plate_number }}</td>
+                            <td class="col-type">
+                                {% if vehicle.vehicle_type == 'Car' %}سواری{% else %}موتور{% endif %}
+                            </td>
+                            <td class="col-model">{{ vehicle.model_name|default:"-" }}</td>
+                            <td class="col-color">{{ vehicle.color|default:"-" }}</td>
+                            <td class="col-phone">{{ vehicle.driver_phone|default:"-" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" style="text-align: center; padding: 20px; color: #aaa;">
+                                هیچ خودرویی تاکنون ثبت نشده است.
+                            </td>
                         </tr>
                         {% endfor %}
                     </tbody>
+
                 </table>
             </div>
         </div>
