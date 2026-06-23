@@ -3,7 +3,7 @@ from django.contrib.auth import authenticate, login, logout
 from django.contrib import messages
 from django.http import HttpResponse, JsonResponse
 from .forms import VehicleEntryForm, TariffForm, ShiftForm
-from .models import Vehicle, ParkingRecord, Tariff, Shift , ParkingSpot, ParkingLot
+from .models import Vehicle, ParkingRecord, Tariff, Shift , ParkingSpot, ParkingLot, User
 from django.utils import timezone
 from django.db import transaction
 from django.contrib.auth.decorators import login_required, user_passes_test
@@ -15,6 +15,8 @@ from django.views.decorators.http import require_http_methods
 import math
 from django.db.models import Q, Sum, Count
 from functools import wraps
+from django.core.mail import send_mail
+from django.conf import settings
 
 
 def redirect_based_on_role(user):
@@ -47,7 +49,7 @@ def log_in(request):
         
         if user is not None:
             if user.is_superuser or user.role == 'Admin':
-                messages.error(request, 'مدیران سیستم (Admin) باید از پنل مدیریت وارد شوند.')
+                messages.error(request, 'ادمین های سامانه از طریق پنل ورود ادمین می‌توانند وارد شوند.')
                 return render(request, "parking/login.html")
             
            
@@ -64,7 +66,7 @@ def log_in(request):
                 messages.error(request, 'نقش کاربری شما در سیستم تعریف نشده است.')
                 return redirect('login')
         else:
-            messages.error(request, 'نام کاربری یا رمز عبور اشتباه است.')
+            messages.error(request,'نام کاربری یا رمز عبور اشتباه است. توجه داشته باشید که ممکن است هر دو به کوچکی و بزرگی حروف حساس باشند.')
             
     return render(request, "parking/login.html")
 
@@ -111,10 +113,15 @@ def edit_tariff(request):
     active_tariff = Tariff.objects.filter(is_active=True).first()
 
     if request.method == "POST":
-        form = TariffForm(request.POST)
-        if form.is_valid():
-            with transaction.atomic():
+        form = TariffForm(request.POST, instance=active_tariff)
 
+        if form.is_valid():
+
+            if not form.has_changed():
+                messages.warning(request, "تعرفه تغییری نکرده است.")
+                return redirect('edit_tariff')
+
+            with transaction.atomic():
                 Tariff.objects.filter(is_active=True).update(is_active=False)
 
                 new_tariff = form.save(commit=False)
@@ -122,6 +129,7 @@ def edit_tariff(request):
                 new_tariff.is_active = True
                 new_tariff.save()
 
+            messages.success(request, "تعرفه با موفقیت بروزرسانی شد.")
             return redirect('edit_tariff')
 
     else:
@@ -468,13 +476,6 @@ def occupancy_report(request):
 def entry_exit_report(request):
     return render(request, 'parking/owner/entry_exit_report.html')
 
-
-from django.shortcuts import render, redirect
-from django.contrib import messages
-from django.core.mail import send_mail
-from django.conf import settings
-
-
 def contact_admin(request):
     if request.method == 'POST':
         full_name = request.POST.get('full_name')
@@ -488,22 +489,29 @@ def contact_admin(request):
         نام کاربری: {username}
         ایمیل کاربر: {user_email}
 
-متن پیام:
-{message_text}
-"""
+        متن پیام:
+        {message_text}
+        """
 
-        try:
-            send_mail(
-                subject,
-                message,
-                settings.DEFAULT_FROM_EMAIL,
-                ['admin@example.com'],  
-                fail_silently=False,
-            )
-            messages.success(request, 'پیام شما با موفقیت برای ادمین ارسال شد.')
-            return redirect('contact_admin')
-        except Exception:
-            messages.error(request, 'ارسال پیام با خطا مواجه شد. لطفاً دوباره تلاش کنید.')
+        admin_user = User.objects.filter(role=User.RoleChoices.ADMIN).exclude(email='').first()
+        
+        if admin_user:
+            try:
+                send_mail(
+                    subject,
+                    message,
+                    settings.DEFAULT_FROM_EMAIL,
+                   [admin_user.email],
+                    fail_silently=False,
+                )
+
+                messages.success(request, 'پیام شما با موفقیت برای ادمین‌ ارسال شد.')
+                return redirect('contact_admin')
+
+            except Exception:
+                messages.error(request, 'ارسال پیام با خطا مواجه شد. دوباره تلاش کنید.')
+        else:
+            messages.error(request, 'در حال حاضر مدیر فعالی برای پاسخگویی وجود ندارد.')
 
     return render(request, 'parking/contact_admin.html')
 
