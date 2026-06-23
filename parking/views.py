@@ -3,7 +3,7 @@ from django.contrib.auth import authenticate, login, logout
 from django.contrib import messages
 from django.http import HttpResponse, JsonResponse
 from .forms import VehicleEntryForm, TariffForm, ShiftForm
-from .models import Vehicle, ParkingRecord, Tariff, Shift , ParkingSpot, ParkingLot
+from .models import Vehicle, ParkingRecord, Tariff, Shift , ParkingSpot, ParkingLot, User
 from django.utils import timezone
 from django.db import transaction
 from django.contrib.auth.decorators import login_required, user_passes_test
@@ -15,6 +15,8 @@ from django.views.decorators.http import require_http_methods
 import math
 from django.db.models import Q, Sum, Count
 from functools import wraps
+from django.core.mail import send_mail
+from django.conf import settings
 
 def redirect_based_on_role(user):
     if user.role == 'Admin':
@@ -412,13 +414,6 @@ def occupancy_report(request):
 def entry_exit_report(request):
     return render(request, 'parking/owner/entry_exit_report.html')
 
-
-from django.shortcuts import render, redirect
-from django.contrib import messages
-from django.core.mail import send_mail
-from django.conf import settings
-
-
 def contact_admin(request):
     if request.method == 'POST':
         full_name = request.POST.get('full_name')
@@ -432,22 +427,29 @@ def contact_admin(request):
         نام کاربری: {username}
         ایمیل کاربر: {user_email}
 
-متن پیام:
-{message_text}
-"""
+        متن پیام:
+        {message_text}
+        """
 
-        try:
-            send_mail(
-                subject,
-                message,
-                settings.DEFAULT_FROM_EMAIL,
-                ['admin@example.com'],  
-                fail_silently=False,
-            )
-            messages.success(request, 'پیام شما با موفقیت برای ادمین ارسال شد.')
-            return redirect('contact_admin')
-        except Exception:
-            messages.error(request, 'ارسال پیام با خطا مواجه شد. لطفاً دوباره تلاش کنید.')
+        admin_user = User.objects.filter(role=User.RoleChoices.ADMIN).exclude(email='').first()
+        
+        if admin_user:
+            try:
+                send_mail(
+                    subject,
+                    message,
+                    settings.DEFAULT_FROM_EMAIL,
+                   [admin_user.email],
+                    fail_silently=False,
+                )
+
+                messages.success(request, 'پیام شما با موفقیت برای ادمین‌ ارسال شد.')
+                return redirect('contact_admin')
+
+            except Exception:
+                messages.error(request, 'ارسال پیام با خطا مواجه شد. دوباره تلاش کنید.')
+        else:
+            messages.error(request, 'در حال حاضر مدیر فعالی برای پاسخگویی وجود ندارد.')
 
     return render(request, 'parking/contact_admin.html')
 
