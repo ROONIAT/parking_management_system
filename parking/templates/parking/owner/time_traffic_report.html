@@ -12,27 +12,25 @@
         <p>مشاهده آمار تردد در بازه‌های زمانی مختلف (روزانه، هفتگی، ماهانه)</p>
     </div>
 
-    <div class="report-filters">
-        <div class="filter-group">
-            <label for="date-from">از تاریخ:</label>
-            <input type="date" id="date-from" class="filter-input">
-        </div>
-        <div class="filter-group">
-            <label for="date-to">تا تاریخ:</label>
-            <input type="date" id="date-to" class="filter-input">
-        </div>
-        <div class="filter-group">
-            <label for="group-by">دسته‌بندی بر اساس:</label>
-            <select id="group-by" class="filter-input">
-                <option value="day">روزانه</option>
-                <option value="week">هفتگی</option>
-                <option value="month">ماهانه</option>
-                <option value="hour">ساعتی</option>
-            </select>
-        </div>
-        <button class="filter-btn">اعمال فیلتر</button>
+   <form method="GET" class="report-filters">
+    <div class="filter-group">
+        <label for="date-from">از تاریخ:</label>
+        <input type="date" name="start_date" id="date-from" class="filter-input" value="{{ request.GET.start_date }}">
     </div>
+    <div class="filter-group">
+        <label for="date-to">تا تاریخ:</label>
+        <input type="date" name="end_date" id="date-to" class="filter-input" value="{{ request.GET.end_date }}">
+    </div>
+    <div class="filter-group">
+        <select name="group_by" id="group-by" class="filter-input">
+    <option value="day" {% if group_by == 'day' %}selected{% endif %}>روزانه</option>
+    <option value="week" {% if group_by == 'week' %}selected{% endif %}>هفتگی</option>
+    <option value="month" {% if group_by == 'month' %}selected{% endif %}>ماهانه</option>
+</select>
 
+    </div>
+    <button type="submit" class="filter-btn">اعمال فیلتر</button>
+</form>
 
     <div class="chart-container">
         <h3> نمودار تردد در بازه زمانی انتخابی</h3>
@@ -44,9 +42,6 @@
     <div class="report-table-container">
         <div class="table-header">
             <h3> جزئیات تردد در بازه زمانی</h3>
-            <div class="table-controls">
-                <input type="text" placeholder="جستجو..." class="table-search">
-            </div>
         </div>
         <div class="table-wrapper">
             <table class="data-table">
@@ -62,82 +57,54 @@
                     </tr>
                 </thead>
                 <tbody id="timeRangeTableBody">
-                    <tr>
-                        <td>۱</td>
-                        <td>۱۴۰۳/۱۲/۰۱</td>
-                        <td>۱۲۴</td>
-                        <td>۸۶</td>
-                        <td>۲۱۰</td>
-                        <td>۴,۲۰۰,۰۰۰</td>
-                        <td>۲.۸ ساعت</td>
-                    </tr>
-                    <tr>
-                        <td>۲</td>
-                        <td>۱۴۰۳/۱۲/۰۲</td>
-                        <td>۱۴۲</td>
-                        <td>۹۲</td>
-                        <td>۲۳۴</td>
-                        <td>۴,۶۸۰,۰۰۰</td>
-                        <td>۳.۱ ساعت</td>
-                    </tr>
-                    <tr>
-                        <td>۳</td>
-                        <td>۱۴۰۳/۱۲/۰۳</td>
-                        <td>۱۵۶</td>
-                        <td>۱۰۱</td>
-                        <td>۲۵۷</td>
-                        <td>۵,۱۴۰,۰۰۰</td>
-                        <td>۳.۴ ساعت</td>
-                    </tr>
-                    <tr>
-                        <td>۴</td>
-                        <td>۱۴۰۳/۱۲/۰۴</td>
-                        <td>۱۶۸</td>
-                        <td>۱۱۰</td>
-                        <td>۲۷۸</td>
-                        <td>۵,۵۶۰,۰۰۰</td>
-                        <td>۳.۶ ساعت</td>
-                    </tr>
-                    <tr>
-                        <td>۵</td>
-                        <td>۱۴۰۳/۱۲/۰۵</td>
-                        <td>۱۸۵</td>
-                        <td>۱۲۳</td>
-                        <td>۳۰۸</td>
-                        <td>۶,۱۶۰,۰۰۰</td>
-                        <td>۳.۹ ساعت</td>
-                    </tr>
-                    <tr>
-                        <td>۶</td>
-                        <td>۱۴۰۳/۱۲/۰۶</td>
-                        <td>۱۷۲</td>
-                        <td>۱۱۵</td>
-                        <td>۲۸۷</td>
-                        <td>۵,۷۴۰,۰۰۰</td>
-                        <td>۳.۷ ساعت</td>
-                    </tr>
-                    <tr>
-                        <td>۷</td>
-                        <td>۱۴۰۳/۱۲/۰۷</td>
-                        <td>۱۳۴</td>
-                        <td>۸۹</td>
-                        <td>۲۲۳</td>
-                        <td>۴,۴۶۰,۰۰۰</td>
-                        <td>۲.۹ ساعت</td>
-                    </tr>
-                </tbody>
+    {% for stat in daily_stats %}
+    <tr>
+        <td>{{ forloop.counter }}</td>
+        <td>
+        {% if group_by == 'day' %}{{ stat.period|date:"Y-m-d" }}
+        {% elif group_by == 'week' %}
+        از {{ stat.period|date:"m-d" }} تا {{ stat.end_period|date:"m-d" }}
+        {% else %}{{ stat.period|date:"F Y" }}{% endif %}
+        </td>
+        <td>{{ stat.car_count }}</td>
+        <td>{{ stat.motor_count }}</td>
+        <td>{{ stat.total_count }}</td>
+        <td>{{ stat.total_revenue|default:0 }}</td>
+        <td>{{ stat.avg_stay_display }}</td> 
+    </tr>
+    {% empty %}
+    <tr>
+        <td colspan="7" style="text-align: center;">داده‌ای برای نمایش وجود ندارد.</td>
+    </tr>
+    {% endfor %}
+</tbody>
+
             </table>
         </div>
 
         <div class="pagination">
-            <button class="page-btn" disabled>قبلی</button>
-            <div class="page-numbers">
-                <button class="page-num active">۱</button>
-                <button class="page-num">۲</button>
-                <button class="page-num">۳</button>
-            </div>
-            <button class="page-btn">بعدی</button>
-        </div>
+    {% if daily_stats.has_previous %}
+        <a href="?page={{ daily_stats.previous_page_number }}&start_date={{ start_date|default:'' }}&end_date={{ end_date|default:'' }}&group_by={{ group_by }}" class="page-btn">قبلی</a>
+    {% else %}
+        <button class="page-btn" disabled>قبلی</button>
+    {% endif %}
+
+    <div class="page-numbers">
+        {% for num in daily_stats.paginator.page_range %}
+            {% if daily_stats.number == num %}
+                <button class="page-num active">{{ num }}</button>
+            {% else %}
+                <a href="?page={{ num }}&start_date={{ start_date|default:'' }}&end_date={{ end_date|default:'' }}&group_by={{ group_by }}" class="page-num">{{ num }}</a>
+            {% endif %}
+        {% endfor %}
+    </div>
+    {% if daily_stats.has_next %}
+        <a href="?page={{ daily_stats.next_page_number }}&start_date={{ start_date|default:'' }}&end_date={{ end_date|default:'' }}&group_by={{ group_by }}" class="page-btn">بعدی</a>
+    {% else %}
+        <button class="page-btn" disabled>بعدی</button>
+    {% endif %}
+</div>
+
     </div>
 </div>
 
@@ -149,11 +116,11 @@
         new Chart(ctx, {
             type: 'bar',
             data: {
-                labels: ['۱ آذر', '۲ آذر', '۳ آذر', '۴ آذر', '۵ آذر', '۶ آذر', '۷ آذر'],
+                labels: {{ labels|safe }},
                 datasets: [
                     {
                         label: 'سواری ',
-                        data: [124, 142, 156, 168, 185, 172, 134],
+                        data: {{ car_data|safe }},
                         backgroundColor: 'rgba(52, 152, 219, 0.7)',
                         borderColor: '#3498db',
                         borderWidth: 1,
@@ -161,7 +128,7 @@
                     },
                     {
                         label: 'موتورسیکلت ',
-                        data: [86, 92, 101, 110, 123, 115, 89],
+                        data: {{ motor_data|safe }},
                         backgroundColor: 'rgba(231, 76, 60, 0.7)',
                         borderColor: '#e74c3c',
                         borderWidth: 1,
@@ -191,7 +158,15 @@
                     y: {
                         beginAtZero: true,
                         grid: { color: 'rgba(255,255,255,0.1)' },
-                        ticks: { color: 'white', font: { family: 'Sahel' } },
+                        ticks: { 
+                            color: 'white', 
+                            font: { family: 'Sahel' },
+                            stepSize: 1, 
+                            precision: 0,
+                            callback: function(value) {
+                                if (value % 1 === 0) { return value; }
+                            }
+                        },
                         title: {
                             display: true,
                             text: 'تعداد تردد',
@@ -201,11 +176,15 @@
                     },
                     x: {
                         grid: { color: 'rgba(255,255,255,0.1)' },
-                        ticks: { color: 'white', font: { family: 'Sahel' } }
-                    }
-                }
-            }
+                        ticks: { 
+                            color: 'white', 
+                            font: { family: 'Sahel' } 
+                        }
+                    } 
+                } 
+            } 
         });
     })();
 </script>
+
 {% endblock %}

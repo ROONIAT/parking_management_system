@@ -22,7 +22,11 @@ import math
 from django.utils import timezone
 from django.db import transaction
 from django.contrib import messages
-from django.db.models import Q, Sum, Count
+from django.db.models import Q, Sum, Count, F , Avg
+from django.db.models.functions import TruncDate, TruncWeek, TruncMonth
+from datetime import timedelta
+from django.core.paginator import Paginator
+
 
 
 def redirect_based_on_role(user):
@@ -387,12 +391,133 @@ def owner_dashboard(request):
     }
     return render(request, 'parking/owner/dashboard.html', context)
 
-
 def vehicle_traffic_report(request):
-    return render(request, 'parking/owner/vehicle_traffic_report.html')
+
+    date_from = request.GET.get('date_from')
+    date_to = request.GET.get('date_to')
+    vehicle_type_filter = request.GET.get('vehicle_type')
+
+    rows_per_page = int(request.GET.get('rows', 10))
+
+    traffics = ParkingRecord.objects.all().order_by('-entry_time')
+
+    if date_from:
+        traffics = traffics.filter(entry_time__date__gte=date_from)
+
+    if date_to:
+        traffics = traffics.filter(entry_time__date__lte=date_to)
+
+    if vehicle_type_filter and vehicle_type_filter != 'all':
+        v_type_map = {'car': 'Car', 'motorcycle': 'Motorcycle'}
+        target_type = v_type_map.get(vehicle_type_filter)
+        traffics = traffics.filter(vehicle__vehicle_type=target_type)
+
+    total_count = traffics.count()
+    car_count = traffics.filter(vehicle__vehicle_type='Car').count()
+    motorcycle_count = traffics.filter(vehicle__vehicle_type='Motorcycle').count()
+
+    if total_count > 0:
+        car_percentage = round((car_count / total_count) * 100)
+        motor_percentage = 100 - car_percentage
+    else:
+        car_percentage = 0
+        motor_percentage = 0
+
+    paginator = Paginator(traffics, rows_per_page)
+    page_number = request.GET.get('page')
+    traffics = paginator.get_page(page_number)
+
+    context = {
+        'traffics': traffics,
+        'total_count': total_count,
+        'car_count': car_count,
+        'motorcycle_count': motorcycle_count,
+        'car_percentage': car_percentage,
+        'motor_percentage': motor_percentage,
+        'date_from': date_from,
+        'date_to': date_to,
+        'vehicle_type_filter': vehicle_type_filter,
+        'rows_per_page': rows_per_page
+    }
+
+    return render(request, 'parking/owner/vehicle_traffic_report.html', context)
 
 def time_traffic_report(request):
-    return render(request, 'parking/owner/time_traffic_report.html')
+    start_date = request.GET.get('start_date')
+    end_date = request.GET.get('end_date')
+    group_by = request.GET.get('group_by', 'day') 
+
+    records = ParkingRecord.objects.all()
+
+    if start_date:
+        records = records.filter(entry_time__date__gte=start_date)
+    if end_date:
+        records = records.filter(entry_time__date__lte=end_date)
+
+    if group_by == 'week':
+        trunc_func = TruncWeek('entry_time')
+    elif group_by == 'month':
+        trunc_func = TruncMonth('entry_time')
+    else:
+        trunc_func = TruncDate('entry_time')
+
+    stats = (
+        records.annotate(period=trunc_func)
+        .values('period')
+        .annotate(
+            car_count=Count('id', filter=Q(vehicle__vehicle_type__iexact='Car')),
+            motor_count=Count('id', filter=Q(vehicle__vehicle_type__iexact='Motorcycle')),
+            total_count=Count('id'),
+            total_revenue=Sum('fee'),
+            avg_stay=Avg(F('exit_time') - F('entry_time'), filter=Q(exit_time__isnull=False))
+        )
+        .order_by('-period')
+    )
+
+    for stat in stats:
+        if group_by == 'week':
+            stat['end_period'] = stat['period'] + timedelta(days=6)
+        if stat['avg_stay']:
+            total_seconds = int(stat['avg_stay'].total_seconds())
+            hours = total_seconds // 3600
+            minutes = (total_seconds % 3600) // 60
+            stat['avg_stay_display'] = f"{hours} ساعت و {minutes} دقیقه"
+        else:
+            stat['avg_stay_display'] = "-"
+
+    labels = []
+    chart_stats = list(reversed(stats))
+    
+    if group_by == 'day':
+        labels = [s['period'].strftime("%Y-%m-%d") for s in chart_stats]
+
+    elif group_by == 'week':
+        for s in chart_stats:
+            start_week = s['period']
+            end_week = start_week + timedelta(days=6)
+            labels.append(f"از {start_week.strftime('%m-%d')} تا {end_week.strftime('%m-%d')}")
+
+    else:  # month
+        labels = [s['period'].strftime("%Y-%m") for s in chart_stats]
+
+    for stat in stats:
+        if group_by == 'week':
+            stat['end_period'] = stat['period'] + timedelta(days=6)
+
+    paginator = Paginator(stats, 10) 
+    page_number = request.GET.get('page')
+    page_obj = paginator.get_page(page_number)
+
+    context = {
+        'daily_stats': page_obj,
+        'labels': json.dumps(labels),
+        'car_data': json.dumps([s['car_count'] for s in chart_stats]),
+        'motor_data': json.dumps([s['motor_count'] for s in chart_stats]),
+        'start_date': start_date,
+        'end_date': end_date,
+        'group_by': group_by,
+    }
+    return render(request, 'parking/owner/time_traffic_report.html', context)
 
 def revenue_report(request):
     return render(request, 'parking/owner/revenue_report.html')

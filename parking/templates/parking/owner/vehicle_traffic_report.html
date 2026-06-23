@@ -12,71 +12,81 @@
         <p>مشاهده آمار ورود و خروج سواری‌ها و موتورسیکلت‌ها در بازه‌های زمانی مختلف</p>
     </div>
 
+<form method="GET" action="">
     <div class="report-filters">
         <div class="filter-group">
             <label for="date-from">از تاریخ:</label>
-            <input type="date" id="date-from" class="filter-input">
+            <!-- توجه: صفت name اضافه شد -->
+            <input type="date" id="date-from" name="date_from" value="{{ date_from }}" class="filter-input">
         </div>
-        
+
         <div class="filter-group">
             <label for="date-to">تا تاریخ:</label>
-            <input type="date" id="date-to" class="filter-input">
+            <input type="date" id="date-to" name="date_to" value="{{ date_to }}" class="filter-input">
         </div>
-        
+
         <div class="filter-group">
             <label for="vehicle-type">نوع خودرو:</label>
-            <select id="vehicle-type" class="filter-input">
-                <option value="all">همه</option>
-                <option value="car"> سواری</option>
-                <option value="motorcycle"> موتورسیکلت</option>
+            <select id="vehicle-type" name="vehicle_type" class="filter-input">
+                <option value="all" {% if vehicle_type_filter == 'all' %}selected{% endif %}>همه</option>
+                <option value="car" {% if vehicle_type_filter == 'car' %}selected{% endif %}>سواری</option>
+                <option value="motorcycle" {% if vehicle_type_filter == 'motorcycle' %}selected{% endif %}>موتورسیکلت</option>
             </select>
         </div>
-        
-        <button class="filter-btn" id="apply-filter">
+        <button type="submit" class="filter-btn" id="apply-filter">
             <i class="fas fa-search"></i>
             اعمال فیلتر
         </button>
-        
     </div>
+</form>
 
     <div class="chart-container">
         <div class="chart-header">
             <h3>درصد تردد بر اساس نوع خودرو</h3>
         </div>
         <div class="pie-chart-placeholder">
-            <div class="pie-chart">
-                <div class="pie-segment car-segment" style="--percentage: 65;"></div>
-                <div class="pie-segment motorcycle-segment" style="--percentage: 35;"></div>
-                <div class="pie-center">
-                    <span>کل تردد<br>0</span>
-                </div>
-            </div>
+           <div class="pie-chart">
+    <div class="pie-segment car-segment" style="--percentage: {{ car_percentage|default:0 }};"></div>
+    <!-- بخش موتور -->
+    <div class="pie-segment motorcycle-segment" 
+         style="--percentage: {{ motor_percentage|default:0 }}; 
+                transform: rotate(calc({{ car_percentage|default:0 }} * 3.6deg));">
+    </div>
+    
+    <div class="pie-center">
+        <span>کل تردد<br>{{ total_count }}</span>
+    </div>
+</div>
+
             <div class="chart-legend">
                 <div class="legend-item">
                     <span class="legend-color car-color"></span>
-                    <span>خودرو (0%)</span>
+                    <span>خودرو ({{ car_percentage }}%)</span>
                 </div>
                 <div class="legend-item">
                     <span class="legend-color motorcycle-color"></span>
-                    <span>موتورسیکلت (0%)</span>
+                    <span>موتورسیکلت ({{ motor_percentage }}%)</span>
                 </div>
             </div>
         </div>
     </div>
-    
+
     <div class="report-table-container">
         <div class="table-header">
             <h3> لیست ترددها</h3>
             <div class="table-controls">
-                <input type="text" placeholder="جستجو در جدول..." class="table-search" id="table-search">
-                <select class="table-rows-per-page" id="rows-per-page">
-                    <option value="10">۱۰ ردیف</option>
-                    <option value="25">۲۵ ردیف</option>
-                    <option value="50">۵۰ ردیف</option>
-                </select>
+                 <input type="text" placeholder="جستجو..." class="table-search" id="table-search">
+                <select class="table-rows-per-page" id="rows-per-page" name="rows" onchange="updateRowsPerPage(this.value)">
+    <option value="10" {% if rows_per_page == 10 %}selected{% endif %}>۱۰ ردیف</option>
+    <option value="25" {% if rows_per_page == 25 %}selected{% endif %}>۲۵ ردیف</option>
+    <option value="50" {% if rows_per_page == 50 %}selected{% endif %}>۵۰ ردیف</option>
+    <option value="75" {% if rows_per_page == 75 %}selected{% endif %}>۷۵ ردیف</option>
+    <option value="100" {% if rows_per_page == 100 %}selected{% endif %}>۱۰۰ ردیف</option>
+</select>
+
             </div>
         </div>
-        
+
         <div class="table-wrapper">
             <table class="data-table">
                 <thead>
@@ -92,61 +102,133 @@
                     </tr>
                 </thead>
                 <tbody id="traffic-table-body">
-                    <tr>
-                        <td>۱</td>
-                        <td><span class="vehicle-badge car-badge"> خودرو</span></td>
-                        <td>۱۲۳۴۵۶۷۸</td>
-                        <td>۱۴۰۳/۱۲/۰۱ ۰۸:۳۰</td>
-                        <td>۱۴۰۳/۱۲/۰۱ ۱۲:۴۵</td>
-                        <td>۴.۲۵</td>
-                        <td>۶۸,۰۰۰</td>
-                        <td>رضا کریمی</td>
-                    </tr>
-                    <tr>
-                        <td>۲</td>
-                        <td><span class="vehicle-badge motorcycle-badge"> موتور</span></td>
-                        <td>۵۶۷۸۱۲۳۴</td>
-                        <td>۱۴۰۳/۱۲/۰۱ ۰۹:۱۵</td>
-                        <td>۱۴۰۳/۱۲/۰۱ ۱۰:۳۰</td>
-                        <td>۱.۲۵</td>
-                        <td>۱۲,۰۰۰</td>
-                        <td>سارا محمدی</td>
-                    </tr>
-                    <tr>
-                        <td>۳</td>
-                        <td><span class="vehicle-badge car-badge"> خودرو</span></td>
-                        <td>۹۸۷۶۵۴۳۲</td>
-                        <td>۱۴۰۳/۱۲/۰۱ ۱۰:۰۰</td>
-                        <td>۱۴۰۳/۱۲/۰۱ ۱۷:۲۰</td>
-                        <td>۷.۳۳</td>
-                        <td>۱۱۰,۰۰۰</td>
-                        <td>علی رضایی</td>
-                    </tr>
-                    <tr>
-                        <td>۴</td>
-                        <td><span class="vehicle-badge motorcycle-badge"> موتور</span></td>
-                        <td>۳۴۵۶۷۸۹۰</td>
-                        <td>۱۴۰۳/۱۲/۰۱ ۱۱:۴۵</td>
-                        <td>۱۴۰۳/۱۲/۰۱ ۱۴:۰۰</td>
-                        <td>۲.۲۵</td>
-                        <td>۲۰,۰۰۰</td>
-                        <td>رضا کریمی</td>
-                    </tr>
-                </tbody>
+{% for record in traffics %}
+<tr>
+    <td>{{ forloop.counter }}</td>
+
+    <td>
+        {% if record.vehicle.vehicle_type == 'Car' %}
+            <span class="vehicle-badge car-badge"> خودرو</span>
+        {% else %}
+            <span class="vehicle-badge motorcycle-badge"> موتور</span>
+        {% endif %}
+    </td>
+
+    
+<td>{{ record.vehicle.plate_number }}</td>
+
+
+    <td>{{ record.entry_time|date:"Y/m/d H:i" }}</td>
+
+    <td>
+        {% if record.exit_time %}
+            {{ record.exit_time|date:"Y/m/d H:i" }}
+        {% else %}
+            در حال پارک
+        {% endif %}
+    </td>
+
+    <td>
+        {% if record.exit_time %}
+            {{ record.stay_duration_hours|floatformat:2 }}
+        {% else %}
+            -
+        {% endif %}
+    </td>
+
+    <td>
+        {% if record.fee %}
+            {{ record.fee|floatformat:0 }}
+        {% else %}
+            0
+        {% endif %}
+    </td>
+
+    <td>
+        {% if record.operator_entry %}
+            {{ record.operator_entry.username }}
+        {% else %}
+            -
+        {% endif %}
+    </td>
+</tr>
+{% empty %}
+<tr>
+    <td colspan="8" style="text-align:center;">
+        داده‌ای برای نمایش وجود ندارد
+    </td>
+</tr>
+{% endfor %}
+</tbody>
+
             </table>
         </div>
-        
-        <div class="pagination">
-            <button class="page-btn" disabled>قبلی</button>
-            <div class="page-numbers">
-                <button class="page-num active">۱</button>
-                <button class="page-num">۲</button>
-                <button class="page-num">۳</button>
-                <button class="page-num">۴</button>
-                <button class="page-num">۵</button>
-            </div>
-            <button class="page-btn">بعدی</button>
-        </div>
+
+<div class="pagination">
+    {% if traffics.has_previous %}
+        <a href="?page={{ traffics.previous_page_number }}&rows={{ rows_per_page }}&date_from={{ date_from }}&date_to={{ date_to }}&vehicle_type={{ vehicle_type_filter }}" class="page-btn">قبلی</a>
+    {% else %}
+        <button class="page-btn" disabled>قبلی</button>
+    {% endif %}
+    <div class="page-numbers">
+        {% for num in traffics.paginator.page_range %}
+            {% if traffics.number == num %}
+                <button class="page-num active">{{ num }}</button>
+            {% else %}
+                <a href="?page={{ num }}&rows={{ rows_per_page }}&date_from={{ date_from }}&date_to={{ date_to }}&vehicle_type={{ vehicle_type_filter }}" class="page-num">{{ num }}</a>
+            {% endif %}
+        {% endfor %}
+    </div>
+    {% if traffics.has_next %}
+        <a href="?page={{ traffics.next_page_number }}&rows={{ rows_per_page }}&date_from={{ date_from }}&date_to={{ date_to }}&vehicle_type={{ vehicle_type_filter }}" class="page-btn">بعدی</a>
+    {% else %}
+        <button class="page-btn" disabled>بعدی</button>
+    {% endif %}
+</div>
+
     </div>
 </div>
+
+<script>
+
+function updateRowsPerPage(value) {
+    const url = new URL(window.location.href);
+    url.searchParams.set('rows', value);
+    url.searchParams.set('page', 1);
+    fetch(url.href, {
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.text())
+    .then(html => {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(html, 'text/html');
+        document.querySelector('.table-wrapper').innerHTML = doc.querySelector('.table-wrapper').innerHTML;
+        document.querySelector('.pagination').innerHTML = doc.querySelector('.pagination').innerHTML;
+        window.history.pushState({}, '', url.href);
+    })
+    .catch(error => console.warn('خطا در بارگذاری داده‌ها:', error));
+}
+
+
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('table-search');
+    const tableBody = document.getElementById('traffic-table-body');
+    const rows = tableBody.getElementsByTagName('tr');
+
+    searchInput.addEventListener('keyup', function() {
+        const filter = searchInput.value.toLowerCase();
+        for (let i = 0; i < rows.length; i++) {
+            let rowText = rows[i].textContent.toLowerCase();
+            if (rowText.includes(filter)) {
+                rows[i].style.display = "";
+            } else {
+                rows[i].style.display = "none";
+            }
+        }
+    });
+});
+</script>
+
 {% endblock %}
