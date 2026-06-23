@@ -112,10 +112,15 @@ def edit_tariff(request):
     active_tariff = Tariff.objects.filter(is_active=True).first()
 
     if request.method == "POST":
-        form = TariffForm(request.POST)
-        if form.is_valid():
-            with transaction.atomic():
+        form = TariffForm(request.POST, instance=active_tariff)
 
+        if form.is_valid():
+
+            if not form.has_changed():
+                messages.warning(request, "تعرفه تغییری نکرده است.")
+                return redirect('edit_tariff')
+
+            with transaction.atomic():
                 Tariff.objects.filter(is_active=True).update(is_active=False)
 
                 new_tariff = form.save(commit=False)
@@ -123,6 +128,7 @@ def edit_tariff(request):
                 new_tariff.is_active = True
                 new_tariff.save()
 
+            messages.success(request, "تعرفه با موفقیت بروزرسانی شد.")
             return redirect('edit_tariff')
 
     else:

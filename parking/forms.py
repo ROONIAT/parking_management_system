@@ -104,9 +104,9 @@ class TariffForm(forms.ModelForm):
         model = Tariff
         fields = ['first_hour_rate', 'extra_hour_rate', 'daily_rate']
         widgets = {
-            'first_hour_rate': forms.NumberInput(attrs={'step': '0.01'}),
-            'extra_hour_rate': forms.NumberInput(attrs={'step': '0.01'}),
-            'daily_rate': forms.NumberInput(attrs={'step': '0.01'}),
+            'first_hour_rate': forms.NumberInput(attrs={'step': '1000', 'min': '0'}),
+            'extra_hour_rate': forms.NumberInput(attrs={'step': '1000', 'min': '0'}),
+            'daily_rate': forms.NumberInput(attrs={'step': '1000', 'min': '0'}),
         }
 
 class ShiftForm(forms.ModelForm):
