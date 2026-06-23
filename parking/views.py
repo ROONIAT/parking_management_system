@@ -16,6 +16,7 @@ import math
 from django.db.models import Q, Sum, Count
 from functools import wraps
 
+
 def redirect_based_on_role(user):
     if user.role == 'Admin':
         return redirect('/admin/')
@@ -250,9 +251,13 @@ def operator_dashboard(request):
 
 
 def vehicle_entry(request):
+    # ۱. خودروهای فعال (برای اعتبارسنجی‌ها استفاده می‌شود)
     active_records = ParkingRecord.objects.filter(
         exit_time__isnull=True
     ).select_related('vehicle', 'parking_spot').order_by('-entry_time')
+
+    # ۲. تمام خودروهایی که تا کنون حداقل یک‌بار ثبت شده‌اند (بدون حذف شدن بعد از خروج)
+    all_vehicles = Vehicle.objects.all().order_by('-id')
 
     if request.method == 'POST':
         form = VehicleEntryForm(request.POST)
@@ -265,28 +270,30 @@ def vehicle_entry(request):
             plate_city = data['plate_city']
             full_plate = f"{plate_two}{plate_letter}{plate_three}-{plate_city}"
 
+            # اعتبارسنجی حضور فعلی خودرو
             is_currently_parked = ParkingRecord.objects.filter(
                 vehicle__plate_number=full_plate, 
                 exit_time__isnull=True
             ).exists()
 
             if is_currently_parked:
-                
-                messages.error(request, f"خطا: خودرو با پلاک {full_plate} در حال حاضر در پارکینگ حضور دارد و خارج نشده است!")
-                
+                messages.error(request, f"خطا: خودرو با پلاک {full_plate} در حال حاضر در پارکینگ حضور دارد!")
                 return render(request, 'parking/operator/vehicle_entry.html', {
                     'form': form, 
-                    'all_records': active_records 
+                    'all_records': active_records,
+                    'all_vehicles': all_vehicles # ارسال لیست کامل خودروها در صورت بروز خطا
                 })
 
             spot = data['parking_spot']
             if not spot.is_free:
-                messages.error(request, f"خطا: جای پارک {spot.number} قبلاً اشغال شده است!")
+                messages.error(request, f"خطا: جای پارک {spot.spot_number} قبلاً اشغال شده است!")
                 return render(request, 'parking/operator/vehicle_entry.html', {
                     'form': form, 
-                    'all_records': active_records
+                    'all_records': active_records,
+                    'all_vehicles': all_vehicles # ارسال لیست کامل خودروها در صورت بروز خطا
                 })
 
+            # ایجاد یا آپدیت خودرو (در دیتابیس ماندگار می‌ماند)
             vehicle, _ = Vehicle.objects.update_or_create(
                 plate_number=full_plate,
                 defaults={
@@ -297,7 +304,7 @@ def vehicle_entry(request):
                 }
             )
 
-       
+            # ثبت رکورد جدید ورود
             ParkingRecord.objects.create(
                 vehicle=vehicle,
                 parking_spot=spot,
@@ -305,7 +312,7 @@ def vehicle_entry(request):
                 entry_time=timezone.now()
             )
 
-            
+            # اشغال کردن جای پارک
             spot.is_free = False
             spot.save()
 
@@ -317,46 +324,95 @@ def vehicle_entry(request):
 
     return render(request, 'parking/operator/vehicle_entry.html', {
         'form': form, 
-        'all_records': active_records 
+        'all_records': active_records, 
+        'all_vehicles': all_vehicles # این لیست کامل خودروها را به تمپلیت پاس می‌دهد
     })
 
 
+
 def operator_exit_search(request):
-    plate = request.GET.get('plate', '').strip()
-    city_code = request.GET.get('city_code', '').strip()
+    # دریافت ورودی‌ها از فرم exit_search.html
+    plate_part = request.GET.get('plate', '').strip() # مثلاً 12ب345
+    city_code = request.GET.get('city_code', '').strip() # مثلاً 68
     
     records = None
     searched = False
     
-    if plate or city_code:
+    if plate_part or city_code:
         searched = True
+        # فقط خودروهایی که هنوز خارج نشده‌اند (exit_time__isnull=True)
         records = ParkingRecord.objects.filter(exit_time__isnull=True)
         
-        if plate:
-            records = records.filter(vehicle__plate_number__icontains=plate)
+        # ساخت یک رشته برای جستجو
+        # اگر فقط بخش پلاک وارد شده: جستجو بر اساس آن (مثلاً "12ب345")
+        # اگر هم پلاک و هم کد شهر وارد شده: جستجو بر اساس ترکیب کامل (مثلاً "12ب345-68")
+        search_query = plate_part
         if city_code:
-            records = records.filter(vehicle__plate_number__icontains=city_code)
+            search_query += f"-{city_code}"
+            
+        # جستجوی هوشمند (هر رکوردی که شامل این رشته باشد را برمی‌گرداند)
+        records = records.filter(vehicle__plate_number__icontains=search_query)
             
     return render(request, 'parking/operator/exit_search.html', {
         'records': records, 
-        'plate': plate,
+        'plate': plate_part,
         'city_code': city_code,
         'searched': searched
     })
 
 
-def operator_exit_checkout(request):
-    query = request.GET.get("plate_number", "").strip()
-    history = ParkingRecord.objects.all().select_related("vehicle", "operator").order_by("-entry_time")
-    
-    plate_number = request.GET.get("plate_number")
-    if plate_number:
-        history = history.filter(vehicle__plate_number__icontains=plate_number)
 
-    return render(request, "parking/operator/traffic_history.html", {
-        "history": history,
-        "plate_number": query 
-    })
+def operator_exit_checkout(request, record_id):
+    # ۱. پیدا کردن رکورد خودرویی که هنوز خارج نشده
+    record = get_object_or_404(ParkingRecord, id=record_id, exit_time__isnull=True)
+    
+    # ۲. محاسبات زمان
+    exit_time = timezone.now()
+    duration = exit_time - record.entry_time
+    total_seconds = duration.total_seconds()
+    hours = math.ceil(total_seconds / 3600)  # رند کردن به بالا برای ساعت
+    minutes = int((total_seconds % 3600) // 60)
+    
+    # ۳. محاسبه هزینه بر اساس آخرین تعرفه فعال
+    tariff = Tariff.objects.filter(is_active=True).last()
+    fee = 0
+    if tariff:
+        if hours <= 1:
+            fee = tariff.first_hour_rate
+        else:
+            fee = tariff.first_hour_rate + (tariff.extra_hour_rate * (hours - 1))
+    
+    # ۴. مدیریت تایید نهایی (درخواست POST)
+    if request.method == 'POST':
+        try:
+            # آپدیت رکورد پارکینگ
+            record.exit_time = exit_time
+            record.total_duration = hours
+            record.fee = fee
+            record.save()
+            
+            # آزاد کردن جای پارک
+            if record.parking_spot:
+                spot = record.parking_spot
+                spot.is_free = True
+                spot.save()
+            
+            return JsonResponse({
+                'ok': True,
+                'message': f"خروج خودرو {record.vehicle.plate_number} با موفقیت ثبت و جای پارک آزاد شد."
+            })
+        except Exception as e:
+            return JsonResponse({'ok': False, 'message': str(e)})
+
+    # ۵. نمایش رسید (درخواست GET)
+    context = {
+        'record': record,
+        'exit_time': exit_time,
+        'hours': hours,
+        'minutes': minutes,
+        'fee': int(fee), # تبدیل به عدد صحیح برای نمایش زیباتر
+    }
+    return render(request, 'parking/operator/exit_checkout.html', context)
 
 def operator_spots(request):
     return render(request, "parking/operator/spots.html")

@@ -24,7 +24,7 @@ urlpatterns = [
 
 
     path('operator/exit/', views.operator_exit_search, name='operator_exit_search'),
-    path('operator/exit/checkout/<int:record_id>/', views.operator_exit_checkout, name='operator_exit_checkout'),
+    path('operator/exit-checkout/<int:record_id>/', views.operator_exit_checkout, name='operator_exit_checkout'),
     path("operator/traffic-history/", views.operator_traffic_history, name="operator-traffic-history"),
     path('api/spots/delete/<int:spot_id>/', views.delete_spot_api, name='delete_spot_api'),
 

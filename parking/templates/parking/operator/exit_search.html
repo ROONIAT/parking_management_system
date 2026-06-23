@@ -153,14 +153,10 @@
               <td>{{ forloop.counter }}</td>
               <td class="plate-cell">{{ record.vehicle.plate_number }}</td>
               <td>
-                {% if record.vehicle.vehicle_type == "motorcycle" %}
-                  موتور
-                {% else %}
-                  خودرو
-                {% endif %}
+                {{ record.vehicle.get_vehicle_type_display|default:"نامشخص" }}
               </td>
               <td>{{ record.vehicle.color|default:"نامشخص" }}</td>
-              <td>{{ record.vehicle.model|default:"نامشخص" }}</td>
+              <td>{{ record.vehicle.model_name|default:"نامشخص" }}</td>
               <td>{{ record.entry_time|date:"Y/m/d - H:i" }}</td>
               <td>
                 <a href="{% url 'operator_exit_checkout' record.id %}" class="btn-blue">
