@@ -16,7 +16,6 @@
     <div class="report-filters">
         <div class="filter-group">
             <label for="date-from">از تاریخ:</label>
-            <!-- توجه: صفت name اضافه شد -->
             <input type="date" id="date-from" name="date_from" value="{{ date_from }}" class="filter-input">
         </div>
 
@@ -47,7 +46,6 @@
         <div class="pie-chart-placeholder">
            <div class="pie-chart">
     <div class="pie-segment car-segment" style="--percentage: {{ car_percentage|default:0 }};"></div>
-    <!-- بخش موتور -->
     <div class="pie-segment motorcycle-segment" 
          style="--percentage: {{ motor_percentage|default:0 }}; 
                 transform: rotate(calc({{ car_percentage|default:0 }} * 3.6deg));">

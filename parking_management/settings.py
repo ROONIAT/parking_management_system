@@ -33,6 +33,7 @@ ALLOWED_HOSTS = []
 
 INSTALLED_APPS = [
     'parking',
+    'jalali_date',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',

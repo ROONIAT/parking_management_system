@@ -1,4 +1,7 @@
 {% extends 'parking/owner/base_owner.html' %}
+{% load price_filter %}
+{% load jalali_filters %}
+
 {% block title %}
 گزارش درآمد
 {% endblock %}
@@ -11,34 +14,55 @@
         </p>
         <p>مشاهده درآمد حاصل از پارکینگ در بازه‌های زمانی مختلف</p>
     </div>
-
-    <div class="report-filters">
+    
+<form method="GET" action="{% url 'revenue_report' %}" class="report-filters-form">
+    <div class="report-filters" style="display: flex;  flex-direction: row; justify-content: flex-start; gap: 20px; align-items: flex-end; direction: rtl;">
         <div class="filter-group">
-            <label>نوع گزارش:</label>
-            <div class="period-buttons">
-                <a href="?period=daily" class="period-btn active">روزانه</a>
-                <a href="?period=weekly" class="period-btn">هفتگی</a>
-                <a href="?period=monthly" class="period-btn">ماهانه</a>
+            <label class="filter-label">نوع گزارش:</label>
+            <div class="period-buttons" style="background: transparent; border: none; gap: 8px; display: flex;">
+            <button type="submit" name="period" value="daily" 
+                    class="period-btn {% if current_period == 'daily' %}active{% endif %}" 
+                    style="border: none; border-radius: 8px; {% if current_period != 'daily' %}background: rgba(255,255,255,0.05); color: #a0a0a0;{% endif %}">
+                    روزانه
+                </button>
+                <button type="submit" name="period" value="weekly" 
+                    class="period-btn {% if current_period == 'weekly' %}active{% endif %}" 
+                    style="border: none; border-radius: 8px; {% if current_period != 'weekly' %}background: rgba(255,255,255,0.05); color: #a0a0a0;{% endif %}">
+                    هفتگی
+                </button>
+            
+                <button type="submit" name="period" value="monthly" 
+                    class="period-btn {% if current_period == 'monthly' %}active{% endif %}" 
+                    style="border: none; border-radius: 8px; {% if current_period != 'monthly' %}background: rgba(255,255,255,0.05); color: #a0a0a0;{% endif %}">
+                    ماهانه
+                </button>
+                
+                
             </div>
         </div>
+
+        <div class="date-inputs" style="display: flex; align-items: center; gap: 8px;">
+    <input type="text" name="start_date" class="filter-input jalali-datepicker" value="{{ request.GET.start_date }}" placeholder="تاریخ شروع">
+    <span style="color: #666;">-</span>
+    <input type="text" name="end_date" class="filter-input jalali-datepicker" value="{{ request.GET.end_date }}" placeholder="تاریخ پایان">
+</div>
+
         <div class="filter-group">
-            <label>بازه زمانی:</label>
-            <input type="text" class="filter-input" placeholder="۱۴۰۳/۰۹/۰۱ - ۱۴۰۳/۰۹/۰۷">
+            <button type="submit" class="filter-btn" style="height: 38px; border-radius: 8px;">اعمال</button>
         </div>
-        <button class="filter-btn">اعمال</button>
+
     </div>
+</form>
+
+
 
     <div class="chart-container">
-        <h3>روند درآمد</h3>
-        <div class="simple-bar-chart">
-            {% for day in revenue_data %}
-            <div class="bar-item" style="height: {{ day.percentage }}px;">
-                <span>{{ day.value }}</span>
-                <span class="bar-label">{{ day.label }}</span>
-            </div>
-            {% endfor %}
-        </div>
+    <h3>روند درآمد</h3>
+    <div style="height: 300px; position: relative;">
+        <canvas id="revenueChart"></canvas>
     </div>
+</div>
+
 
     <div class="report-table-container">
         <h3>جزئیات درآمد</h3>
@@ -55,19 +79,133 @@
                     </tr>
                 </thead>
                 <tbody>
-                    {% for item in table_data %}
-                    <tr>
-                        <td>{{ item.date }}</td>
-                        <td>{{ item.car_count }}</td>
-                        <td>{{ item.motor_count }}</td>
-                        <td>{{ item.car_revenue }}</td>
-                        <td>{{ item.motor_revenue }}</td>
-                        <td class="highlight">{{ item.total_revenue }}</td>
-                    </tr>
-                    {% endfor %}
+    {% for item in table_data %}
+    <tr>
+<td>
+    {% if current_period == 'daily' %}
+        {{ item.period_group|to_jalali_full|to_fa_digits }}
+    {% else %}
+        {{ item.period_group|to_jalali|to_fa_digits }}
+    {% endif %}
+</td>
+
+        
+        <td>{{ item.car_count|to_fa_digits }}</td>
+        <td>{{ item.motor_count|to_fa_digits }}</td>
+        
+        <td>{{ item.car_revenue|format_price|to_fa_digits }}</td>
+        <td>{{ item.motor_revenue|format_price|to_fa_digits }}</td>
+        <td>{{ item.total_revenue|format_price|to_fa_digits }}</td>
+    </tr>
+    {% endfor %}
+</tbody>
+
+
                 </tbody>
             </table>
         </div>
     </div>
 </div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    const ctx = document.getElementById('revenueChart').getContext('2d');
+    
+const labels = [
+    {% for day in revenue_data %}
+        {% if current_period == 'daily' %}
+            "{{ day.label_raw|date:'H:i'|to_fa_digits }}"
+        {% else %}
+            "{{ day.label_raw|to_jalali|date:'Y/m/d'|to_fa_digits }}"
+        {% endif %}
+        {% if not forloop.last %},{% endif %}
+    {% endfor %}
+];
+
+
+    
+    const dataValues = [
+        {% for day in revenue_data %}
+            {{ day.value }}{% if not forloop.last %},{% endif %}
+        {% endfor %}
+    ];
+
+        new Chart(ctx, {
+    type: 'line',
+    data: {
+        labels: labels,
+        datasets: [{
+            label: 'درآمد کل',
+            data: dataValues,
+            borderColor: '#ff9800',
+            backgroundColor: 'rgba(255, 152, 0, 0.1)', 
+            borderWidth: 3,
+            fill: true,
+            tension: 0.4, 
+            cubicInterpolationMode: 'monotone', 
+            
+            pointRadius: 0,
+            pointHoverRadius: 6,
+        }]
+    },
+    options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: { color: 'rgba(255, 255, 255, 0.1)' }, 
+                    ticks: {
+                        font: { family: 'Vazir, Tahoma', size: 12 },
+                        color: '#aaa',
+                        callback: function(value) {
+                            // فارسی کردن اعداد محور Y
+                            return value.toLocaleString('fa-IR') + ' تومان';
+                        }
+                    }
+                },
+                x: {
+                    grid: { display: false },
+                    ticks: {
+                        font: { family: 'Vazir, Tahoma', size: 12 },
+                        color: '#aaa'
+                    }
+                }
+            },
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    titleFont: { family: 'Vazir, Tahoma' },
+                    bodyFont: { family: 'Vazir, Tahoma' },
+                    callbacks: {
+                        label: function(context) {
+                            return 'درآمد: ' + context.raw.toLocaleString('fa-IR') + ' تومان';
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+</script>
+
+<script>
+    $(document).ready(function() {
+        $(".jalali-datepicker").pDatepicker({
+            format: 'YYYY/MM/DD',
+            autoClose: true,
+            initialValue: false,
+            calendar: {
+                persian: {
+                    locale: 'fa'
+                }
+            }
+        });
+    });
+</script>
+
+
+
+
 {% endblock %}

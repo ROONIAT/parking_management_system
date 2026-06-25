@@ -17,12 +17,14 @@ from django.utils import timezone
 from django.db import transaction
 from django.contrib import messages
 from django.db.models import Q, Sum, Count, F , Avg
-from django.db.models.functions import TruncDate, TruncWeek, TruncMonth
+from django.db.models.functions import TruncDate, TruncDay, TruncWeek, TruncMonth, TruncHour
 from datetime import timedelta
 from django.core.paginator import Paginator
 from functools import wraps
 from django.core.mail import send_mail
 from django.conf import settings
+import jdatetime
+from datetime import datetime, timedelta
 
 
 def redirect_based_on_role(user):
@@ -244,17 +246,13 @@ def operator_dashboard(request):
         messages.error(request, "شما اجازه دسترسی به داشبورد اپراتور را ندارید. لطفاً با حساب کاربری مناسب وارد شوید.")
         return redirect('login')
     
-    # ۱. دریافت ظرفیت کل از اولین پارکینگ ثبت شده در دیتابیس
     parking_lot = ParkingLot.objects.first()
     total_capacity = parking_lot.capacity if parking_lot else 0
     
-    # ۲. محاسبه تعداد جایگاه‌های اشغال شده
     occupied_count = ParkingSpot.objects.filter(is_free=False).count()
     
-    # ۳. محاسبه تعداد جایگاه‌های خالی
     empty_count = ParkingSpot.objects.filter(is_free=True).count()
     
-    # ارسال داده‌ها به قالب
     context = {
         'total_capacity': total_capacity,
         'occupied_count': occupied_count,
@@ -265,12 +263,10 @@ def operator_dashboard(request):
 
 
 def vehicle_entry(request):
-    # ۱. خودروهای فعال (برای اعتبارسنجی‌ها استفاده می‌شود)
     active_records = ParkingRecord.objects.filter(
         exit_time__isnull=True
     ).select_related('vehicle', 'parking_spot').order_by('-entry_time')
 
-    # ۲. تمام خودروهایی که تا کنون حداقل یک‌بار ثبت شده‌اند (بدون حذف شدن بعد از خروج)
     all_vehicles = Vehicle.objects.all().order_by('-id')
 
     if request.method == 'POST':
@@ -284,7 +280,6 @@ def vehicle_entry(request):
             plate_city = data['plate_city']
             full_plate = f"{plate_two}{plate_letter}{plate_three}-{plate_city}"
 
-            # اعتبارسنجی حضور فعلی خودرو
             is_currently_parked = ParkingRecord.objects.filter(
                 vehicle__plate_number=full_plate, 
                 exit_time__isnull=True
@@ -295,7 +290,7 @@ def vehicle_entry(request):
                 return render(request, 'parking/operator/vehicle_entry.html', {
                     'form': form, 
                     'all_records': active_records,
-                    'all_vehicles': all_vehicles # ارسال لیست کامل خودروها در صورت بروز خطا
+                    'all_vehicles': all_vehicles 
                 })
 
             spot = data['parking_spot']
@@ -304,10 +299,9 @@ def vehicle_entry(request):
                 return render(request, 'parking/operator/vehicle_entry.html', {
                     'form': form, 
                     'all_records': active_records,
-                    'all_vehicles': all_vehicles # ارسال لیست کامل خودروها در صورت بروز خطا
+                    'all_vehicles': all_vehicles 
                 })
 
-            # ایجاد یا آپدیت خودرو (در دیتابیس ماندگار می‌ماند)
             vehicle, _ = Vehicle.objects.update_or_create(
                 plate_number=full_plate,
                 defaults={
@@ -317,8 +311,6 @@ def vehicle_entry(request):
                     'driver_phone': data.get('driver_phone'),
                 }
             )
-
-            # ثبت رکورد جدید ورود
             ParkingRecord.objects.create(
                 vehicle=vehicle,
                 parking_spot=spot,
@@ -326,7 +318,6 @@ def vehicle_entry(request):
                 entry_time=timezone.now()
             )
 
-            # اشغال کردن جای پارک
             spot.is_free = False
             spot.save()
 
@@ -339,32 +330,26 @@ def vehicle_entry(request):
     return render(request, 'parking/operator/vehicle_entry.html', {
         'form': form, 
         'all_records': active_records, 
-        'all_vehicles': all_vehicles # این لیست کامل خودروها را به تمپلیت پاس می‌دهد
+        'all_vehicles': all_vehicles
     })
 
 
 
 def operator_exit_search(request):
-    # دریافت ورودی‌ها از فرم exit_search.html
-    plate_part = request.GET.get('plate', '').strip() # مثلاً 12ب345
-    city_code = request.GET.get('city_code', '').strip() # مثلاً 68
+    plate_part = request.GET.get('plate', '').strip() 
+    city_code = request.GET.get('city_code', '').strip() 
     
     records = None
     searched = False
     
     if plate_part or city_code:
         searched = True
-        # فقط خودروهایی که هنوز خارج نشده‌اند (exit_time__isnull=True)
         records = ParkingRecord.objects.filter(exit_time__isnull=True)
-        
-        # ساخت یک رشته برای جستجو
-        # اگر فقط بخش پلاک وارد شده: جستجو بر اساس آن (مثلاً "12ب345")
-        # اگر هم پلاک و هم کد شهر وارد شده: جستجو بر اساس ترکیب کامل (مثلاً "12ب345-68")
+
         search_query = plate_part
         if city_code:
             search_query += f"-{city_code}"
             
-        # جستجوی هوشمند (هر رکوردی که شامل این رشته باشد را برمی‌گرداند)
         records = records.filter(vehicle__plate_number__icontains=search_query)
             
     return render(request, 'parking/operator/exit_search.html', {
@@ -377,17 +362,15 @@ def operator_exit_search(request):
 
 
 def operator_exit_checkout(request, record_id):
-    # ۱. پیدا کردن رکورد خودرویی که هنوز خارج نشده
     record = get_object_or_404(ParkingRecord, id=record_id, exit_time__isnull=True)
     
-    # ۲. محاسبات زمان
     exit_time = timezone.now()
     duration = exit_time - record.entry_time
     total_seconds = duration.total_seconds()
-    hours = math.ceil(total_seconds / 3600)  # رند کردن به بالا برای ساعت
+    hours = math.ceil(total_seconds / 3600)  
     minutes = int((total_seconds % 3600) // 60)
     
-    # ۳. محاسبه هزینه بر اساس آخرین تعرفه فعال
+
     tariff = Tariff.objects.filter(is_active=True).last()
     fee = 0
     if tariff:
@@ -396,16 +379,14 @@ def operator_exit_checkout(request, record_id):
         else:
             fee = tariff.first_hour_rate + (tariff.extra_hour_rate * (hours - 1))
     
-    # ۴. مدیریت تایید نهایی (درخواست POST)
+  
     if request.method == 'POST':
         try:
-            # آپدیت رکورد پارکینگ
             record.exit_time = exit_time
             record.total_duration = hours
             record.fee = fee
             record.save()
             
-            # آزاد کردن جای پارک
             if record.parking_spot:
                 spot = record.parking_spot
                 spot.is_free = True
@@ -418,13 +399,12 @@ def operator_exit_checkout(request, record_id):
         except Exception as e:
             return JsonResponse({'ok': False, 'message': str(e)})
 
-    # ۵. نمایش رسید (درخواست GET)
     context = {
         'record': record,
         'exit_time': exit_time,
         'hours': hours,
         'minutes': minutes,
-        'fee': int(fee), # تبدیل به عدد صحیح برای نمایش زیباتر
+        'fee': int(fee), 
     }
     return render(request, 'parking/operator/exit_checkout.html', context)
 
@@ -592,7 +572,149 @@ def time_traffic_report(request):
     return render(request, 'parking/owner/time_traffic_report.html', context)
 
 def revenue_report(request):
-    return render(request, 'parking/owner/revenue_report.html')
+    period = request.GET.get('period', 'daily')
+    start_date_str = request.GET.get('start_date')
+    end_date_str = request.GET.get('end_date')
+
+    stats_list = []
+    
+    filter_start = None
+    filter_end = None
+    trunc_func = TruncDay 
+    
+    query_set_for_stats = None 
+
+    if start_date_str and end_date_str:
+        try:
+            y1, m1, d1 = map(int, start_date_str.split('/'))
+            y2, m2, d2 = map(int, end_date_str.split('/'))
+            
+            filter_start = timezone.make_aware(datetime.combine(jdatetime.date(y1, m1, d1).togregorian(), datetime.min.time()))
+            filter_end = timezone.make_aware(datetime.combine(jdatetime.date(y2, m2, d2).togregorian(), datetime.max.time()))
+            
+            trunc_func = TruncDay 
+            
+            query_set_for_stats = ParkingRecord.objects.filter(exit_time__isnull=False, exit_time__range=(filter_start, filter_end))
+            
+        except ValueError:
+            
+            period = 'daily' 
+            filter_start = None
+            filter_end = None
+            trunc_func = TruncDay
+  
+    if not (filter_start and filter_end):
+        now = timezone.localtime(timezone.now())
+        if period == 'daily':
+            start_date = now.replace(hour=0, minute=0, second=0, microsecond=0)
+            query_set_for_stats = ParkingRecord.objects.filter(exit_time__gte=start_date, exit_time__isnull=False)
+            trunc_func = TruncHour
+        elif period == 'weekly':
+            start_date = (now - timedelta(days=6)).replace(hour=0, minute=0, second=0, microsecond=0)
+            query_set_for_stats = ParkingRecord.objects.filter(exit_time__gte=start_date, exit_time__isnull=False)
+            trunc_func = TruncDay
+        elif period == 'monthly':
+            start_date = now - timedelta(days=365)
+            query_set_for_stats = ParkingRecord.objects.filter(exit_time__gte=start_date, exit_time__isnull=False)
+            trunc_func = TruncMonth
+        else: # حالت پیش‌فرض اگر period نامعتبر بود
+            start_date = now.replace(hour=0, minute=0, second=0, microsecond=0)
+            query_set_for_stats = ParkingRecord.objects.filter(exit_time__gte=start_date, exit_time__isnull=False)
+            trunc_func = TruncHour
+
+    if query_set_for_stats is not None:
+        stats = query_set_for_stats.annotate(
+            period_group=trunc_func('exit_time')
+        ).values('period_group').annotate(
+            total_revenue=Sum('fee', default=0),
+            car_count=Count('id', filter=Q(vehicle__vehicle_type='Car')),
+            motor_count=Count('id', filter=Q(vehicle__vehicle_type='Motorcycle')),
+            car_revenue=Sum('fee', filter=Q(vehicle__vehicle_type='Car'), default=0),
+            motor_revenue=Sum('fee', filter=Q(vehicle__vehicle_type='Motorcycle'), default=0),
+        ).order_by('period_group')
+        
+        if filter_start and filter_end:
+            stats_list = list(stats)
+        
+        elif period == 'daily':
+            now = timezone.localtime(timezone.now())
+            start_date_for_padding = now.replace(hour=0, minute=0, second=0, microsecond=0)
+            stats_dict = {item['period_group'].hour: item for item in stats}
+            full_stats_list = []
+            for hour in range(24):
+                current_hour_time = start_date_for_padding.replace(hour=hour)
+                if hour in stats_dict:
+                    stats_dict[hour]['period_group'] = current_hour_time 
+                    full_stats_list.append(stats_dict[hour])
+                else:
+                    full_stats_list.append({
+                        'period_group': current_hour_time,
+                        'total_revenue': 0, 'car_count': 0, 'motor_count': 0,
+                        'car_revenue': 0, 'motor_revenue': 0,
+                    })
+            stats_list = full_stats_list
+
+        elif period == 'weekly':
+            now = timezone.localtime(timezone.now())
+            start_date_for_padding = (now - timedelta(days=6)).replace(hour=0, minute=0, second=0, microsecond=0)
+            stats_dict = {item['period_group'].date(): item for item in stats}
+            full_stats_list = []
+            for i in range(7):
+                current_day = (start_date_for_padding + timedelta(days=i)).date()
+                if current_day in stats_dict:
+                    stats_dict[current_day]['period_group'] = timezone.make_aware(datetime.combine(current_day, datetime.min.time())) 
+                    full_stats_list.append(stats_dict[current_day])
+                else:
+                    full_stats_list.append({
+                        'period_group': timezone.make_aware(datetime.combine(current_day, datetime.min.time())),
+                        'total_revenue': 0, 'car_count': 0, 'motor_count': 0,
+                        'car_revenue': 0, 'motor_revenue': 0,
+                    })
+            stats_list = full_stats_list
+            
+        elif period == 'monthly':
+            today_jalali = jdatetime.datetime.now()
+            current_month_dt = timezone.localtime(timezone.now())
+            stats_dict = {}
+            for item in stats:
+                jd = jdatetime.datetime.fromgregorian(datetime=item['period_group'])
+                stats_dict[(jd.year, jd.month)] = item
+
+            full_stats_list = []
+            current_month = today_jalali.month
+            current_year = today_jalali.year
+            for i in range(11, -1, -1):
+                m = current_month - i
+                y = current_year
+                while m <= 0: m += 12; y -= 1
+                
+                if (y, m) in stats_dict:
+                    stats_dict[(y, m)]['period_group'] = jdatetime.datetime(y, m, 1).togregorian() 
+                    full_stats_list.append(stats_dict[(y, m)])
+                else:
+                    full_stats_list.append({
+                        'period_group': jdatetime.datetime(y, m, 1).togregorian(),
+                        'total_revenue': 0, 'car_count': 0, 'motor_count': 0,
+                        'car_revenue': 0, 'motor_revenue': 0,
+                    })
+            stats_list = full_stats_list
+
+    chart_data = [
+        {
+            'label_raw': item['period_group'], 
+            'value': int(item['total_revenue'] or 0),
+        }
+        for item in stats_list
+    ]
+
+    context = {
+        'table_data': reversed(stats_list),
+        'revenue_data': chart_data,
+        'current_period': period,
+        'start_date': start_date_str, 
+        'end_date': end_date_str,
+    }
+    return render(request, 'parking/owner/revenue_report.html', context)
 
 def operator_report(request):
     return render(request, 'parking/owner/operator_report.html')
