@@ -92,6 +92,16 @@ body.sidebar-collapsed .main-content {
 
 .sidebar-footer { margin-top: auto; }
 .logout-link { color: #e74c3c !important; background: rgba(231, 76, 60, 0.1) !important; }
+#logoutLink {
+    color: #e74c3c !important; 
+    background: rgba(231, 76, 60, 0.1) !important; 
+}
+
+#logoutLink:hover {
+    background: rgba(231, 76, 60, 0.25) !important; /* رنگ پس‌زمینه قرمز ملایم هنگام هاور */
+    color: #e74c3c !important; /* رنگ متن قرمز هنگام هاور */
+}
+
 
 .glass-panel { width: 100%; max-width: 900px; text-align: center; }
 .glass-panel h1 { color: white; font-size: 2.5rem; margin-bottom: 10px; }

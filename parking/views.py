@@ -97,6 +97,15 @@ def manager_required(view_func):
         return view_func(request, *args, **kwargs)
     return wrapper
 
+def operator_required(view_func):
+    @login_required(login_url='login')
+    @wraps(view_func)
+    def wrapper(request, *args, **kwargs):
+        if request.user.role != 'Operator':
+            messages.error(request, "شما اجازه دسترسی به صفحات اپراتور را ندارید.")
+            return redirect_based_on_role(request.user)
+        return view_func(request, *args, **kwargs)
+    return wrapper
 
 @manager_required
 def manager_dashboard(request):
@@ -241,11 +250,8 @@ def cancel_shift(request, shift_id):
 def is_operator(user):
     return user.is_authenticated and user.role == 'Operator'
 
-@login_required(login_url='login')
+@operator_required
 def operator_dashboard(request):
-    if not is_operator(request.user):
-        messages.error(request, "شما اجازه دسترسی به داشبورد اپراتور را ندارید. لطفاً با حساب کاربری مناسب وارد شوید.")
-        return redirect('login')
     
     parking_lot = ParkingLot.objects.first()
     total_capacity = parking_lot.capacity if parking_lot else 0
@@ -263,6 +269,7 @@ def operator_dashboard(request):
     return render(request, 'parking/operator/dashboard.html', context)
 
 
+@operator_required
 def vehicle_entry(request):
     active_records = ParkingRecord.objects.filter(
         exit_time__isnull=True
@@ -335,7 +342,7 @@ def vehicle_entry(request):
     })
 
 
-
+@operator_required
 def operator_exit_search(request):
     plate_part = request.GET.get('plate', '').strip() 
     city_code = request.GET.get('city_code', '').strip() 
@@ -361,7 +368,7 @@ def operator_exit_search(request):
     })
 
 
-
+@operator_required
 def operator_exit_checkout(request, record_id):
     record = get_object_or_404(ParkingRecord, id=record_id, exit_time__isnull=True)
     
@@ -409,9 +416,11 @@ def operator_exit_checkout(request, record_id):
     }
     return render(request, 'parking/operator/exit_checkout.html', context)
 
+@operator_required
 def operator_spots(request):
     return render(request, "parking/operator/spots.html")
 
+@operator_required
 def operator_traffic_history(request):
     
     history = ParkingRecord.objects.all().select_related("vehicle", "operator").order_by("-entry_time")
