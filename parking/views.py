@@ -16,7 +16,7 @@ import math
 from django.utils import timezone
 from django.db import transaction
 from django.contrib import messages
-from django.db.models import Q, Sum, Count, F , Avg
+from django.db.models import Q, Sum, Count, F , Avg, ExpressionWrapper, fields
 from django.db.models.functions import TruncDate, TruncDay, TruncWeek, TruncMonth, TruncHour
 from datetime import timedelta
 from django.core.paginator import Paginator
@@ -25,6 +25,7 @@ from django.core.mail import send_mail
 from django.conf import settings
 import jdatetime
 from datetime import datetime, timedelta
+from django.db import models
 
 
 def redirect_based_on_role(user):
@@ -716,8 +717,102 @@ def revenue_report(request):
     }
     return render(request, 'parking/owner/revenue_report.html', context)
 
+
 def operator_report(request):
-    return render(request, 'parking/owner/operator_report.html')
+    period = request.GET.get('period', 'daily')
+    now_local = timezone.localtime(timezone.now())
+
+    if period == 'weekly':
+        days_count = 7
+        start_range = (now_local - timedelta(days=6)).replace(hour=0, minute=0, second=0, microsecond=0)
+        chart_title = "گزارش عملکرد ۷ روز اخیر"
+    elif period == 'monthly':
+        days_count = 30
+        start_range = (now_local - timedelta(days=29)).replace(hour=0, minute=0, second=0, microsecond=0)
+        chart_title = "گزارش عملکرد ۳۰ روز اخیر"
+    else:
+        days_count = 1
+        start_range = now_local.replace(hour=0, minute=0, second=0, microsecond=0)
+        chart_title = "گزارش عملکرد امروز"
+
+    end_range = start_range + timedelta(days=days_count)
+
+    operators = User.objects.filter(role='Operator')
+
+    table_data = []
+    total_hours_all = 0
+    total_records_all = 0
+
+    for op in operators:
+
+        cancelled_shifts_count = Shift.objects.filter(
+            operator=op,
+            is_cancelled=True  
+        ).filter(
+            Q(start_time__lt=end_range) & (Q(end_time__gt=start_range) | Q(end_time__isnull=True))
+        ).count()
+
+        op_shifts = Shift.objects.filter(
+            operator=op,
+            is_cancelled=False
+        ).filter(
+            Q(start_time__lt=end_range) & (Q(end_time__gt=start_range) | Q(end_time__isnull=True))
+        ).order_by('start_time')
+
+
+        op_name = op.get_full_name() or op.username
+
+        op_shifts = Shift.objects.filter(
+            operator=op,
+            is_cancelled=False
+        ).filter(
+            Q(start_time__lt=end_range) & (Q(end_time__gt=start_range) | Q(end_time__isnull=True))
+        ).order_by('start_time')
+
+        total_sec_in_range = 0
+
+        for s in op_shifts:
+            s_start = timezone.localtime(s.start_time)
+            s_end = timezone.localtime(s.end_time) if s.end_time else now_local
+
+            display_start = max(s_start, start_range)
+            display_end = min(s_end, end_range)
+
+            if display_end <= display_start:
+                continue
+
+            total_sec_in_range += (display_end - display_start).total_seconds()
+
+        record_count = ParkingRecord.objects.filter(
+            operator=op
+        ).filter(
+            Q(entry_time__range=(start_range, end_range)) |
+            Q(exit_time__range=(start_range, end_range))
+        ).distinct().count()
+
+        hours = round(total_sec_in_range / 3600, 1)
+
+        total_hours_all += hours
+        total_records_all += record_count
+
+        
+        table_data.append({
+            'name': op_name,
+            'shifts': op_shifts.count(),
+            'cancelled_shifts': cancelled_shifts_count, 
+            'hours': hours,
+            'count': record_count,
+        })
+
+    context = {
+        'table_data': table_data,
+        'current_period': period,
+        'chart_title': chart_title,
+        'total_operators': len(table_data),
+        'total_hours_all': round(total_hours_all, 1),
+        'total_records_all': total_records_all,
+    }
+    return render(request, 'parking/owner/operator_report.html', context)
 
 def occupancy_report(request):
     return render(request, 'parking/owner/occupancy_report.html')
