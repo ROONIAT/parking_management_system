@@ -27,14 +27,14 @@
   <section class="spots-toolbar">
     <div class="filters">
       <label>فیلتر وضعیت:</label>
-      <select id="filterStatus">
+      <select id="filterStatus"  class="filter-select">
         <option value="all">همه</option>
         <option value="empty">خالی</option>
         <option value="occupied">پر</option>
       </select>
 
       <label>فیلتر نوع مجاز:</label>
-      <select id="filterAllowed">
+      <select id="filterAllowed" class="filter-select">
         <option value="all">همه</option>
         <option value="car">ماشین</option>
         <option value="motor">موتور</option>
@@ -78,7 +78,7 @@
     </aside>
   </div>
 
-  <!-- Modal -->
+
   <div id="modalBackdrop" class="modal-backdrop hidden"></div>
   <div id="modalAdd" class="modal hidden" role="dialog" aria-modal="true">
     <div class="modal-header">
