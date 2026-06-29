@@ -160,14 +160,16 @@ function getCookie(name) {
             });
             const data = await res.json();
             if (res.ok && data.ok) {
-                alert("ثبت شد.");
+                showMessage("جایگاه با موفقیت ثبت شد.", "success");
+
                 closeModal();
                 load();
             } else {
-                alert("خطا: " + (data.error || "ذخیره نشد"));
+                showMessage(data.error || "ذخیره نشد.", "error");
+
             }
         } catch (e) {
-            alert("خطای شبکه");
+           showMessage("خطای شبکه.", "error");
         }
     }
 
@@ -198,14 +200,17 @@ function getCookie(name) {
             });
             const data = await res.json();
             if (res.ok && data.ok) {
-                alert("حذف شد.");
+                showMessage("جایگاه حذف شد.", "success");
+
                 selectedId = null;
                 load();
             } else {
-                alert("خطا در حذف: " + (data.error || "نامشخص"));
+               showMessage(data.error || "خطا در حذف.", "error");
+
             }
         } catch (e) {
-            alert("خطای شبکه در حذف");
+            showMessage("خطای شبکه.", "error");
+
         }
     }
 
@@ -230,3 +235,28 @@ function getCookie(name) {
    
     load();
 })();
+
+
+function showMessage(text, type="info") {
+    let wrapper = document.querySelector(".messages-wrapper");
+
+    if (!wrapper) {
+        wrapper = document.createElement("div");
+        wrapper.className = "messages-wrapper";
+        document.body.prepend(wrapper);
+    }
+
+    const box = document.createElement("div");
+    box.className = "message-box message-" + type;
+
+    const p = document.createElement("p");
+    p.textContent = text;
+
+    box.appendChild(p);
+    wrapper.appendChild(box);
+
+    setTimeout(() => {
+        box.style.opacity = "0";
+        setTimeout(() => box.remove(), 500);
+    }, 4000);
+}
