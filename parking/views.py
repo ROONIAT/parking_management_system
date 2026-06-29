@@ -375,23 +375,36 @@ def operator_exit_checkout(request, record_id):
     exit_time = timezone.now()
     duration = exit_time - record.entry_time
     total_seconds = duration.total_seconds()
-    hours = math.ceil(total_seconds / 3600)  
-    minutes = int((total_seconds % 3600) // 60)
+    total_charged_hours = math.ceil(total_seconds / 3600)  
+    minutes = int((total_seconds % 3600) // 60) 
     
 
     tariff = Tariff.objects.filter(is_active=True).last()
     fee = 0
     if tariff:
-        if hours <= 1:
-            fee = tariff.first_hour_rate
-        else:
-            fee = tariff.first_hour_rate + (tariff.extra_hour_rate * (hours - 1))
+            full_days = total_charged_hours // 24
+            remaining_hours_for_partial_day = total_charged_hours % 24
+
+            fee_for_full_days = full_days * tariff.daily_rate
+
+            fee_for_partial_day = 0
+            if remaining_hours_for_partial_day > 0:
+                calculated_hourly_for_partial_day = 0
+                if remaining_hours_for_partial_day <= 1:
+                    calculated_hourly_for_partial_day = tariff.first_hour_rate
+                else:
+                    calculated_hourly_for_partial_day = tariff.first_hour_rate + (tariff.extra_hour_rate * (remaining_hours_for_partial_day - 1))
+                
+
+                fee_for_partial_day = min(calculated_hourly_for_partial_day, tariff.daily_rate)
+            
+            fee = fee_for_full_days + fee_for_partial_day
     
   
     if request.method == 'POST':
         try:
             record.exit_time = exit_time
-            record.total_duration = hours
+            record.total_duration = total_charged_hours
             record.fee = fee
             record.save()
             
@@ -410,7 +423,7 @@ def operator_exit_checkout(request, record_id):
     context = {
         'record': record,
         'exit_time': exit_time,
-        'hours': hours,
+        'hours': total_charged_hours,
         'minutes': minutes,
         'fee': int(fee), 
     }
