@@ -627,7 +627,7 @@ def revenue_report(request):
             start_date = now - timedelta(days=365)
             query_set_for_stats = ParkingRecord.objects.filter(exit_time__gte=start_date, exit_time__isnull=False)
             trunc_func = TruncMonth
-        else: # حالت پیش‌فرض اگر period نامعتبر بود
+        else: 
             start_date = now.replace(hour=0, minute=0, second=0, microsecond=0)
             query_set_for_stats = ParkingRecord.objects.filter(exit_time__gte=start_date, exit_time__isnull=False)
             trunc_func = TruncHour
@@ -827,7 +827,97 @@ def occupancy_report(request):
     return render(request, 'parking/owner/occupancy_report.html')
 
 def entry_exit_report(request):
-    return render(request, 'parking/owner/entry_exit_report.html')
+    period = request.GET.get('period', 'daily')
+    now = timezone.now()
+    
+    if period == 'weekly':
+        start_date = now - timedelta(days=7)
+    elif period == 'monthly':
+        start_date = now - timedelta(days=30)
+    else: 
+        start_date = now.replace(hour=0, minute=0, second=0, microsecond=0)
+
+    records = ParkingRecord.objects.filter(
+        entry_time__gte=start_date
+    )
+
+    table_data = []
+    
+    if period == 'daily':
+        daily_grouped = ParkingRecord.objects.filter(
+            entry_time__gte=start_date
+        ).values('entry_time__hour').annotate(
+            car_in=Count('id', filter=Q(vehicle__vehicle_type='Car')),
+            car_out=Count('id', filter=Q(vehicle__vehicle_type='Car', exit_time__isnull=False)),
+            motor_in=Count('id', filter=Q(vehicle__vehicle_type='Motorcycle')),
+            motor_out=Count('id', filter=Q(vehicle__vehicle_type='Motorcycle', exit_time__isnull=False)),
+        ).order_by('entry_time__hour')
+
+        for record in daily_grouped:
+            hour_str = f"{record['entry_time__hour']}:00"
+            table_data.append({
+                'date_label_display': hour_str,  
+                'date_label_raw': hour_str,     
+                'car_in': record['car_in'],
+                'car_out': record['car_out'],
+                'motor_in': record['motor_in'],
+                'motor_out': record['motor_out'],
+                'total_in': record['car_in'] + record['motor_in'],
+                'total_out': record['car_out'] + record['motor_out'],
+            })
+
+    else:
+        grouped_records = ParkingRecord.objects.filter(
+            entry_time__gte=start_date
+        ).annotate(
+            day=TruncDate('entry_time')
+        ).values('day').annotate(
+            car_in=Count('id', filter=Q(vehicle__vehicle_type='Car')),
+            car_out=Count('id', filter=Q(vehicle__vehicle_type='Car', exit_time__isnull=False)),
+            motor_in=Count('id', filter=Q(vehicle__vehicle_type='Motorcycle')),
+            motor_out=Count('id', filter=Q(vehicle__vehicle_type='Motorcycle', exit_time__isnull=False)),
+        ).order_by('day')
+
+        for record in grouped_records:
+            j_date = jdatetime.date.fromgregorian(date=record['day'])
+            
+            table_data.append({
+                'date_label_display': j_date.strftime('%Y/%m/%d'),
+                'date_label_raw': record['day'].strftime('%Y/%m/%d'), 
+                'car_in': record['car_in'],
+                'car_out': record['car_out'],
+                'motor_in': record['motor_in'],
+                'motor_out': record['motor_out'],
+                'total_in': record['car_in'] + record['motor_in'],
+                'total_out': record['car_out'] + record['motor_out'],
+            })
+
+    chart_labels = [item['date_label_raw'] for item in table_data] 
+    chart_entries = [item['total_in'] for item in table_data]
+    chart_exits = [item['total_out'] for item in table_data]
+
+    car_total_in = sum(item['car_in'] for item in table_data)
+    car_total_out = sum(item['car_out'] for item in table_data)
+    motor_total_in = sum(item['motor_in'] for item in table_data)
+    motor_total_out = sum(item['motor_out'] for item in table_data)
+
+    has_data = len(table_data) > 0
+
+    context = {
+        'table_data': table_data,
+        'chart_labels': chart_labels,
+        'chart_entries': chart_entries,
+        'chart_exits': chart_exits,
+        'car_total_in': car_total_in,
+        'car_total_out': car_total_out,
+        'motor_total_in': motor_total_in,
+        'motor_total_out': motor_total_out,
+        'has_data': has_data,
+        'period': period,
+        'start_date_display': start_date.strftime('%Y/%m/%d'),
+        'end_date_display': now.strftime('%Y/%m/%d'),
+    }
+    return render(request, 'parking/owner/entry_exit_report.html', context)
 
 def contact_admin(request):
     if request.method == 'POST':
