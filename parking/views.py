@@ -26,7 +26,7 @@ from django.conf import settings
 import jdatetime
 from datetime import datetime, timedelta
 from django.db import models
-
+from django.db.models.functions import ExtractHour
 
 def redirect_based_on_role(user):
     if user.role == 'Admin':
@@ -824,8 +824,91 @@ def operator_report(request):
     return render(request, 'parking/owner/operator_report.html', context)
 
 def occupancy_report(request):
-    return render(request, 'parking/owner/occupancy_report.html')
+    parking_lot = ParkingLot.objects.first()
+    total_capacity = parking_lot.capacity if parking_lot else 100
+    
+    # ۱. دریافت پارامترها
+    period = request.GET.get('period', 'daily')
+    start_date_str = request.GET.get('start_date')
+    end_date_str = request.GET.get('end_date')
+    
+    today = datetime.now().date()
+    start_date = None
+    end_date = today
 
+    # ۲. منطق اولویت‌بندی فیلتر (تاریخ دستی vs دکمه‌ها)
+    if start_date_str and end_date_str:
+        try:
+            # تبدیل شمسی به میلادی (فرض بر فرمت ۱۴۰۳/۰۴/۰۹)
+            start_date = jdatetime.datetime.strptime(start_date_str, '%Y/%m/%d').togregorian().date()
+            end_date = jdatetime.datetime.strptime(end_date_str, '%Y/%m/%d').togregorian().date()
+            period = 'custom' # برای اینکه دکمه‌های روزانه/هفتگی فعال نمانند
+        except ValueError:
+            start_date = today # در صورت خطا در فرمت
+    else:
+        if period == 'weekly':
+            start_date = today - timedelta(days=7)
+        elif period == 'monthly':
+            start_date = today - timedelta(days=30)
+        else:
+            start_date = today
+
+    # ۳. منطق داده‌های نمودار
+    occupancy_data = []
+    # اگر بازه انتخابی فقط یک روز باشد (مثل حالت روزانه)
+    if start_date == end_date:
+        records = ParkingRecord.objects.filter(entry_time__date=start_date)
+        hourly_stats = records.annotate(hour=ExtractHour('entry_time')).values('hour').annotate(count=Count('id'))
+        stats_dict = {item['hour']: item['count'] for item in hourly_stats}
+        for h in range(24):
+            count = stats_dict.get(h, 0)
+            percent = (count / total_capacity) * 100
+            occupancy_data.append({'hour': f"{h:02d}:00", 'percent': round(percent, 1)})
+    else:
+        # برای بازه‌های چند روزه
+        daily_stats = ParkingRecord.objects.filter(
+            entry_time__date__gte=start_date, 
+            entry_time__date__lte=end_date
+        ).annotate(day=TruncDay('entry_time')).values('day').annotate(count=Count('id')).order_by('day')
+        
+        for item in daily_stats:
+            jalali_date = jdatetime.date.fromgregorian(date=item['day'])
+            label = jalali_date.strftime('%m/%d')
+            percent = (item['count'] / total_capacity) * 100
+            occupancy_data.append({'hour': label, 'percent': round(percent, 1)})
+
+    # ۴. منطق جدول جزئیات (بر اساس بازه تایید شده)
+    history = ParkingRecord.objects.filter(
+        entry_time__date__gte=start_date, 
+        entry_time__date__lte=end_date
+    ).annotate(day=TruncDay('entry_time')).values('day').annotate(
+        total_cars=Count('id', filter=Q(vehicle__vehicle_type='Car')),
+        total_motors=Count('id', filter=Q(vehicle__vehicle_type='Motorcycle'))
+    ).order_by('-day')
+
+    table_data = []
+    for entry in history:
+        peak_info = ParkingRecord.objects.filter(entry_time__date=entry['day']).annotate(
+            hour=ExtractHour('entry_time')
+        ).values('hour').annotate(cnt=Count('id')).order_by('-cnt').first()
+        
+        peak_hour = f"{peak_info['hour']:02d}:00" if peak_info else "---"
+        max_count = peak_info['cnt'] if peak_info else 0
+        
+        table_data.append({
+            'date': entry['day'],
+            'max_occupancy': round((max_count / total_capacity) * 100, 1),
+            'peak_hour': peak_hour,
+            'car_count': entry['total_cars'],
+            'motor_count': entry['total_motors'],
+        })
+
+    context = {
+        'occupancy_data': occupancy_data,
+        'table_data': table_data,
+        'period': period,
+    }
+    return render(request, 'parking/owner/occupancy_report.html', context)
 def entry_exit_report(request):
     period = request.GET.get('period', 'daily')
     now = timezone.now()

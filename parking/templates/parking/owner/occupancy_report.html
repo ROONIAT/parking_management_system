@@ -1,45 +1,70 @@
 {% extends 'parking/owner/base_owner.html' %}
-{% block title %}
-گزارش اشغال فضا
-{% endblock %}
+{% load jalali_filters %}
+
+{% block title %}گزارش اشغال فضا{% endblock %}
+
 {% block content %}
 <div class="glass-panel owner-dashboard-panel">
-    <div class="report-header">
+    <div class="report-header" style="margin-bottom: 25px;">
         <h1>گزارش اشغال فضا</h1>
-        <p>وضعیت اشغال پارکینگ در ساعات مختلف</p>
+        <p>وضعیت اشغال پارکینگ در ساعات مختلف </p>
     </div>
-
-    <div class="report-filters">
+<form method="GET" action="{% url 'occupancy_report' %}" class="report-filters-form">
+    <div class="report-filters" style="display: flex; flex-direction: row; justify-content: flex-start; gap: 20px; align-items: flex-end; direction: rtl;">
+        
+        <!-- ۱. نوع گزارش -->
         <div class="filter-group">
-            <label>نوع گزارش:</label>
-            <div class="period-buttons">
-                <a href="?period=daily" class="period-btn active">روزانه</a>
-                <a href="?period=weekly" class="period-btn">هفتگی</a>
-                <a href="?period=monthly" class="period-btn">ماهانه</a>
+            <label class="filter-label" style="display: block; margin-bottom: 8px;">نوع گزارش:</label>
+            <div class="period-buttons" style="background: transparent; border: none; gap: 8px; display: flex;">
+                
+                <button type="submit" name="period" value="daily" 
+                        class="period-btn {% if period == 'daily' %}active{% endif %}" 
+                        style="border: none; border-radius: 8px; {% if period != 'daily' %}background: rgba(255,255,255,0.05); color: #a0a0a0;{% endif %}">
+                    روزانه
+                </button>
+                
+                <button type="submit" name="period" value="weekly" 
+                        class="period-btn {% if period == 'weekly' %}active{% endif %}" 
+                        style="border: none; border-radius: 8px; {% if period != 'weekly' %}background: rgba(255,255,255,0.05); color: #a0a0a0;{% endif %}">
+                    هفتگی
+                </button>
+            
+                <button type="submit" name="period" value="monthly" 
+                        class="period-btn {% if period == 'monthly' %}active{% endif %}" 
+                        style="border: none; border-radius: 8px; {% if period != 'monthly' %}background: rgba(255,255,255,0.05); color: #a0a0a0;{% endif %}">
+                    ماهانه
+                </button>
             </div>
         </div>
+
+        <!-- ۲. انتخاب تاریخ -->
+        <div class="date-inputs" style="display: flex; align-items: center; gap: 8px;">
+            <input type="text" name="start_date" class="filter-input datepicker-jalali" value="{{ request.GET.start_date }}" placeholder="تاریخ شروع">
+            <span style="color: #666;">-</span>
+            <input type="text" name="end_date" class="filter-input datepicker-jalali" value="{{ request.GET.end_date }}" placeholder="تاریخ پایان">
+        </div>
+
+        <!-- ۳. دکمه اعمال -->
         <div class="filter-group">
-            <label>بازه زمانی:</label>
-            <input type="text" class="filter-input" placeholder="۱۴۰۳/۰۹/۰۱ - ۱۴۰۳/۰۹/۰۷">
+            <button type="submit" class="filter-btn" style="height: 38px; border-radius: 8px; padding: 0 20px;">اعمال</button>
         </div>
-        <button class="filter-btn">اعمال</button>
-    </div>
 
-    <div class="chart-container">
-        <h3>درصد اشغال در ساعات مختلف</h3>
-        <div class="occupancy-chart">
-            {% for item in occupancy_data %}
-            <div class="hour-row">
-                <span class="hour-label">{{ item.hour }}</span>
-                <div class="progress-bar">
-                    <div class="progress-fill" style="width: {{ item.percent }}%;">{{ item.percent }}%</div>
-                </div>
-            </div>
-            {% endfor %}
+    </div>
+</form>
+
+
+
+
+    <!-- ۲. بخش نمودار -->
+    <div class="chart-container" style="height: 400px; width: 100% !important; max-width: 100% !important; margin: 0 0 25px 0 !important; background: rgba(255,255,255,0.03); border-radius: 15px; display: flex; flex-direction: column; overflow: hidden; border: 1px solid rgba(255,255,255,0.05); box-sizing: border-box;">
+        <h3 style="padding: 20px 25px 10px 25px; margin: 0; font-size: 1.1rem; color: #ff9f43; text-align: center;">نمودار ستونی اشغال پارکینگ </h3>
+        <div style="flex-grow: 1; width: 100%; position: relative; padding-bottom: 10px;">
+            <canvas id="occupancyChart"></canvas>
         </div>
     </div>
 
-    <div class="report-table-container">
+    <!-- ۳. بخش جدول جزئیات -->
+    <div class="report-table-container" style="width: 100% !important; max-width: 100% !important; margin: 0 !important; box-sizing: border-box;">
         <h3>جزئیات اشغال روزانه</h3>
         <div class="table-wrapper">
             <table class="data-table">
@@ -47,7 +72,6 @@
                     <tr>
                         <th>تاریخ</th>
                         <th>حداکثر اشغال</th>
-                        <th>حداقل اشغال</th>
                         <th>ساعت اوج</th>
                         <th>تعداد خودرو</th>
                         <th>تعداد موتور</th>
@@ -56,13 +80,16 @@
                 <tbody>
                     {% for item in table_data %}
                     <tr>
-                        <td>{{ item.date }}</td>
-                        <td>{{ item.max_occupancy }}%</td>
-                        <td>{{ item.min_occupancy }}%</td>
-                        <td>{{ item.avg_occupancy }}%</td>
-                        <td>{{ item.peak_hour }}</td>
-                        <td>{{ item.car_count }}</td>
-                        <td>{{ item.motor_count }}</td>
+                        <!-- اعمال فیلتر فارسی‌ساز اعداد روی تاریخ شمسی -->
+                        <td>{{ item.date|to_jalali|to_fa_digits }}</td> 
+                        <td>{{ item.max_occupancy|to_fa_digits }}٪</td>
+                        <td>{{ item.peak_hour|to_fa_digits }}</td>
+                        <td>{{ item.car_count|to_fa_digits }}</td>
+                        <td>{{ item.motor_count|to_fa_digits }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" style="text-align: center; padding: 20px;">داده‌ای برای نمایش در جدول یافت نشد.</td>
                     </tr>
                     {% endfor %}
                 </tbody>
@@ -70,4 +97,92 @@
         </div>
     </div>
 </div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const canvas = document.getElementById('occupancyChart');
+    if (!canvas) return;
+
+    const ctx = canvas.getContext('2d');
+
+    // فارسی‌سازی لیبل‌های نمودار با استفاده از فیلتر to_fa_digits
+    const labels = [{% for item in occupancy_data %}'{{ item.hour|to_fa_digits }}'{% if not forloop.last %},{% endif %}{% empty %}'۰۰:۰۰','۰۴:۰۰','۰۸:۰۰','۱۲:۰۰','۱۶:۰۰','۲۰:۰۰','۲۳:۰۰'{% endfor %}];
+    const values = [{% for item in occupancy_data %}{{ item.percent }}{% if not forloop.last %},{% endif %}{% empty %}0,0,0,0,0,0,0{% endfor %}];
+
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'درصد اشغال',
+                data: values,
+                backgroundColor: 'rgba(255, 159, 67, 0.8)',
+                borderColor: '#ff9f43',
+                borderWidth: 1,
+                borderRadius: 4,
+                barPercentage: {% if period == 'daily' %}0.5{% else %}0.8{% endif %}, 
+                categoryPercentage: 0.9
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            layout: {
+                padding: {
+                    left: 10,
+                    right: 25,
+                    bottom: 10,
+                    top: 0
+                }
+            },
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    rtl: true,
+                    textDirection: 'rtl',
+                    font: { family: 'Vazir' }
+                }
+            },
+            scales: {
+                x: {
+                    grid: { display: false },
+                    ticks: {
+                        color: '#888',
+                        font: { family: 'Vazir', size: 10 }
+                    }
+                },
+                y: {
+                    beginAtZero: true,
+                    max: 100,
+                    grid: { color: 'rgba(255,255,255,0.05)' },
+                    ticks: {
+                        color: '#888',
+                        font: { family: 'Vazir', size: 10 },
+                        // فارسی‌سازی درصد در محور عمودی نمودار
+                        callback: function(value) { 
+                            const faDigits = ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
+                            return value.toString().replace(/\d/g, d => faDigits[d]) + '٪'; 
+                        }
+                    }
+                }
+            }
+        }
+    });
+});
+</script>
+<script>
+// این کد تقویم را روی اینپوت‌هایی که کلاس datepicker-jalali دارند فعال می‌کند
+$(document).ready(function() {
+    $(".datepicker-jalali").persianDatepicker({
+        format: 'YYYY/MM/DD',
+        autoClose: true,
+        initialValue: false,
+        onSelect: function(unix) {
+            console.log('تاریخ انتخاب شد');
+        }
+    });
+});
+</script>
+
 {% endblock %}
