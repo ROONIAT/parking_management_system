@@ -12,16 +12,36 @@
         <p>ارزیابی عملکرد پرسنل پارکینگ</p>
     </div>
 
-    <div class="report-filters">
-        <div class="filter-group">
-            <label>نوع گزارش:</label>
-            <div class="period-buttons">
-                <a href="?period=daily" class="period-btn {% if current_period == 'daily' or not current_period %}active{% endif %}">روزانه</a>
-                <a href="?period=weekly" class="period-btn {% if current_period == 'weekly' %}active{% endif %}">هفتگی</a>
-                <a href="?period=monthly" class="period-btn {% if current_period == 'monthly' %}active{% endif %}">ماهانه</a>
-            </div>
+    <div class="report-filters" style="display: flex; flex-direction: row; justify-content: flex-start; gap: 20px; align-items: flex-end; direction: rtl;">
+    <div class="filter-group">
+        <label class="filter-label">نوع گزارش:</label>
+        <div class="period-buttons" style="background: transparent; border: none; gap: 8px; display: flex;">
+            
+            <a href="?period=daily" 
+               class="period-btn {% if current_period == 'daily' or not current_period %}active{% endif %}"
+               style="text-decoration: none; display: inline-block; text-align: center; border: none; border-radius: 8px; line-height: 38px; height: 38px; padding: 0 20px; transition: all 0.3s;
+               {% if current_period != 'daily' and current_period %}background: rgba(255,255,255,0.05); color: #a0a0a0;{% endif %}">
+                روزانه
+            </a>
+            
+            <a href="?period=weekly" 
+               class="period-btn {% if current_period == 'weekly' %}active{% endif %}"
+               style="text-decoration: none; display: inline-block; text-align: center; border: none; border-radius: 8px; line-height: 38px; height: 38px; padding: 0 20px; transition: all 0.3s;
+               {% if current_period != 'weekly' %}background: rgba(255,255,255,0.05); color: #a0a0a0;{% endif %}">
+                هفتگی
+            </a>
+            
+            <a href="?period=monthly" 
+               class="period-btn {% if current_period == 'monthly' %}active{% endif %}"
+               style="text-decoration: none; display: inline-block; text-align: center; border: none; border-radius: 8px; line-height: 38px; height: 38px; padding: 0 20px; transition: all 0.3s;
+               {% if current_period != 'monthly' %}background: rgba(255,255,255,0.05); color: #a0a0a0;{% endif %}">
+                ماهانه
+            </a>
+            
         </div>
     </div>
+</div>
+
 
     <div class="report-summary">
     <div class="summary-card">

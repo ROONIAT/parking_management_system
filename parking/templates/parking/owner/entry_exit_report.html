@@ -11,68 +11,66 @@
         <p>آمار تردد خودروها و موتورسیکلت‌ها</p>
     </div>
 
-<form method="GET" action="{% url 'entry_exit_report' %}" class="report-filters-form" style="margin-bottom: 30px;">
-    <div class="report-filters-container" style="display: flex; flex-direction: row; justify-content: flex-start; gap: 20px; align-items: flex-end; direction: rtl; background: rgba(255,255,255,0.02); padding: 15px; border-radius: 12px;">
+<form method="GET" action="{% url 'entry_exit_report' %}" class="report-filters-form">
+    <div class="report-filters" 
+         style="display: flex; flex-direction: row; justify-content: flex-start; gap: 20px; align-items: flex-end; direction: rtl;">
         
         <div class="filter-group">
-            <label class="filter-label" style="display: block; margin-bottom: 8px; color: #a0a0a0; font-size: 0.9em;">نوع گزارش:</label>
-            <div class="period-buttons" style="display: flex; gap: 8px; background: rgba(255,255,255,0.05); padding: 4px; border-radius: 10px;">
+            <label class="filter-label">نوع گزارش:</label>
+            <div class="period-buttons" 
+                 style="background: transparent; border: none; gap: 8px; display: flex;">
+
                 <button type="submit" name="period" value="daily"
-                    style="border: none; border-radius: 8px; padding: 6px 18px; cursor: pointer; transition: all 0.3s; font-family: inherit;
-                    {% if period == 'daily' or not period %}
-                        background: #f39c12 !important; color: #fff !important;
-                    {% else %}
-                        background: transparent; color: #a0a0a0;
-                    {% endif %}">
+                        class="period-btn {% if period == 'daily' or not period %}active{% endif %}"
+                        style="border: none; border-radius: 8px;
+                        {% if period != 'daily' and period %}
+                            background: rgba(255,255,255,0.05); color: #a0a0a0;
+                        {% endif %}">
                     روزانه
                 </button>
 
                 <button type="submit" name="period" value="weekly"
-                    style="border: none; border-radius: 8px; padding: 6px 18px; cursor: pointer; transition: all 0.3s; font-family: inherit;
-                    {% if period == 'weekly' %}
-                        background: #f39c12 !important; color: #fff !important;
-                    {% else %}
-                        background: transparent; color: #a0a0a0;
-                    {% endif %}">
+                        class="period-btn {% if period == 'weekly' %}active{% endif %}"
+                        style="border: none; border-radius: 8px;
+                        {% if period != 'weekly' %}
+                            background: rgba(255,255,255,0.05); color: #a0a0a0;
+                        {% endif %}">
                     هفتگی
                 </button>
 
                 <button type="submit" name="period" value="monthly"
-                    style="border: none; border-radius: 8px; padding: 6px 18px; cursor: pointer; transition: all 0.3s; font-family: inherit;
-                    {% if period == 'monthly' %}
-                        background: #f39c12 !important; color: #fff !important;
-                    {% else %}
-                        background: transparent; color: #a0a0a0;
-                    {% endif %}">
+                        class="period-btn {% if period == 'monthly' %}active{% endif %}"
+                        style="border: none; border-radius: 8px;
+                        {% if period != 'monthly' %}
+                            background: rgba(255,255,255,0.05); color: #a0a0a0;
+                        {% endif %}">
                     ماهانه
                 </button>
+
             </div>
         </div>
 
-        <div class="filter-group">
-            <label class="filter-label" style="display: block; margin-bottom: 8px; color: #a0a0a0; font-size: 0.9em;">بازه زمانی:</label>
-            <div class="date-inputs" style="display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.05); padding: 4px 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1); height: 38px; box-sizing: border-box;">
-                <input type="text" name="start_date" class="jalali-datepicker"
-                       value="{{ request.GET.start_date|default:'' }}"
-                       placeholder="تاریخ شروع"
-                       style="text-align: center; width: 110px; border: none; background: transparent; color: white; outline: none; font-size: 0.9em;">
-                <span style="color: #666;">-</span>
-                <input type="text" name="end_date" class="jalali-datepicker"
-                       value="{{ request.GET.end_date|default:'' }}"
-                       placeholder="تاریخ پایان"
-                       style="text-align: center; width: 110px; border: none; background: transparent; color: white; outline: none; font-size: 0.9em;">
-            </div>
+        <div class="date-inputs" style="display: flex; align-items: center; gap: 8px;">
+            <input type="text" name="start_date"
+                   class="filter-input jalali-datepicker"
+                   value="{{ request.GET.start_date }}"
+                   placeholder="تاریخ شروع">
+            <span style="color: #666;">-</span>
+            <input type="text" name="end_date"
+                   class="filter-input jalali-datepicker"
+                   value="{{ request.GET.end_date }}"
+                   placeholder="تاریخ پایان">
         </div>
 
         <div class="filter-group">
             <button type="submit" class="filter-btn"
-                    style="height: 38px; border-radius: 10px; padding: 0 25px; background: #f39c12; color: white; border: none; cursor: pointer; font-weight: bold; transition: all 0.3s; font-family: inherit; box-shadow: 0 4px 15px rgba(243, 156, 18, 0.2);">
+                    style="height: 38px; border-radius: 8px;">
                 اعمال
             </button>
         </div>
+
     </div>
 </form>
-
 
     <div class="chart-container glass-card" style="padding: 20px; position: relative;">
         <h3>مقایسه ورودی و خروجی</h3>
