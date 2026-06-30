@@ -188,7 +188,20 @@ function getCookie(name) {
         if (!selectedId) return;
         
         const sp = spots.find(x => x.id === selectedId);
-        if (!confirm(`آیا از حذف جایگاه شماره ${sp ? sp.number : ''} مطمئن هستید؟`)) return;
+
+        const result = await Swal.fire({
+        title: 'آیا مطمئن هستید؟',
+        text: `جایگاه شماره ${sp ? sp.number : ''} برای همیشه حذف خواهد شد!`,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#d33', 
+        cancelButtonColor: '#3085d6',
+        confirmButtonText: 'بله، حذف کن',
+        cancelButtonText: 'انصراف'
+        });
+
+        if (!result.isConfirmed) return;
+
 
         try {
             const res = await fetch(`/api/spots/delete/${selectedId}/`, {
