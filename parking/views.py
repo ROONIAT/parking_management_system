@@ -1099,6 +1099,14 @@ def api_toggle_spot(request, spot_id):
 def add_spot_api(request):
     if request.method == 'POST':
         try:
+            parking_lot = ParkingLot.objects.first()
+            if not parking_lot:
+                return JsonResponse({'ok': False, 'error': 'تنظیمات پارکینگ یافت نشد.'}, status=400)
+            
+            current_count = ParkingSpot.objects.count()
+            if current_count >= parking_lot.capacity:
+                return JsonResponse({'ok': False, 'error': f'ظرفیت پارکینگ تکمیل است (حداکثر {parking_lot.capacity} جایگاه).'}, status=400)
+
             data = json.loads(request.body)
             allowed_type = 'Car' if data.get('allowed') == 'car' else 'Motorcycle'
             is_free = True if data.get('status') == 'empty' else False
@@ -1106,7 +1114,8 @@ def add_spot_api(request):
             new_spot = ParkingSpot.objects.create(
                 spot_number=data.get('number'),
                 allowed_type=allowed_type,
-                is_free=is_free
+                is_free=is_free, 
+                parking_lot=parking_lot
             )
             return JsonResponse({'ok': True, 'id': new_spot.id})
         except Exception as e:
