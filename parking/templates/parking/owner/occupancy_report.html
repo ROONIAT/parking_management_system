@@ -12,7 +12,6 @@
 <form method="GET" action="{% url 'occupancy_report' %}" class="report-filters-form">
     <div class="report-filters" style="display: flex; flex-direction: row; justify-content: flex-start; gap: 20px; align-items: flex-end; direction: rtl;">
         
-        <!-- ۱. نوع گزارش -->
         <div class="filter-group">
             <label class="filter-label" style="display: block; margin-bottom: 8px;">نوع گزارش:</label>
             <div class="period-buttons" style="background: transparent; border: none; gap: 8px; display: flex;">
@@ -37,14 +36,12 @@
             </div>
         </div>
 
-        <!-- ۲. انتخاب تاریخ -->
         <div class="date-inputs" style="display: flex; align-items: center; gap: 8px;">
             <input type="text" name="start_date" class="filter-input datepicker-jalali" value="{{ request.GET.start_date }}" placeholder="تاریخ شروع">
             <span style="color: #666;">-</span>
             <input type="text" name="end_date" class="filter-input datepicker-jalali" value="{{ request.GET.end_date }}" placeholder="تاریخ پایان">
         </div>
 
-        <!-- ۳. دکمه اعمال -->
         <div class="filter-group">
             <button type="submit" class="filter-btn" style="height: 38px; border-radius: 8px; padding: 0 20px;">اعمال</button>
         </div>
@@ -53,9 +50,6 @@
 </form>
 
 
-
-
-    <!-- ۲. بخش نمودار -->
     <div class="chart-container" style="height: 400px; width: 100% !important; max-width: 100% !important; margin: 0 0 25px 0 !important; background: rgba(255,255,255,0.03); border-radius: 15px; display: flex; flex-direction: column; overflow: hidden; border: 1px solid rgba(255,255,255,0.05); box-sizing: border-box;">
         <h3 style="padding: 20px 25px 10px 25px; margin: 0; font-size: 1.1rem; color: #ff9f43; text-align: center;">نمودار ستونی اشغال پارکینگ </h3>
         <div style="flex-grow: 1; width: 100%; position: relative; padding-bottom: 10px;">
@@ -63,7 +57,6 @@
         </div>
     </div>
 
-    <!-- ۳. بخش جدول جزئیات -->
     <div class="report-table-container" style="width: 100% !important; max-width: 100% !important; margin: 0 !important; box-sizing: border-box;">
         <h3>جزئیات اشغال روزانه</h3>
         <div class="table-wrapper">
@@ -80,7 +73,6 @@
                 <tbody>
                     {% for item in table_data %}
                     <tr>
-                        <!-- اعمال فیلتر فارسی‌ساز اعداد روی تاریخ شمسی -->
                         <td>{{ item.date|to_jalali|to_fa_digits }}</td> 
                         <td>{{ item.max_occupancy|to_fa_digits }}٪</td>
                         <td>{{ item.peak_hour|to_fa_digits }}</td>
@@ -106,7 +98,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
     const ctx = canvas.getContext('2d');
 
-    // فارسی‌سازی لیبل‌های نمودار با استفاده از فیلتر to_fa_digits
     const labels = [{% for item in occupancy_data %}'{{ item.hour|to_fa_digits }}'{% if not forloop.last %},{% endif %}{% empty %}'۰۰:۰۰','۰۴:۰۰','۰۸:۰۰','۱۲:۰۰','۱۶:۰۰','۲۰:۰۰','۲۳:۰۰'{% endfor %}];
     const values = [{% for item in occupancy_data %}{{ item.percent }}{% if not forloop.last %},{% endif %}{% empty %}0,0,0,0,0,0,0{% endfor %}];
 
@@ -159,7 +150,6 @@ document.addEventListener('DOMContentLoaded', function () {
                     ticks: {
                         color: '#888',
                         font: { family: 'Vazir', size: 10 },
-                        // فارسی‌سازی درصد در محور عمودی نمودار
                         callback: function(value) { 
                             const faDigits = ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
                             return value.toString().replace(/\d/g, d => faDigits[d]) + '٪'; 
@@ -172,7 +162,6 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 </script>
 <script>
-// این کد تقویم را روی اینپوت‌هایی که کلاس datepicker-jalali دارند فعال می‌کند
 $(document).ready(function() {
     $(".datepicker-jalali").persianDatepicker({
         format: 'YYYY/MM/DD',

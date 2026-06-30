@@ -11,21 +11,68 @@
         <p>آمار تردد خودروها و موتورسیکلت‌ها</p>
     </div>
 
-    <div class="report-filters">
+<form method="GET" action="{% url 'entry_exit_report' %}" class="report-filters-form" style="margin-bottom: 30px;">
+    <div class="report-filters-container" style="display: flex; flex-direction: row; justify-content: flex-start; gap: 20px; align-items: flex-end; direction: rtl; background: rgba(255,255,255,0.02); padding: 15px; border-radius: 12px;">
+        
         <div class="filter-group">
-            <label>نوع گزارش:</label>
-            <div class="period-buttons">
-                <a href="?period=daily" class="period-btn {% if period == 'daily' or not period %}active{% endif %}">روزانه</a>
-                <a href="?period=weekly" class="period-btn {% if period == 'weekly' %}active{% endif %}">هفتگی</a>
-                <a href="?period=monthly" class="period-btn {% if period == 'monthly' %}active{% endif %}">ماهانه</a>
+            <label class="filter-label" style="display: block; margin-bottom: 8px; color: #a0a0a0; font-size: 0.9em;">نوع گزارش:</label>
+            <div class="period-buttons" style="display: flex; gap: 8px; background: rgba(255,255,255,0.05); padding: 4px; border-radius: 10px;">
+                <button type="submit" name="period" value="daily"
+                    style="border: none; border-radius: 8px; padding: 6px 18px; cursor: pointer; transition: all 0.3s; font-family: inherit;
+                    {% if period == 'daily' or not period %}
+                        background: #f39c12 !important; color: #fff !important;
+                    {% else %}
+                        background: transparent; color: #a0a0a0;
+                    {% endif %}">
+                    روزانه
+                </button>
+
+                <button type="submit" name="period" value="weekly"
+                    style="border: none; border-radius: 8px; padding: 6px 18px; cursor: pointer; transition: all 0.3s; font-family: inherit;
+                    {% if period == 'weekly' %}
+                        background: #f39c12 !important; color: #fff !important;
+                    {% else %}
+                        background: transparent; color: #a0a0a0;
+                    {% endif %}">
+                    هفتگی
+                </button>
+
+                <button type="submit" name="period" value="monthly"
+                    style="border: none; border-radius: 8px; padding: 6px 18px; cursor: pointer; transition: all 0.3s; font-family: inherit;
+                    {% if period == 'monthly' %}
+                        background: #f39c12 !important; color: #fff !important;
+                    {% else %}
+                        background: transparent; color: #a0a0a0;
+                    {% endif %}">
+                    ماهانه
+                </button>
             </div>
         </div>
+
         <div class="filter-group">
-            <label>بازه زمانی:</label>
-            <input type="text" class="filter-input" placeholder="{{ start_date_display }} - {{ end_date_display }}">
+            <label class="filter-label" style="display: block; margin-bottom: 8px; color: #a0a0a0; font-size: 0.9em;">بازه زمانی:</label>
+            <div class="date-inputs" style="display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.05); padding: 4px 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1); height: 38px; box-sizing: border-box;">
+                <input type="text" name="start_date" class="jalali-datepicker"
+                       value="{{ request.GET.start_date|default:'' }}"
+                       placeholder="تاریخ شروع"
+                       style="text-align: center; width: 110px; border: none; background: transparent; color: white; outline: none; font-size: 0.9em;">
+                <span style="color: #666;">-</span>
+                <input type="text" name="end_date" class="jalali-datepicker"
+                       value="{{ request.GET.end_date|default:'' }}"
+                       placeholder="تاریخ پایان"
+                       style="text-align: center; width: 110px; border: none; background: transparent; color: white; outline: none; font-size: 0.9em;">
+            </div>
         </div>
-        <button class="filter-btn">اعمال</button>
+
+        <div class="filter-group">
+            <button type="submit" class="filter-btn"
+                    style="height: 38px; border-radius: 10px; padding: 0 25px; background: #f39c12; color: white; border: none; cursor: pointer; font-weight: bold; transition: all 0.3s; font-family: inherit; box-shadow: 0 4px 15px rgba(243, 156, 18, 0.2);">
+                اعمال
+            </button>
+        </div>
     </div>
+</form>
+
 
     <div class="chart-container glass-card" style="padding: 20px; position: relative;">
         <h3>مقایسه ورودی و خروجی</h3>
@@ -100,96 +147,39 @@
                     {
                         label: 'ورودی',
                         data: entryData,
-                        backgroundColor: 'rgba(78, 168, 222, 0.7)', 
+                        backgroundColor: 'rgba(78, 168, 222, 0.7)',
                         borderColor: '#4ea8de',
                         borderWidth: 1.5,
-                        borderRadius: 6,
-                        barPercentage: 0.7,
-                        categoryPercentage: 0.6
+                        borderRadius: 6
                     },
                     {
                         label: 'خروجی',
                         data: exitData,
-                        backgroundColor: 'rgba(247, 127, 0, 0.7)', 
+                        backgroundColor: 'rgba(247, 127, 0, 0.7)',
                         borderColor: '#f77f00',
                         borderWidth: 1.5,
-                        borderRadius: 6,
-                        barPercentage: 0.7,
-                        categoryPercentage: 0.6
+                        borderRadius: 6
                     }
                 ]
             },
             options: {
                 responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        position: 'top',
-                        rtl: true,
-                        labels: {
-                            color: '#ffffff',
-                            font: { family: 'Vazir, Tahoma', size: 12 }
-                        }
-                    },
-                    tooltip: {
-                        rtl: true,
-                        titleFont: { family: 'Vazir, Tahoma' },
-                        bodyFont: { family: 'Vazir, Tahoma' },
-                        callbacks: {
-                            label: function(context) {
-                                let label = context.dataset.label || '';
-                                return label + ': ' + toPersianNum(context.parsed.y);
-                            }
-                        }
-                    }
-                },
-                scales: {
-                    x: {
-                        ticks: {
-                            color: 'rgba(255, 255, 255, 0.7)',
-                            callback: function(value, index, values) {
-                                const rawValue = this.getLabelForValue(value);
-                                try {
-                                    const parts = rawValue.split('/');
-                                    if (parts.length === 3) {
-                                        const year = parseInt(parts[0]);
-                                        const month = parseInt(parts[1]) - 1; 
-                                        const day = parseInt(parts[2]);
-                                        
-                                        const gDate = new Date(year, month, day);
-                                        const pDate = new persianDate(gDate);
-                                        
-                                        return pDate.format("YYYY/MM/DD"); 
-                                    }
-                                } catch (e) {
-                                    console.error("Error converting date in chart:", e);
-                                }
-                                
-                                return toPersianNum(rawValue);
-                            }
-                        },
-                        grid: {
-                            color: 'rgba(255, 255, 255, 0.1)',
-                            drawBorder: false
-                        }
-                    },
-                    y: {
-                        beginAtZero: true,
-                        ticks: {
-                            color: 'rgba(255, 255, 255, 0.7)',
-                            callback: function(value) {
-                                return toPersianNum(value);
-                            }
-                        },
-                        grid: {
-                            color: 'rgba(255, 255, 255, 0.1)',
-                            drawBorder: false
-                        }
-                    }
-                }
+                maintainAspectRatio: false
             }
         });
     });
 </script>
 {% endif %}
+
+<script>
+$(document).ready(function() {
+    $(".jalali-datepicker").persianDatepicker({
+        format: 'YYYY/MM/DD',
+        autoClose: true,
+        initialValue: false,
+        observer: true
+    });
+});
+</script>
+
 {% endblock %}

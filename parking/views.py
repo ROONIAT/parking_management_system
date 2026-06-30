@@ -840,7 +840,6 @@ def occupancy_report(request):
     parking_lot = ParkingLot.objects.first()
     total_capacity = parking_lot.capacity if parking_lot else 100
     
-    # ۱. دریافت پارامترها
     period = request.GET.get('period', 'daily')
     start_date_str = request.GET.get('start_date')
     end_date_str = request.GET.get('end_date')
@@ -849,15 +848,14 @@ def occupancy_report(request):
     start_date = None
     end_date = today
 
-    # ۲. منطق اولویت‌بندی فیلتر (تاریخ دستی vs دکمه‌ها)
     if start_date_str and end_date_str:
         try:
-            # تبدیل شمسی به میلادی (فرض بر فرمت ۱۴۰۳/۰۴/۰۹)
+            
             start_date = jdatetime.datetime.strptime(start_date_str, '%Y/%m/%d').togregorian().date()
             end_date = jdatetime.datetime.strptime(end_date_str, '%Y/%m/%d').togregorian().date()
-            period = 'custom' # برای اینکه دکمه‌های روزانه/هفتگی فعال نمانند
+            period = 'custom' 
         except ValueError:
-            start_date = today # در صورت خطا در فرمت
+            start_date = today 
     else:
         if period == 'weekly':
             start_date = today - timedelta(days=7)
@@ -866,9 +864,7 @@ def occupancy_report(request):
         else:
             start_date = today
 
-    # ۳. منطق داده‌های نمودار
     occupancy_data = []
-    # اگر بازه انتخابی فقط یک روز باشد (مثل حالت روزانه)
     if start_date == end_date:
         records = ParkingRecord.objects.filter(entry_time__date=start_date)
         hourly_stats = records.annotate(hour=ExtractHour('entry_time')).values('hour').annotate(count=Count('id'))
@@ -878,7 +874,6 @@ def occupancy_report(request):
             percent = (count / total_capacity) * 100
             occupancy_data.append({'hour': f"{h:02d}:00", 'percent': round(percent, 1)})
     else:
-        # برای بازه‌های چند روزه
         daily_stats = ParkingRecord.objects.filter(
             entry_time__date__gte=start_date, 
             entry_time__date__lte=end_date
@@ -890,7 +885,6 @@ def occupancy_report(request):
             percent = (item['count'] / total_capacity) * 100
             occupancy_data.append({'hour': label, 'percent': round(percent, 1)})
 
-    # ۴. منطق جدول جزئیات (بر اساس بازه تایید شده)
     history = ParkingRecord.objects.filter(
         entry_time__date__gte=start_date, 
         entry_time__date__lte=end_date
@@ -922,26 +916,49 @@ def occupancy_report(request):
         'period': period,
     }
     return render(request, 'parking/owner/occupancy_report.html', context)
+
 def entry_exit_report(request):
     period = request.GET.get('period', 'daily')
-    now = timezone.now()
-    
-    if period == 'weekly':
-        start_date = now - timedelta(days=7)
-    elif period == 'monthly':
-        start_date = now - timedelta(days=30)
-    else: 
-        start_date = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    start_date_str = request.GET.get('start_date')
+    end_date_str = request.GET.get('end_date')
 
-    records = ParkingRecord.objects.filter(
-        entry_time__gte=start_date
-    )
+    now_local = timezone.localtime(timezone.now())
+    start_range = None
+    end_range = None
+    chart_title = ""
+
+    if start_date_str and end_date_str:
+        try:
+            start_gregorian = jdatetime.datetime.strptime(start_date_str, '%Y/%m/%d').togregorian().date()
+            end_gregorian = jdatetime.datetime.strptime(end_date_str, '%Y/%m/%d').togregorian().date()
+
+            start_range = timezone.make_aware(datetime.combine(start_gregorian, datetime.min.time()))
+            end_range = timezone.make_aware(datetime.combine(end_gregorian, datetime.max.time()))
+
+            period = 'custom'
+            chart_title = f"گزارش ورودی و خروجی از {start_date_str} تا {end_date_str}"
+        except (ValueError, TypeError):
+            period = 'daily'
+
+    if period != 'custom':
+        if period == 'weekly':
+            start_range = (now_local - timedelta(days=6)).replace(hour=0, minute=0, second=0, microsecond=0)
+            chart_title = "گزارش ورودی و خروجی ۷ روز اخیر"
+        elif period == 'monthly':
+            start_range = (now_local - timedelta(days=29)).replace(hour=0, minute=0, second=0, microsecond=0)
+            chart_title = "گزارش ورودی و خروجی ۳۰ روز اخیر"
+        else:
+            start_range = now_local.replace(hour=0, minute=0, second=0, microsecond=0)
+            chart_title = "گزارش ورودی و خروجی امروز"
+
+        end_range = now_local
 
     table_data = []
-    
+
     if period == 'daily':
         daily_grouped = ParkingRecord.objects.filter(
-            entry_time__gte=start_date
+            entry_time__gte=start_range,
+            entry_time__lte=end_range
         ).values('entry_time__hour').annotate(
             car_in=Count('id', filter=Q(vehicle__vehicle_type='Car')),
             car_out=Count('id', filter=Q(vehicle__vehicle_type='Car', exit_time__isnull=False)),
@@ -952,8 +969,8 @@ def entry_exit_report(request):
         for record in daily_grouped:
             hour_str = f"{record['entry_time__hour']}:00"
             table_data.append({
-                'date_label_display': hour_str,  
-                'date_label_raw': hour_str,     
+                'date_label_display': hour_str,
+                'date_label_raw': hour_str,
                 'car_in': record['car_in'],
                 'car_out': record['car_out'],
                 'motor_in': record['motor_in'],
@@ -961,10 +978,10 @@ def entry_exit_report(request):
                 'total_in': record['car_in'] + record['motor_in'],
                 'total_out': record['car_out'] + record['motor_out'],
             })
-
     else:
         grouped_records = ParkingRecord.objects.filter(
-            entry_time__gte=start_date
+            entry_time__gte=start_range,
+            entry_time__lte=end_range
         ).annotate(
             day=TruncDate('entry_time')
         ).values('day').annotate(
@@ -976,10 +993,9 @@ def entry_exit_report(request):
 
         for record in grouped_records:
             j_date = jdatetime.date.fromgregorian(date=record['day'])
-            
             table_data.append({
                 'date_label_display': j_date.strftime('%Y/%m/%d'),
-                'date_label_raw': record['day'].strftime('%Y/%m/%d'), 
+                'date_label_raw': record['day'].strftime('%Y/%m/%d'),
                 'car_in': record['car_in'],
                 'car_out': record['car_out'],
                 'motor_in': record['motor_in'],
@@ -988,7 +1004,7 @@ def entry_exit_report(request):
                 'total_out': record['car_out'] + record['motor_out'],
             })
 
-    chart_labels = [item['date_label_raw'] for item in table_data] 
+    chart_labels = [item['date_label_raw'] for item in table_data]
     chart_entries = [item['total_in'] for item in table_data]
     chart_exits = [item['total_out'] for item in table_data]
 
@@ -1010,8 +1026,9 @@ def entry_exit_report(request):
         'motor_total_out': motor_total_out,
         'has_data': has_data,
         'period': period,
-        'start_date_display': start_date.strftime('%Y/%m/%d'),
-        'end_date_display': now.strftime('%Y/%m/%d'),
+        'chart_title': chart_title,
+        'start_date_display': start_range.strftime('%Y/%m/%d') if start_range else '',
+        'end_date_display': end_range.strftime('%Y/%m/%d') if end_range else '',
     }
     return render(request, 'parking/owner/entry_exit_report.html', context)
 
