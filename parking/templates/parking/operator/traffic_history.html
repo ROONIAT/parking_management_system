@@ -1,5 +1,7 @@
 {% extends "parking/operator/base_operator.html" %}
 {% block title %}تاریخچه تردد{% endblock %}
+{% load price_filter %}
+{% load jalali_filters %}
 {% load static %}
 
 {% block content %}
@@ -164,18 +166,22 @@
                         {% for record in history %}
                         <tr>
                             <td>{{ forloop.revcounter }}</td>
-                            <!-- دسترسی به فیلدهای مدل Vehicle از طریق record.vehicle -->
                             <td><span class="badge bg-secondary traffic-badge">{{ record.vehicle.plate_number }}</span></td>
                             <td>{{ record.vehicle.get_vehicle_type_display }}</td>
                             <td>{{ record.vehicle.color|default:"-" }}</td>
                             <td>{{ record.vehicle.model_name|default:"-" }}</td>
                             <td>{{ record.operator.get_full_name|default:record.operator.username }}</td>
 
-                            <td class="text-info-custom">{{ record.entry_time|date:"Y/m/d - H:i" }}</td>
-                            
+                            <td>
+                                {{ record.entry_time|to_jalali|to_fa_digits }}
+                                -
+                                {{ record.entry_time|to_jalali_full|to_fa_digits }}
+                            </td>
                             <td class="text-warning-custom">
                                 {% if record.exit_time %}
-                                    {{ record.exit_time|date:"Y/m/d - H:i" }}
+                                    {{ record.exit_time|to_jalali|to_fa_digits }}
+                                    -
+                                    {{ record.exit_time|to_jalali_full|to_fa_digits }}
                                 {% else %}
                                     در پارکینگ
                                 {% endif %}
@@ -183,9 +189,9 @@
                             
                             <td class="text-success-custom">
                                 {% if record.fee %}
-                                    {{ record.fee }} تومان
+                                    {{ record.fee|format_price | to_fa_digits }} تومان
                                 {% else %}
-                                    0 تومان
+                                    ۰ تومان
                                 {% endif %}
                             </td>
                         </tr>
