@@ -92,6 +92,7 @@ def manager_required(view_func):
     @wraps(view_func)
     def wrapper(request, *args, **kwargs):
         if request.user.role != 'Manager':
+            messages.error(request, "شما اجازه دسترسی به صفحات مدیر را ندارید.")
             return redirect_based_on_role(request.user)
         
         return view_func(request, *args, **kwargs)

@@ -235,11 +235,11 @@ body.sidebar-collapsed .main-content {
 }
 
 .manager-card.history {
-    border-right-color: #173858 !important;
+    border-right-color: #f39c12 !important;
 }
 
 .manager-card.history i {
-    color: #173858 !important;
+    color: #f39c12 !important;
 }
 
 
@@ -847,6 +847,7 @@ body.sidebar-collapsed .main-content {
 .shift-actions-wrapper select {
     flex: 1; 
     min-width: 150px;
+    background-color :rgba(255, 255, 255, 0.08);
 }
 
 
