@@ -42,22 +42,22 @@
                         </a>
                     </li>
 
-                    <li class="nav-item has-submenu">
-                        <button type="button" class="nav-link submenu-toggle" aria-expanded="false">
-                            <i class="fas fa-chart-line"></i>
-                            <span>گزارش تردد</span>
-                            <i class="fas fa-chevron-down submenu-caret"></i>
-                        </button>
+                    <button type="button" class="nav-link submenu-toggle" aria-expanded="false">
+                        <i class="fas fa-chart-line"></i>
+                        <span>گزارش تردد</span>
+                        <i class="fas fa-chevron-down submenu-caret"></i>
+                    </button>
+                        </a>
 
                         <ul class="submenu">
                             <li>
-                                <a href="{% url 'vehicle_traffic_report' %}" class="nav-link sub-link{% if request.resolver_match.url_name == 'vehicle_traffic_report' %}active{% endif %}">
+                                <a href="{% url 'vehicle_traffic_report' %}" class="nav-link sub-link{% if request.resolver_match.url_name == 'vehicle_traffic_report' %} active{% endif %}">
                                     <i class="fas fa-car"></i>
                                     <span>بر اساس نوع خودرو</span>
                                 </a>
                             </li>
                             <li>
-                                <a href="{% url 'time_traffic_report' %}" class="nav-link sub-link{% if request.resolver_match.url_name == 'time_traffic_report' %}active{% endif %}">
+                                <a href="{% url 'time_traffic_report' %}" class="nav-link sub-link{% if request.resolver_match.url_name == 'time_traffic_report' %} active{% endif %}">
                                     <i class="fas fa-calendar-alt"></i>
                                     <span>بر اساس بازه زمانی</span>
                                 </a>

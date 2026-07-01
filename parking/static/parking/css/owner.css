@@ -21,11 +21,17 @@
 }
 
 .submenu-toggle {
+    display: flex;
+    align-items: center;
     width: 100%;
-    background: rgba(255, 255, 255, 0.03);
+    padding: 15px;
+    background: rgba(255,255,255,.03);
     border: none;
+    border-radius: 12px;
+    color: inherit;
+    font: inherit;
+    text-align: right;
     cursor: pointer;
-    justify-content: space-between;
 }
 
 .submenu-toggle i:first-child {
