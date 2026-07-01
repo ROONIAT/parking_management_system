@@ -376,9 +376,11 @@ def operator_exit_checkout(request, record_id):
     exit_time = timezone.now()
     duration = exit_time - record.entry_time
     total_seconds = duration.total_seconds()
+
+    actual_hours = int(total_seconds // 3600)
+    actual_minutes = int((total_seconds % 3600) // 60)
+
     total_charged_hours = math.ceil(total_seconds / 3600)  
-    minutes = int((total_seconds % 3600) // 60) 
-    
 
     tariff = Tariff.objects.filter(is_active=True).last()
     fee = 0
@@ -424,8 +426,8 @@ def operator_exit_checkout(request, record_id):
     context = {
         'record': record,
         'exit_time': exit_time,
-        'hours': total_charged_hours,
-        'minutes': minutes,
+        'hours': actual_hours,
+        'minutes': actual_minutes,
         'fee': int(fee), 
     }
     return render(request, 'parking/operator/exit_checkout.html', context)
