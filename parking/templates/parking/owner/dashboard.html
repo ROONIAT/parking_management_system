@@ -1,4 +1,5 @@
 {% extends 'parking/owner/base_owner.html' %}
+{% load jalali_filters %}
 {% block title %}
 داشبورد مالک
 {% endblock %}
@@ -11,14 +12,14 @@
         <div class="stat-card">
             <i class="fas fa-car"></i>
              <div class="stat-label">خودروهای حاضر</div>
-            <div class="stat-number">{{ present_count }}</div>
+            <div class="stat-number">{{ present_count|to_fa_digits }}</div>
         </div>
         <div class="stat-card">
             <i class="fas fa-coins"></i>
             <div class="stat-label">درآمد امروز (تومان)</div>
             <div class="stat-number">
                 {% if today_revenue %}
-                    {{ today_revenue }}
+                    {{ today_revenue|to_fa_digits }}
                 {% else %}
                     0
                 {% endif %}
@@ -27,7 +28,7 @@
         <div class="stat-card">
             <i class="fas fa-bar-chart"></i>
            <div class="stat-label">نرخ اشغال فضا</div>
-            <div class="stat-number">{{ occupancy_rate }}%</div>
+            <div class="stat-number">{{ occupancy_rate|to_fa_digits }}%</div>
         </div>
     </div>
 
