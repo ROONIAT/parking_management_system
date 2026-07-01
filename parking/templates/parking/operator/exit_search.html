@@ -1,5 +1,6 @@
 {% extends 'parking/operator/base_operator.html' %}
 {% block title %}ثبت خروج خودرو{% endblock %}
+{% load jalali_filters %}
 {% load static %}
 
 {% block content %}
@@ -114,7 +115,7 @@
         </div>
         
         <div class="plate-inputs">
-            <!-- اضافه کردن name="plate" -->
+      
             <input type="text" name="plate" value="{{ plate|default:'' }}" 
                    placeholder="۱۲ ب ۳۴۵" class="plate-part" style="width: 180px;">
             
@@ -122,7 +123,7 @@
             
             <div class="plate-city">
                 <span style="font-size: 10px; color: #333;">ایران</span>
-                <!-- اضافه کردن name="city_code" -->
+                
                 <input type="text" name="city_code" value="{{ city_code|default:'' }}" 
                        placeholder="۶۸" class="city-code">
             </div>
@@ -157,7 +158,11 @@
               </td>
               <td>{{ record.vehicle.color|default:"نامشخص" }}</td>
               <td>{{ record.vehicle.model_name|default:"نامشخص" }}</td>
-              <td>{{ record.entry_time|date:"Y/m/d - H:i" }}</td>
+              <td>
+                  {{ record.entry_time|to_jalali|to_fa_digits }}
+                  -
+                  {{ record.entry_time|to_jalali_full|to_fa_digits }}
+              </td>
               <td>
                 <a href="{% url 'operator_exit_checkout' record.id %}" class="btn-blue">
                   محاسبه هزینه و خروج

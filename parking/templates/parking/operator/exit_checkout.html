@@ -1,4 +1,6 @@
 {% extends 'parking/operator/base_operator.html' %}
+{% load price_filter %}
+{% load jalali_filters %}
 {% load static %}
 
 {% block content %}
@@ -29,15 +31,23 @@
       </div>
       <div class="info-row">
         <span>زمان ورود:</span>
-        <span>{{ record.entry_time|date:"H:i - Y/m/d" }}</span>
+        <td>
+           {{ record.entry_time|to_jalali_full|to_fa_digits }}
+            -
+            {{ record.entry_time|to_jalali|to_fa_digits }}
+        </td>
       </div>
       <div class="info-row">
         <span>زمان خروج:</span>
-        <span>{{ exit_time|date:"H:i - Y/m/d" }}</span>
+        <td>
+            {{ exit_time|to_jalali_full|to_fa_digits }}
+            -
+            {{ exit_time|to_jalali|to_fa_digits }}
+        </td>
       </div>
       <div class="info-row">
         <span class="label">مدت توقف:</span>
-        <span class="value">{{ hours }} ساعت و {{ minutes|default:"0" }} دقیقه</span>
+        <span class="value">{{ hours|to_fa_digits }} ساعت و {{ minutes|default:"0" |to_fa_digits }} دقیقه</span>
       </div>
     </div>
 
@@ -45,7 +55,7 @@
 
     <div class="total-amount">
       <span>مبلغ قابل پرداخت:</span>
-      <h2>{{ fee }} ریال</h2>
+      <h2>{{ fee |format_price | to_fa_digits}} ریال</h2>
     </div>
 
     <div class="barcode">
