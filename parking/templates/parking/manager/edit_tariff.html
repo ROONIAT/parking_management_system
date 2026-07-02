@@ -1,4 +1,6 @@
 {% extends 'parking/manager/base_manager.html' %}
+{% load price_filter %}
+{% load jalali_filters %}
 {% block title %}ویرایش تعرفه‌ها{% endblock %}
 
 {% block content %}
@@ -9,7 +11,7 @@
       <h1 class="tariff-title">ویرایش تعرفه‌ها</h1>
       <div class="tariff-subtitle">
         <i class="fas fa-clock"></i>
-        آخرین بروزرسانی: {{ tariff.created_at|date:"Y/m/d - H:i" }}
+        آخرین بروزرسانی: {{ tariff.created_at|to_jalali_full|to_fa_digits}} - {{ tariff.created_at|to_jalali|to_fa_digits}}
       </div>
     </div>
 
@@ -29,15 +31,15 @@
   <div class="tariff-current">
     <div class="chip">
       <div class="chip-label">ساعت اول</div>
-      <div class="chip-value">{{ tariff.first_hour_rate }} <small>تومان</small></div>
+      <div class="chip-value">{{ tariff.first_hour_rate |format_price | to_fa_digits}} <small>تومان</small></div>
     </div>
     <div class="chip">
       <div class="chip-label">ساعت اضافه</div>
-      <div class="chip-value">{{ tariff.extra_hour_rate }} <small>تومان</small></div>
+      <div class="chip-value">{{ tariff.extra_hour_rate |format_price | to_fa_digits}} <small>تومان</small></div>
     </div>
     <div class="chip">
       <div class="chip-label">شبانه روزی</div>
-      <div class="chip-value">{{ tariff.daily_rate }} <small>تومان</small></div>
+      <div class="chip-value">{{ tariff.daily_rate|format_price | to_fa_digits }} <small>تومان</small></div>
     </div>
   </div>
 
@@ -49,7 +51,7 @@
       <div class="field">
         <label>نرخ ساعت اول</label>
         <div class="control">
-          {{ form.first_hour_rate }}
+          {{ form.first_hour_rate}}
           <span class="suffix">تومان</span>
         </div>
       </div>
