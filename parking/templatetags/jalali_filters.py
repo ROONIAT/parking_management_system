@@ -1,5 +1,6 @@
 from django import template
 import jdatetime
+from django.utils import timezone # اضافه کردن این خط
 
 register = template.Library()
 
@@ -12,12 +13,14 @@ def to_fa_digits(value):
         value = value.replace(en, fa)
     return value
 
-
-
 @register.filter(name='to_jalali')
 def to_jalali(value):
     if not value: return ""
     try:
+
+        if hasattr(value, 'hour'):
+            value = timezone.localtime(value)
+            
         if hasattr(value, 'date'):
             value = value.date()
         jalali_date = jdatetime.date.fromgregorian(date=value)
@@ -28,7 +31,9 @@ def to_jalali(value):
 @register.filter
 def to_jalali_full(value):
     if not value: return ""
-    return jdatetime.datetime.fromgregorian(datetime=value).strftime('%H:%M')
+
+    local_dt = timezone.localtime(value)
+    return jdatetime.datetime.fromgregorian(datetime=local_dt).strftime('%H:%M')
 
 @register.filter
 def to_jalali_month_name(value):
@@ -37,7 +42,8 @@ def to_jalali_month_name(value):
     if isinstance(value, str):
         return value
     
-    jd = jdatetime.datetime.fromgregorian(datetime=value)
+    local_dt = timezone.localtime(value)
+    jd = jdatetime.datetime.fromgregorian(datetime=local_dt)
 
     months = ["فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور", 
               "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند"]
