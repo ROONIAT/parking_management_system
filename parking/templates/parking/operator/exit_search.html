@@ -152,7 +152,7 @@
           {% for record in records %}
             <tr>
               <td>{{ forloop.counter }}</td>
-              <td class="plate-cell">{{ record.vehicle.plate_number }}</td>
+              <td class="plate-cell">{{ record.vehicle.plate_number|to_fa_digits }}</td>
               <td>
                 {{ record.vehicle.get_vehicle_type_display|default:"نامشخص" }}
               </td>

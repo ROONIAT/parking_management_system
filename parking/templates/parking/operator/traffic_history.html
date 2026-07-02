@@ -166,7 +166,7 @@
                         {% for record in history %}
                         <tr>
                             <td>{{ forloop.revcounter }}</td>
-                            <td><span class="badge bg-secondary traffic-badge">{{ record.vehicle.plate_number }}</span></td>
+                            <td><span class="badge bg-secondary traffic-badge">{{ record.vehicle.plate_number |to_fa_digits}}</span></td>
                             <td>{{ record.vehicle.get_vehicle_type_display }}</td>
                             <td>{{ record.vehicle.color|default:"-" }}</td>
                             <td>{{ record.vehicle.model_name|default:"-" }}</td>
