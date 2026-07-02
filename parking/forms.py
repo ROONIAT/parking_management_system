@@ -43,7 +43,7 @@ class VehicleEntryForm(forms.Form):
 
     plate_two = forms.CharField(
         max_length=2, 
-        widget=forms.TextInput(attrs={'class': 'plate-input-num', 'placeholder': '12', 'pattern': '[0-9]*'})
+        widget=forms.TextInput(attrs={'class': 'plate-input-num', 'placeholder': '۱۲', 'pattern': '[0-9]*'})
     )
     
     plate_letter = forms.ChoiceField(
@@ -53,12 +53,12 @@ class VehicleEntryForm(forms.Form):
     
     plate_three = forms.CharField(
         max_length=3, 
-        widget=forms.TextInput(attrs={'class': 'plate-input-num-long', 'placeholder': '345', 'pattern': '[0-9]*'})
+        widget=forms.TextInput(attrs={'class': 'plate-input-num-long', 'placeholder': '۳۴۵', 'pattern': '[0-9]*'})
     )
     
     plate_city = forms.CharField(
         max_length=2, 
-        widget=forms.TextInput(attrs={'class': 'plate-input-num-city', 'placeholder': '68', 'pattern': '[0-9]*'})
+        widget=forms.TextInput(attrs={'class': 'plate-input-num-city', 'placeholder': '۶۸', 'pattern': '[0-9]*'})
     )
     
     vehicle_type = forms.ChoiceField(

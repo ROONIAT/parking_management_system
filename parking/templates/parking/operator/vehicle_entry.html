@@ -1,4 +1,5 @@
 {% extends 'parking/operator/base_operator.html' %}
+{% load jalali_filters %}
 {% load static %}
 
 {% block title %}ثبت ورود خودرو{% endblock %}
@@ -96,13 +97,13 @@
                     <tbody id="vehicleTableBody">
                         {% for vehicle in all_vehicles %}
                         <tr>
-                            <td class="col-plate">{{ vehicle.plate_number }}</td>
+                            <td class="col-plate">{{ vehicle.plate_number|to_fa_digits }}</td>
                             <td class="col-type">
                                 {% if vehicle.vehicle_type == 'Car' %}سواری{% else %}موتور{% endif %}
                             </td>
                             <td class="col-model">{{ vehicle.model_name|default:"-" }}</td>
                             <td class="col-color">{{ vehicle.color|default:"-" }}</td>
-                            <td class="col-phone">{{ vehicle.driver_phone|default:"-" }}</td>
+                            <td class="col-phone">{{ vehicle.driver_phone|default:"-" |to_fa_digits}}</td>
                         </tr>
                         {% empty %}
                         <tr>
@@ -119,15 +120,5 @@
     </div>
 </div>
 
-<script>
-    function filterVehicles() {
-        const input = document.getElementById('searchVehicle').value.toLowerCase();
-        const rows = document.querySelectorAll('#vehicleTableBody tr');
 
-        rows.forEach(row => {
-            const text = row.textContent.toLowerCase();
-            row.style.display = text.includes(input) ? '' : 'none';
-        });
-    }
-</script>
 {% endblock %}

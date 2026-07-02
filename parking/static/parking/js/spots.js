@@ -89,7 +89,7 @@ function getCookie(name) {
             const div = document.createElement("div");
             div.className = `spot-card ${sp.isFree ? 'empty' : 'occupied'} ${selectedId === sp.id ? 'selected' : ''}`;
             div.innerHTML = `
-                <span class="spot-number-text">${sp.number}</span>
+                <span class="spot-number-text">${toFaDigits(sp.number)}</span>
                 <div class="spot-badges">
                     <span class="badge ${sp.allowed}">${sp.allowed === 'car' ? 'ماشین' : 'موتور'}</span>
                 </div>
@@ -102,7 +102,8 @@ function getCookie(name) {
         });
 
         updateSelectionUI();
-        pageNumInfo.textContent = `صفحه ${currentPage} از ${totalPages}`;
+        pageNumInfo.textContent =
+        `صفحه ${toFaDigits(currentPage)} از ${toFaDigits(totalPages)}`;
         prevPageBtn.disabled = (currentPage === 1);
         nextPageBtn.disabled = (currentPage === totalPages || totalPages === 0);
     }
@@ -113,7 +114,7 @@ function getCookie(name) {
         if (sp) {
             infoEl.innerHTML = `
                 <div class="selection-details">
-                    <p>جایگاه: <strong>${sp.number}</strong></p>
+                    <p>جایگاه: <strong>${toFaDigits(sp.number)}</strong></p>
                     <p>وضعیت: <strong>${sp.isFree ? 'خالی' : 'پر'}</strong></p>
                     <p>نوع: <strong>${sp.allowed === 'car' ? 'ماشین' : 'موتور'}</strong></p>
                 </div>
@@ -191,7 +192,7 @@ function getCookie(name) {
 
         const result = await Swal.fire({
         title: 'آیا مطمئن هستید؟',
-        text: `جایگاه شماره ${sp ? sp.number : ''} برای همیشه حذف خواهد شد!`,
+        text: `جایگاه شماره ${sp ? toFaDigits(sp.number) : ''} برای همیشه حذف خواهد شد!`,
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#d33', 
@@ -272,4 +273,10 @@ function showMessage(text, type="info") {
         box.style.opacity = "0";
         setTimeout(() => box.remove(), 500);
     }, 4000);
+}
+
+function toFaDigits(value) {
+    const faDigits = ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
+
+    return value.toString().replace(/\d/g, d => faDigits[d]);
 }
