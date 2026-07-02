@@ -1,5 +1,6 @@
 {% extends 'parking/manager/base_manager.html' %}
-
+{% load price_filter %}
+{% load jalali_filters %}
 {% block title %}
 داشبورد مدیر
 {% endblock title %}
@@ -19,15 +20,15 @@
 
                 {% if active_tariff %}
                     <span>
-                        ساعت اول: {{ active_tariff.first_hour_rate }} تومان
+                        ساعت اول: {{ active_tariff.first_hour_rate |format_price | to_fa_digits}} تومان
                     </span><br>
 
                     <span>
-                        اضافه ساعت: {{ active_tariff.extra_hour_rate }} تومان
+                        اضافه ساعت: {{ active_tariff.extra_hour_rate |format_price | to_fa_digits}} تومان
                     </span><br>
 
                     <span>
-                        روزانه: {{ active_tariff.daily_rate }} تومان
+                        روزانه: {{ active_tariff.daily_rate |format_price | to_fa_digits}} تومان
                     </span><br>
 
                 {% else %}
@@ -55,7 +56,7 @@
                     </span><br>
                     <span>
                         <strong>بازه زمانی:</strong> 
-                        {{ active_shift.start_time|date:"H:i" }} تا {{ active_shift.end_time|date:"H:i" }}
+                        {{ active_shift.start_time|to_jalali_full|to_fa_digits}} تا {{ active_shift.end_time|to_jalali_full|to_fa_digits}}
                     </span><br>
                     <span>
                     </span>
