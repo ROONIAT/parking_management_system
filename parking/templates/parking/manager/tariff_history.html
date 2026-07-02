@@ -27,7 +27,7 @@
       <div class="chip-label">تعداد رکوردها</div>
       <div class="chip-value">
         {% if history %}
-          {{ history|length }}
+          {{ history|length |to_fa_digits}}
         {% else %}
           ۰
         {% endif %}

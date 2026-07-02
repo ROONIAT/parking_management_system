@@ -1,6 +1,8 @@
 from django import forms
 from .models import ParkingSpot, Tariff, Shift, User
 from django.utils import timezone
+import jdatetime
+
 
 class VehicleEntryForm(forms.Form):
     PLATE_LETTERS = [
@@ -110,38 +112,79 @@ class TariffForm(forms.ModelForm):
         }
 
 class ShiftForm(forms.ModelForm):
+
+    start_time = forms.CharField(
+        widget=forms.TextInput(attrs={
+            "class": "form-control jalali-datetime",
+            "autocomplete": "off",
+        })
+    )
+
+    end_time = forms.CharField(
+        widget=forms.TextInput(attrs={
+            "class": "form-control jalali-datetime",
+            "autocomplete": "off",
+        })
+    )
+
     class Meta:
         model = Shift
-        fields = ['operator', 'start_time', 'end_time']
+        fields = ["operator", "start_time", "end_time"]
         widgets = {
-            'start_time': forms.DateTimeInput(attrs={
-                'type': 'datetime-local',
-                'class': 'form-control'
-            }),
-            'end_time': forms.DateTimeInput(attrs={
-                'type': 'datetime-local',
-                'class': 'form-control'
-            }),
-            'operator': forms.Select(attrs={
-                'class': 'form-select'
-            }),
+            "operator": forms.Select(attrs={
+                "class": "form-select"
+            })
         }
-    
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
-        self.fields['operator'].queryset = User.objects.filter(
-        role='Operator',
-         is_active=True).order_by('last_name', 'first_name')
-        self.fields['operator'].label = 'اپراتور'
-        self.fields['start_time'].label = 'زمان شروع'
-        self.fields['end_time'].label = 'زمان پایان'
+        self.fields["operator"].queryset = User.objects.filter(
+            role="Operator",
+            is_active=True
+        ).order_by("last_name", "first_name")
 
-        if self.instance and self.instance.pk:
-            self.fields['start_time'].initial = timezone.localtime(
-                self.instance.start_time
-            ).strftime('%Y-%m-%dT%H:%M')
+        if self.instance.pk:
 
-            self.fields['end_time'].initial = timezone.localtime(
-                self.instance.end_time
-            ).strftime('%Y-%m-%dT%H:%M')
+            start = timezone.localtime(self.instance.start_time)
+            end = timezone.localtime(self.instance.end_time)
+
+            self.initial["start_time"] = (
+                jdatetime.datetime.fromgregorian(datetime=start)
+                .strftime("%Y/%m/%d %H:%M")
+            )
+
+            self.initial["end_time"] = (
+                jdatetime.datetime.fromgregorian(datetime=end)
+                .strftime("%Y/%m/%d %H:%M")
+            )
+
+    def jalali_to_gregorian(self, value):
+
+        date_part, time_part = value.split()
+
+        y, m, d = map(int, date_part.split("/"))
+        hh, mm = map(int, time_part.split(":"))
+
+        g = jdatetime.datetime(
+            y, m, d, hh, mm
+        ).togregorian()
+
+        return timezone.make_aware(g)
+
+    def clean(self):
+        cleaned_data = super().clean()
+
+        try:
+            cleaned_data["start_time"] = self.jalali_to_gregorian(
+                cleaned_data["start_time"]
+            )
+
+            cleaned_data["end_time"] = self.jalali_to_gregorian(
+                cleaned_data["end_time"]
+            )
+
+        except Exception:
+            raise forms.ValidationError("فرمت تاریخ یا ساعت صحیح نیست.")
+
+        return cleaned_data
