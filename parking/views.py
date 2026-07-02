@@ -154,10 +154,13 @@ def edit_tariff(request):
             with transaction.atomic():
                 Tariff.objects.filter(is_active=True).update(is_active=False)
 
-                new_tariff = form.save(commit=False)
-                new_tariff.changed_by = request.user
-                new_tariff.is_active = True
-                new_tariff.save()
+                new_tariff = Tariff.objects.create(
+                    first_hour_rate=form.cleaned_data['first_hour_rate'],
+                    extra_hour_rate=form.cleaned_data['extra_hour_rate'],
+                    daily_rate=form.cleaned_data['daily_rate'],
+                    changed_by=request.user,
+                    is_active=True
+                )
 
             messages.success(request, "تعرفه با موفقیت بروزرسانی شد.")
             return redirect('edit_tariff')
@@ -170,7 +173,6 @@ def edit_tariff(request):
         'tariff': active_tariff
     })
 
-import jdatetime
 
 @manager_required
 def tariff_history(request):

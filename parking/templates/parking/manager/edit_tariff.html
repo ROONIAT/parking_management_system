@@ -11,7 +11,12 @@
       <h1 class="tariff-title">ویرایش تعرفه‌ها</h1>
       <div class="tariff-subtitle">
         <i class="fas fa-clock"></i>
-        آخرین بروزرسانی: {{ tariff.created_at|to_jalali_full|to_fa_digits}} - {{ tariff.created_at|to_jalali|to_fa_digits}}
+        آخرین بروزرسانی:
+        {% if tariff %}
+          {{ tariff.created_at|to_jalali_full|to_fa_digits }} - {{ tariff.created_at|to_jalali|to_fa_digits }}
+        {% else %}
+          هیچ تعرفه‌ای ثبت نشده است.
+        {% endif %}
       </div>
     </div>
 
