@@ -163,14 +163,19 @@ def edit_tariff(request):
 def tariff_history(request):
     history = Tariff.objects.all()
 
-    from_date = request.GET.get('from')
-    to_date = request.GET.get('to')
+    from_date = request.GET.get("from")
 
     if from_date:
-        history = history.filter(created_at__date__gte=from_date)
+        y, m, d = map(int, from_date.split("/"))
+    g_date = jdatetime.date(y, m, d).togregorian()
+    history = history.filter(created_at__date__gte=g_date)
+
+    to_date = request.GET.get("to")
 
     if to_date:
-        history = history.filter(created_at__date__lte=to_date)
+        y, m, d = map(int, to_date.split("/"))
+    g_date = jdatetime.date(y, m, d).togregorian()
+    history = history.filter(created_at__date__lte=g_date)
 
     return render(request, 'parking/manager/tariff_history.html', {
         'history': history

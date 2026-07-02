@@ -1,4 +1,6 @@
 {% extends 'parking/manager/base_manager.html' %}
+{% load price_filter %}
+{% load jalali_filters %}
 {% block title %}سوابق تغییرات تعرفه{% endblock %}
 
 {% block content %}
@@ -27,7 +29,7 @@
         {% if history %}
           {{ history|length }}
         {% else %}
-          0
+          ۰
         {% endif %}
       </div>
     </div>
@@ -45,26 +47,28 @@
         لیست تغییرات
       </div>
 
-      <form method="GET" class="table-tools">
-        <label>از تاریخ:</label>
-        <input
-          type="date"
-          name="from"
-          value="{{ request.GET.from }}"
-          placeholder="از تاریخ"
-        />
-        <label>تا تاریخ:</label>
-        <input
-          type="date"
-          name="to"
-          value="{{ request.GET.to }}"
-          placeholder="تا تاریخ"
-        />
-        <button type="submit" class="btn btn-secondary">
-          <i class="fas fa-filter"></i>
-          فیلتر
-        </button>
-      </form>
+<form method="GET" class="table-tools">
+
+    <input
+        type="text"
+        class="jalali-datepicker"
+        name="from"
+        value="{{ request.GET.from }}"
+        placeholder="از تاریخ">
+
+    <input
+        type="text"
+        class="jalali-datepicker"
+        name="to"
+        value="{{ request.GET.to }}"
+        placeholder="تا تاریخ">
+
+    <button type="submit" class="btn btn-secondary">
+        <i class="fas fa-filter"></i>
+        فیلتر
+    </button>
+
+</form>
     </div>
 
     <div class="tariff-history-table-wrap">
@@ -86,8 +90,7 @@
               <tr>
                 <td class="muted">{{ forloop.counter }}</td>
                 <td>
-                  <div class="date-main">{{ item.created_at|date:"Y/m/d" }}</div>
-                  <div class="date-sub muted">{{ item.created_at|date:"H:i" }}</div>
+                  <div class="date-main">{{ item.created_at|to_jalali_full|to_fa_digits}} - {{ item.created_at|to_jalali|to_fa_digits}}</div>
                 </td>
                 <td>
                   {% if item.changed_by %}
@@ -96,9 +99,9 @@
                     ---
                   {% endif %}
                 </td>
-                <td class="money">{{ item.first_hour_rate }} <small class="muted">تومان</small></td>
-                <td class="money">{{ item.extra_hour_rate }} <small class="muted">تومان</small></td>
-                <td class="money highlight">{{ item.daily_rate }} <small class="muted">تومان</small></td>
+                <td class="money">{{ item.first_hour_rate|format_price | to_fa_digits }} <small class="muted">تومان</small></td>
+                <td class="money">{{ item.extra_hour_rate|format_price | to_fa_digits }} <small class="muted">تومان</small></td>
+                <td class="money highlight">{{ item.daily_rate|format_price | to_fa_digits }} <small class="muted">تومان</small></td>
               </tr>
             {% endfor %}
           {% else %}
@@ -139,4 +142,20 @@
   </div>
 
 </div>
+
+<script>
+    $(document).ready(function() {
+        $(".jalali-datepicker").pDatepicker({
+            format: 'YYYY/MM/DD',
+            autoClose: true,
+            initialValue: false,
+            calendar: {
+                persian: {
+                    locale: 'fa'
+                }
+            }
+        });
+    });
+</script>
+
 {% endblock %}
