@@ -202,14 +202,14 @@
               onclick="editShift(
                 '{{ shift.id }}',
                 '{{ shift.operator.id }}',
-                '{{ shift.start_time|to_jalali_full|to_fa_digits}} - {{ shift.start_time|to_jalali|to_fa_digits}}',
-                '{{ shift.end_time|to_jalali_full|to_fa_digits}} - {{ shift.end_time|to_jalali|to_fa_digits}}'
+                '{{ shift.start_time|to_jalali_datetime }}',
+                '{{ shift.end_time|to_jalali_datetime }}'
               )"
             >
               <i class="fas fa-pen"></i>
               ویرایش
             </button>
-
+            
           </td>
 
           <td>

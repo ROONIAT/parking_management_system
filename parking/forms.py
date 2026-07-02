@@ -2,6 +2,7 @@ from django import forms
 from .models import ParkingSpot, Tariff, Shift, User
 from django.utils import timezone
 import jdatetime
+from django.core.exceptions import ValidationError
 
 
 class VehicleEntryForm(forms.Form):
@@ -111,8 +112,17 @@ class TariffForm(forms.ModelForm):
             'daily_rate': forms.NumberInput(attrs={'step': '1000', 'min': '0'}),
         }
 
-class ShiftForm(forms.ModelForm):
+def fa_to_en_digits(text):
+    if not text:
+        return ""
+    fa_digits = '۰۱۲۳۴۵۶۷۸۹'
+    ar_digits = '٠١٢٣٤٥٦٧٨٩'
+    en_digits = '0123456789'
+    translation_table = str.maketrans(fa_digits + ar_digits, en_digits + en_digits)
+    return text.translate(translation_table)
 
+
+class ShiftForm(forms.ModelForm):
     start_time = forms.CharField(
         widget=forms.TextInput(attrs={
             "class": "form-control jalali-datetime",
@@ -145,7 +155,6 @@ class ShiftForm(forms.ModelForm):
         ).order_by("last_name", "first_name")
 
         if self.instance.pk:
-
             start = timezone.localtime(self.instance.start_time)
             end = timezone.localtime(self.instance.end_time)
 
@@ -160,31 +169,31 @@ class ShiftForm(forms.ModelForm):
             )
 
     def jalali_to_gregorian(self, value):
-
-        date_part, time_part = value.split()
-
-        y, m, d = map(int, date_part.split("/"))
-        hh, mm = map(int, time_part.split(":"))
-
-        g = jdatetime.datetime(
-            y, m, d, hh, mm
-        ).togregorian()
-
-        return timezone.make_aware(g)
-
-    def clean(self):
-        cleaned_data = super().clean()
+        if not value:
+            return None
+        
+        clean_value = fa_to_en_digits(value.strip())
 
         try:
-            cleaned_data["start_time"] = self.jalali_to_gregorian(
-                cleaned_data["start_time"]
-            )
+            date_part, time_part = clean_value.split()
+            y, m, d = map(int, date_part.split("/"))
+            hh, mm = map(int, time_part.split(":"))
 
-            cleaned_data["end_time"] = self.jalali_to_gregorian(
-                cleaned_data["end_time"]
-            )
-
+            g = jdatetime.datetime(y, m, d, hh, mm).togregorian()
+            return timezone.make_aware(g)
         except Exception:
-            raise forms.ValidationError("فرمت تاریخ یا ساعت صحیح نیست.")
+            raise ValidationError("فرمت تاریخ یا ساعت صحیح نیست.")
 
-        return cleaned_data
+    def clean_start_time(self):
+        data = self.cleaned_data.get("start_time")
+        parsed_date = self.jalali_to_gregorian(data)
+        if not parsed_date:
+            raise ValidationError("تاریخ شروع اجباری است.")
+        return parsed_date
+
+    def clean_end_time(self):
+        data = self.cleaned_data.get("end_time")
+        parsed_date = self.jalali_to_gregorian(data)
+        if not parsed_date:
+            raise ValidationError("تاریخ پایان اجباری است.")
+        return parsed_date
