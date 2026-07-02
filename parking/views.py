@@ -108,6 +108,17 @@ def operator_required(view_func):
         return view_func(request, *args, **kwargs)
     return wrapper
 
+def owner_required(view_func):
+    @login_required(login_url='login')
+    @wraps(view_func)
+    def wrapper(request, *args, **kwargs):
+        if request.user.role != 'Owner':
+            messages.error(request, "شما اجازه دسترسی به صفحات مالک را ندارید.")
+            return redirect_based_on_role(request.user)
+        
+        return view_func(request, *args, **kwargs)
+    return wrapper
+
 @manager_required
 def manager_dashboard(request):
     active_tariff = Tariff.objects.filter(is_active=True).first()
@@ -454,7 +465,7 @@ def operator_traffic_history(request):
         "history": history,
     })
 
-
+@owner_required
 def owner_dashboard(request):
     today = timezone.now().date()
     
@@ -474,6 +485,7 @@ def owner_dashboard(request):
     }
     return render(request, 'parking/owner/dashboard.html', context)
 
+@owner_required
 def vehicle_traffic_report(request):
 
     date_from = request.GET.get('date_from')
@@ -525,6 +537,7 @@ def vehicle_traffic_report(request):
 
     return render(request, 'parking/owner/vehicle_traffic_report.html', context)
 
+@owner_required
 def time_traffic_report(request):
     start_date = request.GET.get('start_date')
     end_date = request.GET.get('end_date')
@@ -602,6 +615,7 @@ def time_traffic_report(request):
     }
     return render(request, 'parking/owner/time_traffic_report.html', context)
 
+@owner_required
 def revenue_report(request):
     period = request.GET.get('period', 'daily')
     start_date_str = request.GET.get('start_date')
@@ -747,7 +761,7 @@ def revenue_report(request):
     }
     return render(request, 'parking/owner/revenue_report.html', context)
 
-
+@owner_required
 def operator_report(request):
     period = request.GET.get('period', 'daily')
     now_local = timezone.localtime(timezone.now())
@@ -844,6 +858,7 @@ def operator_report(request):
     }
     return render(request, 'parking/owner/operator_report.html', context)
 
+@owner_required
 def occupancy_report(request):
     parking_lot = ParkingLot.objects.first()
     total_capacity = parking_lot.capacity if parking_lot else 100
@@ -925,6 +940,7 @@ def occupancy_report(request):
     }
     return render(request, 'parking/owner/occupancy_report.html', context)
 
+@owner_required
 def entry_exit_report(request):
     period = request.GET.get('period', 'daily')
     start_date_str = request.GET.get('start_date')
