@@ -159,23 +159,23 @@ def edit_tariff(request):
         'tariff': active_tariff
     })
 
+import jdatetime
+
 @manager_required
 def tariff_history(request):
-    history = Tariff.objects.all()
+    history = Tariff.objects.all().order_by('-created_at')
 
     from_date = request.GET.get("from")
-
     if from_date:
         y, m, d = map(int, from_date.split("/"))
-    g_date = jdatetime.date(y, m, d).togregorian()
-    history = history.filter(created_at__date__gte=g_date)
+        g_date = jdatetime.date(y, m, d).togregorian()
+        history = history.filter(created_at__date__gte=g_date)
 
     to_date = request.GET.get("to")
-
     if to_date:
         y, m, d = map(int, to_date.split("/"))
-    g_date = jdatetime.date(y, m, d).togregorian()
-    history = history.filter(created_at__date__lte=g_date)
+        g_date = jdatetime.date(y, m, d).togregorian()
+        history = history.filter(created_at__date__lte=g_date)
 
     return render(request, 'parking/manager/tariff_history.html', {
         'history': history
