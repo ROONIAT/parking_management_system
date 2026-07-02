@@ -1,6 +1,6 @@
 from django import template
 import jdatetime
-from django.utils import timezone # اضافه کردن این خط
+from django.utils import timezone
 
 register = template.Library()
 
@@ -48,3 +48,17 @@ def to_jalali_month_name(value):
     months = ["فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور", 
               "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند"]
     return f"{months[jd.month-1]} {jd.year}"
+
+
+@register.filter(name='to_jalali_datetime')
+def to_jalali_datetime(value):
+    if not value: 
+        return ""
+    try:
+        if timezone.is_aware(value):
+            value = timezone.localtime(value)
+        
+        jd = jdatetime.datetime.fromgregorian(datetime=value)
+        return jd.strftime('%Y/%m/%d %H:%M')
+    except Exception:
+        return value
