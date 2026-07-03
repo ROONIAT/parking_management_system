@@ -1165,6 +1165,13 @@ def add_spot_api(request):
 def delete_spot_api(request, spot_id):
     try:
         spot = get_object_or_404(ParkingSpot, id=spot_id)
+
+        if not spot.is_free:
+            return JsonResponse({
+                'ok': False, 
+                'error': 'امکان حذف جایگاه پر وجود ندارد.'
+            }, status=400)
+        
         spot.delete()
         return JsonResponse({'ok': True})
     except Exception as e:
