@@ -100,6 +100,22 @@ class VehicleEntryForm(forms.Form):
         widget=forms.Select(attrs={'class': 'form-control'})
     )
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['parking_spot'].widget.choices = [
+            (s.id, f"{s.spot_number} ({'سواری' if s.allowed_type == 'Car' else 'موتور'})") 
+            for s in ParkingSpot.objects.filter(is_free=True)
+        ]
+
+        self.fields['parking_spot'].widget.create_option = self.create_custom_option
+
+    def create_custom_option(self, name, value, label, selected, index, subindex=None, attrs=None):
+        option = forms.Select().create_option(name, value, label, selected, index, subindex, attrs)
+        if value:
+            spot = ParkingSpot.objects.get(id=value)
+            option['attrs']['data-type'] = spot.allowed_type
+        return option
+
 
 
 class TariffForm(forms.ModelForm):
