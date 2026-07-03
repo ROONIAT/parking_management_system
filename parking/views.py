@@ -27,6 +27,8 @@ import jdatetime
 from datetime import datetime, timedelta
 from django.db import models
 from django.db.models.functions import ExtractHour
+from django.db import IntegrityError
+
 
 def redirect_based_on_role(user):
     if user.role == 'Admin':
@@ -1146,18 +1148,34 @@ def add_spot_api(request):
                 return JsonResponse({'ok': False, 'error': f'ظرفیت پارکینگ تکمیل است (حداکثر {parking_lot.capacity} جایگاه).'}, status=400)
 
             data = json.loads(request.body)
+            spot_number = data.get('number')
+
+            if ParkingSpot.objects.filter(spot_number=spot_number).exists():
+                return JsonResponse({
+                    'ok': False, 
+                    'error': f'جایگاه شماره {spot_number} قبلاً ثبت شده است و نمی‌تواند تکراری باشد.'
+                }, status=400)
+
             allowed_type = 'Car' if data.get('allowed') == 'car' else 'Motorcycle'
             is_free = True if data.get('status') == 'empty' else False
             
             new_spot = ParkingSpot.objects.create(
-                spot_number=data.get('number'),
+                spot_number=spot_number,
                 allowed_type=allowed_type,
                 is_free=is_free, 
                 parking_lot=parking_lot
             )
             return JsonResponse({'ok': True, 'id': new_spot.id})
+            
+        except IntegrityError:
+            return JsonResponse({
+                'ok': False, 
+                'error': 'خطا: این شماره جایگاه قبلاً در سیستم ثبت شده است.'
+            }, status=400)
+            
         except Exception as e:
             return JsonResponse({'ok': False, 'error': str(e)}, status=400)
+            
     return JsonResponse({'ok': False}, status=405)
 
 
