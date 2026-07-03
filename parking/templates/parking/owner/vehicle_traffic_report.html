@@ -74,7 +74,7 @@
             <h3> لیست ترددها</h3>
             <div class="table-controls">
                  <input type="text" placeholder="جستجو..." class="table-search" id="table-search">
-                <select class="table-rows-per-page" id="rows-per-page" name="rows" onchange="updateRowsPerPage(this.value)">
+                <select class="filter-input" id="rows-per-page" name="rows" onchange="updateRowsPerPage(this.value)">
     <option value="10" {% if rows_per_page == 10 %}selected{% endif %}>۱۰ ردیف</option>
     <option value="25" {% if rows_per_page == 25 %}selected{% endif %}>۲۵ ردیف</option>
     <option value="50" {% if rows_per_page == 50 %}selected{% endif %}>۵۰ ردیف</option>

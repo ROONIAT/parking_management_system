@@ -18,6 +18,7 @@
     width: 100% !important;
     height: 100% !important;
     position: relative !important;
+    zoom : 0.90;
 }
 
 .sidebar {
@@ -565,6 +566,10 @@ body.sidebar-collapsed .main-content {
     color: rgba(255, 255, 255, 0.65);
 }
 
+.tariff-history-subtitle {
+    color: #fff;
+}
+
 .tariff-history-summary {
     display: flex;
     gap: 12px;
@@ -868,3 +873,52 @@ body.sidebar-collapsed .main-content {
     }
 }
 
+/* تغییر رنگ متن فیلدهای ورودی تاریخ و زمان به سفید */
+#shiftForm input.jalali-datetime,
+#shiftForm input[type="text"],
+#shiftForm .filter-select input,
+#id_start_time,
+#id_end_time {
+    color: #ffffff !important;
+    background-color: rgba(255, 255, 255, 0.1) !important; /* پس‌زمینه نیمه‌شفاف برای خوانایی بهتر متن سفید */
+    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+}
+
+/* تغییر رنگ متن هولدر (placeholder) فیلدها در صورت نیاز */
+#shiftForm input::placeholder {
+    color: rgba(255, 255, 255, 0.5) !important;
+}
+
+/* استایل دهی زمان فوکوس روی فیلدها */
+#shiftForm input:focus {
+    border-color: #f39c12 !important;
+    outline: none !important;
+    box-shadow: 0 0 5px rgba(243, 156, 18, 0.5) !important;
+}
+
+#shiftForm select,
+#id_operator,
+#shiftForm input.jalali-datetime,
+#id_start_time,
+#id_end_time {
+    color: #ffffff !important;
+    background-color: rgba(255, 255, 255, 0.1) !important;
+    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+    padding: 8px 12px;
+    border-radius: 8px;
+    outline: none;
+    font-family: 'Sahel', sans-serif !important;
+}
+
+
+#shiftForm select option,
+#id_operator option {
+    background-color: #1e2b37 !important; 
+    color: #ffffff !important;
+}
+
+#shiftForm select:focus,
+#shiftForm input:focus {
+    border-color: #f39c12 !important;
+    box-shadow: 0 0 5px rgba(243, 156, 18, 0.5) !important;
+}

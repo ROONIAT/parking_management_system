@@ -16,19 +16,19 @@
             <i class="fas fa-money-bill-wave"></i>
             <div>
 
-                <h3>تعرفه فعلی</h3>
+                <h3 style="color:#f1c40f; font-weight:bold;">تعرفه فعلی</h3>
 
                 {% if active_tariff %}
                     <span>
-                        ساعت اول: {{ active_tariff.first_hour_rate |format_price | to_fa_digits}} تومان
+                       🟡 ساعت اول: {{ active_tariff.first_hour_rate |format_price | to_fa_digits}} تومان
                     </span><br>
 
                     <span>
-                        اضافه ساعت: {{ active_tariff.extra_hour_rate |format_price | to_fa_digits}} تومان
+                       🟡 اضافه ساعت: {{ active_tariff.extra_hour_rate |format_price | to_fa_digits}} تومان
                     </span><br>
 
                     <span>
-                        روزانه: {{ active_tariff.daily_rate |format_price | to_fa_digits}} تومان
+                       🟡 روزانه: {{ active_tariff.daily_rate |format_price | to_fa_digits}} تومان
                     </span><br>
 
                 {% else %}
@@ -47,15 +47,15 @@
         <div class="manager-card history">
             <i class="fas fa-user-clock"></i>
             <div>
-                <h3>شیفت فعال </h3>
+                <h3 style="color:#2ecc71; font-weight:bold;">شیفت فعال </h3>
 
                 {% if active_shift %}
                     <span>
-                        <strong>اپراتور:</strong> 
+                        <strong>🟢اپراتور:</strong> 
                         {{ active_shift.operator.get_full_name|default:active_shift.operator.username }}
                     </span><br>
                     <span>
-                        <strong>بازه زمانی:</strong> 
+                        <strong>🟢بازه زمانی:</strong> 
                         {{ active_shift.start_time|to_jalali_full|to_fa_digits}} تا {{ active_shift.end_time|to_jalali_full|to_fa_digits}}
                     </span><br>
                     <span>

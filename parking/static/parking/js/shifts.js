@@ -51,6 +51,11 @@ function filterTable() {
     renderPage();
 }
 
+function toFaDigits(num) {
+    return num.toString().replace(/[0-9]/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]);
+}
+
+
 function renderPage() {
 
     allRows.forEach(row => row.style.display = "none");
@@ -62,7 +67,8 @@ function renderPage() {
     pageRows.forEach(row => row.style.display = "");
 
     const totalPages = Math.ceil(filteredRows.length / rowsPerPage) || 1;
-    paginationInfo.innerText = `صفحه ${currentPage} از ${totalPages} | ${filteredRows.length} نتیجه`;
+    paginationInfo.innerText = `صفحه ${toFaDigits(currentPage)} از ${toFaDigits(totalPages)} | ${toFaDigits(filteredRows.length)} نتیجه`;
+
 
     prevBtn.disabled = currentPage === 1;
     nextBtn.disabled = currentPage >= totalPages;
