@@ -121,4 +121,45 @@
 </div>
 
 
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const typeSelect = document.querySelector('select[name="vehicle_type"]');
+    const spotSelect = document.querySelector('select[name="parking_spot"]');
+
+    const allOptions = Array.from(spotSelect.options);
+
+    function filterSpots() {
+        const selectedType = typeSelect.value; 
+        
+        spotSelect.innerHTML = '';
+        
+        const placeholderOption = allOptions.find(opt => opt.value === "");
+        if (placeholderOption) {
+            spotSelect.appendChild(placeholderOption.cloneNode(true));
+        }
+
+        allOptions.forEach(option => {
+            if (option.value === "") return; 
+
+            const spotAllowedType = option.getAttribute('data-type');
+
+            if (selectedType === 'Car') {
+                if (spotAllowedType === 'Car') {
+                    spotSelect.appendChild(option.cloneNode(true));
+                }
+            } else if (selectedType === 'Motorcycle') {
+                spotSelect.appendChild(option.cloneNode(true));
+            }
+        });
+        
+        spotSelect.selectedIndex = 0;
+    }
+
+    typeSelect.addEventListener('change', filterSpots);
+    filterSpots();
+});
+</script>
+
+
+
 {% endblock %}

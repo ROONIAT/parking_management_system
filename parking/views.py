@@ -287,7 +287,12 @@ def vehicle_entry(request):
         form = VehicleEntryForm(request.POST)
         if form.is_valid():
             data = form.cleaned_data
-            
+            selected_vehicle_type = data['vehicle_type']
+            spot = data['parking_spot']
+
+            if selected_vehicle_type == 'Car' and spot.allowed_type == 'Motorcycle':
+                messages.error(request, "خطا: خودرو نمی‌تواند در جایگاه موتورسیکلت پارک کند.")
+
             plate_two = data['plate_two']
             plate_letter = data['plate_letter']
             plate_three = data['plate_three']
