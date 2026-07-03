@@ -116,28 +116,49 @@
     </div>
 
     {% if page_obj %}
-    <div class="tariff-history-pagination">
-      <div class="muted">
-        صفحه {{ page_obj.number }} از {{ page_obj.paginator.num_pages }}
-      </div>
+    <div class="pagination-wrapper"
+        style="display: flex; justify-content: space-between; align-items: center; margin-top: 15px; padding: 0 10px;">
 
-      <div class="pagination-actions">
-        {% if page_obj.has_previous %}
-          <a class="btn btn-secondary"
-             href="?page={{ page_obj.previous_page_number }}{% if request.GET.from %}&from={{ request.GET.from }}{% endif %}{% if request.GET.to %}&to={{ request.GET.to }}{% endif %}">
-            قبلی
-          </a>
-        {% endif %}
+        <div>
+            <span style="color: #ffffff; font-size: 14px;">
+                صفحه {{ page_obj.number|to_fa_digits }}
+                از
+                {{ page_obj.paginator.num_pages|to_fa_digits }}
+                |
+                {{ page_obj.paginator.count|to_fa_digits }}
+                نتیجه
+            </span>
+        </div>
 
-        {% if page_obj.has_next %}
-          <a class="btn btn-secondary"
-             href="?page={{ page_obj.next_page_number }}{% if request.GET.from %}&from={{ request.GET.from }}{% endif %}{% if request.GET.to %}&to={{ request.GET.to }}{% endif %}">
-            بعدی
-          </a>
-        {% endif %}
-      </div>
+        <div>
+            {% if page_obj.has_previous %}
+                <a
+                  class="btn btn-secondary"
+                  href="?page={{ page_obj.previous_page_number }}{% if request.GET.from %}&from={{ request.GET.from }}{% endif %}{% if request.GET.to %}&to={{ request.GET.to }}{% endif %}">
+                    قبلی
+                </a>
+            {% else %}
+                <button class="btn btn-secondary" disabled>
+                    قبلی
+                </button>
+            {% endif %}
+
+            {% if page_obj.has_next %}
+                <a
+                  class="btn btn-secondary"
+                  href="?page={{ page_obj.next_page_number }}{% if request.GET.from %}&from={{ request.GET.from }}{% endif %}{% if request.GET.to %}&to={{ request.GET.to }}{% endif %}">
+                    بعدی
+                </a>
+            {% else %}
+                <button class="btn btn-secondary" disabled>
+                    بعدی
+                </button>
+            {% endif %}
+        </div>
+
     </div>
     {% endif %}
+
 
   </div>
 

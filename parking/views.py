@@ -189,10 +189,17 @@ def tariff_history(request):
         y, m, d = map(int, to_date.split("/"))
         g_date = jdatetime.date(y, m, d).togregorian()
         history = history.filter(created_at__date__lte=g_date)
+    
+    paginator = Paginator(history, 5)  # مثلا هر صفحه ۵ رکورد
+    page_number = request.GET.get("page")
+    page_obj = paginator.get_page(page_number)
 
-    return render(request, 'parking/manager/tariff_history.html', {
-        'history': history
-    })
+    context = {
+        "history": page_obj,
+        "page_obj": page_obj,
+    }
+
+    return render(request, 'parking/manager/tariff_history.html', context)
 
 @manager_required
 def manage_shifts(request):
