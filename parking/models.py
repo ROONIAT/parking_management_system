@@ -60,6 +60,9 @@ class Shift(models.Model):
         return self.get_status()
 
     def clean(self):
+        if not self.start_time or not self.end_time:
+            return
+        
         if self.end_time <= self.start_time:
             raise ValidationError('زمان پایان شیفت باید بعد از زمان شروع باشد.')
 

@@ -108,6 +108,17 @@ def operator_required(view_func):
         return view_func(request, *args, **kwargs)
     return wrapper
 
+def owner_required(view_func):
+    @login_required(login_url='login')
+    @wraps(view_func)
+    def wrapper(request, *args, **kwargs):
+        if request.user.role != 'Owner':
+            messages.error(request, "شما اجازه دسترسی به صفحات مالک را ندارید.")
+            return redirect_based_on_role(request.user)
+        
+        return view_func(request, *args, **kwargs)
+    return wrapper
+
 @manager_required
 def manager_dashboard(request):
     active_tariff = Tariff.objects.filter(is_active=True).first()
@@ -143,10 +154,13 @@ def edit_tariff(request):
             with transaction.atomic():
                 Tariff.objects.filter(is_active=True).update(is_active=False)
 
-                new_tariff = form.save(commit=False)
-                new_tariff.changed_by = request.user
-                new_tariff.is_active = True
-                new_tariff.save()
+                new_tariff = Tariff.objects.create(
+                    first_hour_rate=form.cleaned_data['first_hour_rate'],
+                    extra_hour_rate=form.cleaned_data['extra_hour_rate'],
+                    daily_rate=form.cleaned_data['daily_rate'],
+                    changed_by=request.user,
+                    is_active=True
+                )
 
             messages.success(request, "تعرفه با موفقیت بروزرسانی شد.")
             return redirect('edit_tariff')
@@ -159,7 +173,6 @@ def edit_tariff(request):
         'tariff': active_tariff
     })
 
-import jdatetime
 
 @manager_required
 def tariff_history(request):
@@ -459,7 +472,7 @@ def operator_traffic_history(request):
         "history": history,
     })
 
-
+@owner_required
 def owner_dashboard(request):
     today = timezone.now().date()
     
@@ -479,6 +492,7 @@ def owner_dashboard(request):
     }
     return render(request, 'parking/owner/dashboard.html', context)
 
+@owner_required
 def vehicle_traffic_report(request):
 
     date_from = request.GET.get('date_from')
@@ -530,6 +544,7 @@ def vehicle_traffic_report(request):
 
     return render(request, 'parking/owner/vehicle_traffic_report.html', context)
 
+@owner_required
 def time_traffic_report(request):
     start_date = request.GET.get('start_date')
     end_date = request.GET.get('end_date')
@@ -607,6 +622,7 @@ def time_traffic_report(request):
     }
     return render(request, 'parking/owner/time_traffic_report.html', context)
 
+@owner_required
 def revenue_report(request):
     period = request.GET.get('period', 'daily')
     start_date_str = request.GET.get('start_date')
@@ -752,7 +768,7 @@ def revenue_report(request):
     }
     return render(request, 'parking/owner/revenue_report.html', context)
 
-
+@owner_required
 def operator_report(request):
     period = request.GET.get('period', 'daily')
     now_local = timezone.localtime(timezone.now())
@@ -849,6 +865,7 @@ def operator_report(request):
     }
     return render(request, 'parking/owner/operator_report.html', context)
 
+@owner_required
 def occupancy_report(request):
     parking_lot = ParkingLot.objects.first()
     total_capacity = parking_lot.capacity if parking_lot else 100
@@ -930,6 +947,7 @@ def occupancy_report(request):
     }
     return render(request, 'parking/owner/occupancy_report.html', context)
 
+@owner_required
 def entry_exit_report(request):
     period = request.GET.get('period', 'daily')
     start_date_str = request.GET.get('start_date')
