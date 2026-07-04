@@ -26,7 +26,6 @@ function getCookie(name) {
     const gridEl = document.getElementById("spotsGrid");
     const infoEl = document.getElementById("selectedInfo");
     const btnReset = document.getElementById("btnReset");
-    const btnToggleStatus = document.getElementById("btnToggleStatus");
     const btnDeleteSpot = document.getElementById("btnDeleteSpot");
     const filterStatus = document.getElementById("filterStatus");
     const filterAllowed = document.getElementById("filterAllowed");
@@ -119,11 +118,9 @@ function getCookie(name) {
                     <p>نوع: <strong>${sp.allowed === 'car' ? 'ماشین' : 'موتور'}</strong></p>
                 </div>
             `;
-            btnToggleStatus.disabled = false;
             btnDeleteSpot.disabled = false;
         } else {
             infoEl.innerHTML = '<p class="hint">روی یک جایگاه کلیک کنید.</p>';
-            btnToggleStatus.disabled = true;
             btnDeleteSpot.disabled = true;
         }
     }
@@ -174,15 +171,6 @@ function getCookie(name) {
         }
     }
 
-   
-    async function toggleStatus() {
-        if (!selectedId) return;
-        const res = await fetch(`/api/spots/toggle/${selectedId}/`, {
-            method: 'POST',
-            headers: { 'X-CSRFToken': getCookie('csrftoken') }
-        });
-        if (res.ok) load();
-    }
 
    
     async function deleteSpot() {
@@ -234,7 +222,6 @@ function getCookie(name) {
     modalCancel.onclick = closeModal;
     modalBackdrop.onclick = closeModal;
     modalSave.onclick = saveSpot;
-    btnToggleStatus.onclick = toggleStatus;
     btnDeleteSpot.onclick = deleteSpot; 
     btnReset.onclick = () => {
         window.location.reload(); 
