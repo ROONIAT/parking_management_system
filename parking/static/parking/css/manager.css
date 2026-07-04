@@ -873,7 +873,7 @@ body.sidebar-collapsed .main-content {
     }
 }
 
-/* تغییر رنگ متن فیلدهای ورودی تاریخ و زمان به سفید */
+
 #shiftForm input.jalali-datetime,
 #shiftForm input[type="text"],
 #shiftForm .filter-select input,
@@ -884,12 +884,10 @@ body.sidebar-collapsed .main-content {
     border: 1px solid rgba(255, 255, 255, 0.2) !important;
 }
 
-/* تغییر رنگ متن هولدر (placeholder) فیلدها در صورت نیاز */
 #shiftForm input::placeholder {
     color: rgba(255, 255, 255, 0.5) !important;
 }
 
-/* استایل دهی زمان فوکوس روی فیلدها */
 #shiftForm input:focus {
     border-color: #f39c12 !important;
     outline: none !important;

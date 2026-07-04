@@ -56,6 +56,16 @@
 
     </form>
 
+    <form method="post" action="{% url 'copy_shift_day' %}" style="padding:20px" class="filter-select">
+      <div class="shift-actions-wrapper">
+        {% csrf_token %}
+        {{ copy_form.source_date }}
+        {{ copy_form.target_date }}
+        <button type="submit" class="btn btn-secondary">
+          کپی شیفت‌های یک روز
+        </button>
+    </div>
+    </form>
   </div>
 
   <div class="tariff-history-summary">

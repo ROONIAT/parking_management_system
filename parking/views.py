@@ -2,7 +2,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import authenticate, login, logout
 from django.contrib import messages
 from django.http import HttpResponse, JsonResponse
-from .forms import VehicleEntryForm, TariffForm, ShiftForm
+from .forms import VehicleEntryForm, TariffForm, ShiftForm, CopyShiftDayForm
 from .models import Vehicle, ParkingRecord, Tariff, Shift , ParkingSpot, ParkingLot, User
 from django.utils import timezone
 from django.db import transaction
@@ -18,17 +18,16 @@ from django.db import transaction
 from django.contrib import messages
 from django.db.models import Q, Sum, Count, F , Avg, ExpressionWrapper, fields
 from django.db.models.functions import TruncDate, TruncDay, TruncWeek, TruncMonth, TruncHour
-from datetime import timedelta
 from django.core.paginator import Paginator
 from functools import wraps
 from django.core.mail import send_mail
 from django.conf import settings
 import jdatetime
-from datetime import datetime, timedelta
 from django.db import models
 from django.db.models.functions import ExtractHour
 from django.db import IntegrityError
-
+from django.core.exceptions import ValidationError
+from datetime import datetime, time, timedelta
 
 def redirect_based_on_role(user):
     if user.role == 'Admin':
@@ -255,6 +254,8 @@ def manage_shifts(request):
     finished_count = sum(1 for shift in shifts_list if shift.get_status() == Shift.StatusChoices.FINISHED)
     cancelled_count = sum(1 for shift in shifts_list if shift.is_cancelled == True)
 
+    copy_form = CopyShiftDayForm()
+
     context = {
         'form': form,
         'shifts': shifts_list,
@@ -262,6 +263,7 @@ def manage_shifts(request):
         'active_count': active_count,
         'finished_count': finished_count,
         'cancelled_count' : cancelled_count,
+        'copy_form': copy_form,
     }
 
     return render(request, 'parking/manager/shifts.html', context)
@@ -273,6 +275,65 @@ def cancel_shift(request, shift_id):
     shift.save()
     messages.warning(request, "شیفت کنسل شد.")
     return redirect('shifts')
+
+@manager_required
+def copy_shift_day(request):
+    if request.method != "POST":
+        return redirect("shifts")
+
+    form = CopyShiftDayForm(request.POST)
+
+    if not form.is_valid():
+        for field, errors in form.errors.items():
+            for error in errors:
+                messages.error(request, error)
+        return redirect("shifts")
+
+    source_date = form.cleaned_data["source_date"]
+    target_date = form.cleaned_data["target_date"]
+
+    source_start = timezone.make_aware(datetime.combine(source_date, time.min))
+    source_end = timezone.make_aware(datetime.combine(source_date, time.max))
+
+    shifts = Shift.objects.filter(
+        start_time__gte=source_start,
+        start_time__lte=source_end,
+        is_cancelled=False
+    ).order_by("start_time")
+
+    if not shifts.exists():
+        messages.warning(request, "برای تاریخ مبدا هیچ شیفتی پیدا نشد.")
+        return redirect("shifts")
+
+    day_diff = (target_date - source_date).days
+
+    created_count = 0
+    skipped_count = 0
+
+    for shift in shifts:
+        new_start = shift.start_time + timedelta(days=day_diff)
+        new_end = shift.end_time + timedelta(days=day_diff)
+
+        new_shift = Shift(
+            operator=shift.operator,
+            start_time=new_start,
+            end_time=new_end,
+            is_cancelled=False
+        )
+
+        try:
+            new_shift.full_clean()
+            new_shift.save()
+            created_count += 1
+        except ValidationError:
+            skipped_count += 1
+
+    if created_count:
+        messages.success(request, f"{created_count} شیفت کپی شد.")
+    if skipped_count:
+        messages.warning(request, f"{skipped_count} شیفت به دلیل تداخل کپی نشد.")
+
+    return redirect("shifts")
 
 
 def is_operator(user):

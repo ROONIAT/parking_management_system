@@ -213,3 +213,35 @@ class ShiftForm(forms.ModelForm):
         if not parsed_date:
             raise ValidationError("تاریخ پایان اجباری است.")
         return parsed_date
+
+class CopyShiftDayForm(forms.Form):
+    source_date = forms.CharField(
+        widget=forms.TextInput(attrs={
+            "class": "form-control jalali-datetime",
+            "autocomplete": "off",
+            "placeholder": "تاریخ مبدا"
+        })
+    )
+    target_date = forms.CharField(
+        widget=forms.TextInput(attrs={
+            "class": "form-control jalali-datetime",
+            "autocomplete": "off",
+            "placeholder": "تاریخ مقصد"
+        })
+    )
+
+    def jalali_to_gregorian_date(self, value):
+        if not value:
+            raise ValidationError("تاریخ اجباری است.")
+        clean_value = fa_to_en_digits(value.strip())
+        try:
+            y, m, d = map(int, clean_value.split("/"))
+            return jdatetime.date(y, m, d).togregorian()
+        except Exception:
+            raise ValidationError("فرمت تاریخ صحیح نیست.")
+
+    def clean_source_date(self):
+        return self.jalali_to_gregorian_date(self.cleaned_data["source_date"])
+
+    def clean_target_date(self):
+        return self.jalali_to_gregorian_date(self.cleaned_data["target_date"])

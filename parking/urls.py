@@ -13,7 +13,8 @@ urlpatterns = [
     path("manager/tariff-history", views.tariff_history, name="tariff_history"),
     path('manager/shifts/', views.manage_shifts, name='shifts'),
     path('manager/shifts/<int:shift_id>/cancel/', views.cancel_shift, name='cancel_shift'),
-    
+    path('shifts/copy-day/', views.copy_shift_day, name='copy_shift_day'),
+
     path('operator/dashboard/', views.operator_dashboard, name='operator_dashboard'),
     path('operator/vehicle-entry/', views.vehicle_entry, name='vehicle_entry'),
     path("operator/spots/", views.operator_spots, name="operator_spots"),
