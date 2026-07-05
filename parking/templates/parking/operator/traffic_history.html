@@ -140,7 +140,7 @@
             <form method="GET" action="{% url 'operator-traffic-history' %}" class="search-form m-0">
                 <div class="search-container">
                     <i class="fa-solid fa-magnifying-glass search-icon"></i>
-                    <input type="text" name="plate_number" value="{{ plate_number|default:'' }}" 
+                    <input type="text" id="trafficSearch" name="plate_number" value="{{ plate_number|default:'' }}" 
                            placeholder="جستجو بر اساس پلاک..." class="search-input">
                 </div>
             </form>
@@ -162,7 +162,7 @@
                             <th>هزینه پرداخت شده</th>
                         </tr>
                     </thead>
-                    <tbody>
+                    <tbody id="trafficTableBody">
                         {% for record in history %}
                         <tr>
                             <td>{{ forloop.revcounter }}</td>
@@ -207,6 +207,49 @@
         </div>
     </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const searchForm = document.querySelector('.search-form');
+    searchForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+    });
+
+    const searchInput = document.getElementById('trafficSearch');
+    const rows = document.querySelectorAll('#trafficTableBody tr');
+
+    function normalizeText(text) {
+        if (!text) return '';
+        return text
+            .toString()
+            .trim()
+            .toLowerCase()
+            .replace(/[۰-۹]/g, d => '0123456789'['۰۱۲۳۴۵۶۷۸۹'.indexOf(d)])
+            .replace(/[٠-٩]/g, d => '0123456789'['٠١٢٣٤٥٦٧٨٩'.indexOf(d)])
+            .replace(/ي/g, 'ی')
+            .replace(/ك/g, 'ک')
+            .replace(/ة/g, 'ه')
+            .replace(/ؤ/g, 'و')
+            .replace(/أ|إ/g, 'ا')
+            .replace(/ئ/g, 'ی')
+            .replace(/[\s\-_/.,،:؛()ـ]/g, '');
+    }
+
+    function filterHistory() {
+        const query = normalizeText(searchInput.value);
+
+        rows.forEach(row => {
+            const plateCell = row.querySelector('td:nth-child(2)'); 
+            const plateText = normalizeText(plateCell ? plateCell.textContent : '');
+            row.style.display = plateText.includes(query) ? '' : 'none';
+        });
+    }
+
+    searchInput.addEventListener('input', filterHistory);
+});
+</script>
+
+
 {% endblock %}
 
 
