@@ -78,7 +78,7 @@
             <div class="list-header">
                 <h3><i class="fas fa-car-side"></i> لیست خودروهای ورودی</h3>
                 <div class="search-box">
-                    <input type="text" id="searchVehicle" placeholder="جستجوی پلاک" onkeyup="filterVehicles()">
+                    <input type="text" id="searchVehicle" placeholder="جستجوی پلاک">
                     <i class="fas fa-search"></i>
                 </div>
             </div>
@@ -160,6 +160,41 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 </script>
 
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const searchInput = document.getElementById('searchVehicle');
+    const rows = document.querySelectorAll('#vehicleTableBody tr');
+
+    function normalizeText(text) {
+        if (!text) return '';
+        return text
+            .toString()
+            .trim()
+            .toLowerCase()
+            .replace(/[۰-۹]/g, d => '0123456789'['۰۱۲۳۴۵۶۷۸۹'.indexOf(d)])
+            .replace(/[٠-٩]/g, d => '0123456789'['٠١٢٣٤٥٦٧٨٩'.indexOf(d)])
+            .replace(/ي/g, 'ی')
+            .replace(/ك/g, 'ک')
+            .replace(/ة/g, 'ه')
+            .replace(/ؤ/g, 'و')
+            .replace(/أ|إ/g, 'ا')
+            .replace(/ئ/g, 'ی')
+            .replace(/[\s\-_/.,،:؛()ـ]/g, '');
+    }
+
+    function filterVehicles() {
+        const query = normalizeText(searchInput.value);
+
+        rows.forEach(row => {
+            const plateCell = row.querySelector('.col-plate');
+            const plateText = normalizeText(plateCell ? plateCell.textContent : '');
+            row.style.display = plateText.includes(query) ? '' : 'none';
+        });
+    }
+
+    searchInput.addEventListener('input', filterVehicles);
+});
+</script>
 
 
 {% endblock %}
