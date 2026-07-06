@@ -644,16 +644,28 @@ def vehicle_traffic_report(request):
 
 @owner_required
 def time_traffic_report(request):
-    start_date = request.GET.get('start_date')
-    end_date = request.GET.get('end_date')
-    group_by = request.GET.get('group_by', 'day') 
+
+    date_from = request.GET.get('date_from') or ''
+    date_to = request.GET.get('date_to') or ''
+    group_by = request.GET.get('group_by', 'day')
 
     records = ParkingRecord.objects.all()
 
-    if start_date:
-        records = records.filter(entry_time__date__gte=start_date)
-    if end_date:
-        records = records.filter(entry_time__date__lte=end_date)
+    if date_from:
+        try:
+            y, m, d = map(int, date_from.split('/'))
+            g_date = jdatetime.date(y, m, d).togregorian()
+            records = records.filter(entry_time__date__gte=g_date)
+        except:
+            pass
+
+    if date_to:
+        try:
+            y, m, d = map(int, date_to.split('/'))
+            g_date = jdatetime.date(y, m, d).togregorian()
+            records = records.filter(entry_time__date__lte=g_date)
+        except:
+            pass
 
     if group_by == 'week':
         trunc_func = TruncWeek('entry_time')
@@ -670,7 +682,10 @@ def time_traffic_report(request):
             motor_count=Count('id', filter=Q(vehicle__vehicle_type__iexact='Motorcycle')),
             total_count=Count('id'),
             total_revenue=Sum('fee'),
-            avg_stay=Avg(F('exit_time') - F('entry_time'), filter=Q(exit_time__isnull=False))
+            avg_stay=Avg(
+                F('exit_time') - F('entry_time'),
+                filter=Q(exit_time__isnull=False)
+            )
         )
         .order_by('-period')
     )
@@ -678,6 +693,7 @@ def time_traffic_report(request):
     for stat in stats:
         if group_by == 'week':
             stat['end_period'] = stat['period'] + timedelta(days=6)
+
         if stat['avg_stay']:
             total_seconds = int(stat['avg_stay'].total_seconds())
             hours = total_seconds // 3600
@@ -686,26 +702,39 @@ def time_traffic_report(request):
         else:
             stat['avg_stay_display'] = "-"
 
-    labels = []
     chart_stats = list(reversed(stats))
-    
+
+    labels = []
+
     if group_by == 'day':
-        labels = [s['period'].strftime("%Y-%m-%d") for s in chart_stats]
+        for s in chart_stats:
+            jd = jdatetime.date.fromgregorian(date=s['period'])
+            labels.append(jd.strftime("%Y/%m/%d"))
 
     elif group_by == 'week':
         for s in chart_stats:
             start_week = s['period']
             end_week = start_week + timedelta(days=6)
-            labels.append(f"از {start_week.strftime('%m-%d')} تا {end_week.strftime('%m-%d')}")
 
-    else:  # month
-        labels = [s['period'].strftime("%Y-%m") for s in chart_stats]
+            j_start = jdatetime.date.fromgregorian(date=start_week)
+            j_end = jdatetime.date.fromgregorian(date=end_week)
 
-    for stat in stats:
-        if group_by == 'week':
-            stat['end_period'] = stat['period'] + timedelta(days=6)
+            labels.append(
+                f"از {j_start.strftime('%Y/%m/%d')} تا {j_end.strftime('%Y/%m/%d')}"
+            )
 
-    paginator = Paginator(stats, 10) 
+    else:
+        months = [
+            "فروردین", "اردیبهشت", "خرداد", "تیر",
+            "مرداد", "شهریور", "مهر", "آبان",
+            "آذر", "دی", "بهمن", "اسفند"
+        ]
+
+        for s in chart_stats:
+            jd = jdatetime.date.fromgregorian(date=s['period'])
+            labels.append(f"{months[jd.month-1]} {jd.year}")
+
+    paginator = Paginator(stats, 10)
     page_number = request.GET.get('page')
     page_obj = paginator.get_page(page_number)
 
@@ -714,11 +743,17 @@ def time_traffic_report(request):
         'labels': json.dumps(labels),
         'car_data': json.dumps([s['car_count'] for s in chart_stats]),
         'motor_data': json.dumps([s['motor_count'] for s in chart_stats]),
-        'start_date': start_date,
-        'end_date': end_date,
+        'date_from': date_from,
+        'date_to': date_to,
+
         'group_by': group_by,
     }
-    return render(request, 'parking/owner/time_traffic_report.html', context)
+
+    return render(
+        request,
+        'parking/owner/time_traffic_report.html',
+        context
+    )
 
 @owner_required
 def revenue_report(request):

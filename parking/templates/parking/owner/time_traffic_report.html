@@ -1,4 +1,6 @@
 {% extends 'parking/owner/base_owner.html' %}
+{% load jalali_filters %}
+{% load price_filter %}
 {% block title %}
 گزارش تردد
 {% endblock %}
@@ -15,11 +17,11 @@
    <form method="GET" class="report-filters">
     <div class="filter-group">
         <label for="date-from">از تاریخ:</label>
-        <input type="date" name="start_date" id="date-from" class="filter-input" value="{{ request.GET.start_date }}">
+        <input type="text" id="date-from" name="date_from" value="{{ date_from|default_if_none:'' }}" placeholder="تاریخ شروع" class="filter-input">
     </div>
     <div class="filter-group">
         <label for="date-to">تا تاریخ:</label>
-        <input type="date" name="end_date" id="date-to" class="filter-input" value="{{ request.GET.end_date }}">
+        <input type="text" id="date-to" name="date_to" value="{{ date_to|default_if_none:'' }}" placeholder="تاریخ پایان" class="filter-input">
     </div>
     <div class="filter-group">
         <select name="group_by" id="group-by" class="filter-input">
@@ -59,18 +61,18 @@
                 <tbody id="timeRangeTableBody">
     {% for stat in daily_stats %}
     <tr>
-        <td>{{ forloop.counter }}</td>
+        <td>{{ forloop.counter |to_fa_digits }}</td>
         <td>
-        {% if group_by == 'day' %}{{ stat.period|date:"Y-m-d" }}
+        {% if group_by == 'day' %}{{ stat.period|to_jalali|to_fa_digits }}
         {% elif group_by == 'week' %}
-        از {{ stat.period|date:"m-d" }} تا {{ stat.end_period|date:"m-d" }}
-        {% else %}{{ stat.period|date:"F Y" }}{% endif %}
+       از {{ stat.period|to_jalali|to_fa_digits }}تا {{ stat.end_period|to_jalali|to_fa_digits }}
+        {% else %}{{ stat.period|to_jalali_month_name }}{% endif %}
         </td>
-        <td>{{ stat.car_count }}</td>
-        <td>{{ stat.motor_count }}</td>
-        <td>{{ stat.total_count }}</td>
-        <td>{{ stat.total_revenue|default:0 }}</td>
-        <td>{{ stat.avg_stay_display }}</td> 
+        <td>{{ stat.car_count |to_fa_digits }}</td>
+        <td>{{ stat.motor_count |to_fa_digits  }}</td>
+        <td>{{ stat.total_count |to_fa_digits }}</td>
+        <td>{{ stat.total_revenue|default:۰ | format_price|to_fa_digits }}</td>
+        <td>{{ stat.avg_stay_display  |to_fa_digits }}</td> 
     </tr>
     {% empty %}
     <tr>
@@ -92,7 +94,7 @@
     <div class="page-numbers">
         {% for num in daily_stats.paginator.page_range %}
             {% if daily_stats.number == num %}
-                <button class="page-num active">{{ num }}</button>
+                <button class="page-num active">{{ num |to_fa_digits  }}</button>
             {% else %}
                 <a href="?page={{ num }}&start_date={{ start_date|default:'' }}&end_date={{ end_date|default:'' }}&group_by={{ group_by }}" class="page-num">{{ num }}</a>
             {% endif %}
@@ -110,13 +112,19 @@
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script>
-    (function() {
-        const ctx = document.getElementById('trafficBarChart').getContext('2d');
-        
+        (function() {
+    const ctx = document.getElementById('trafficBarChart').getContext('2d');
+
+        let labels = {{ labels|safe }};
+
+        labels = labels.map(label =>
+            label.replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[d])
+        );
+
         new Chart(ctx, {
             type: 'bar',
             data: {
-                labels: {{ labels|safe }},
+                labels: labels,
                 datasets: [
                     {
                         label: 'سواری ',
@@ -158,13 +166,25 @@
                     y: {
                         beginAtZero: true,
                         grid: { color: 'rgba(255,255,255,0.1)' },
-                        ticks: { 
-                            color: 'white', 
+                        ticks: {
+                            color: 'white',
                             font: { family: 'Sahel' },
-                            stepSize: 1, 
+                            stepSize: 1,
                             precision: 0,
                             callback: function(value) {
-                                if (value % 1 === 0) { return value; }
+
+                                return value
+                                    .toString()
+                                    .replace(/0/g,'۰')
+                                    .replace(/1/g,'۱')
+                                    .replace(/2/g,'۲')
+                                    .replace(/3/g,'۳')
+                                    .replace(/4/g,'۴')
+                                    .replace(/5/g,'۵')
+                                    .replace(/6/g,'۶')
+                                    .replace(/7/g,'۷')
+                                    .replace(/8/g,'۸')
+                                    .replace(/9/g,'۹');
                             }
                         },
                         title: {
@@ -175,16 +195,50 @@
                         }
                     },
                     x: {
-                        grid: { color: 'rgba(255,255,255,0.1)' },
-                        ticks: { 
-                            color: 'white', 
-                            font: { family: 'Sahel' } 
+                        grid: {
+                            color: 'rgba(255,255,255,0.1)'
+                        },
+                        ticks: {
+                            color: 'white',
+                            font: {
+                                family: 'Sahel'
+                            },
+                            callback: function(value) {
+                                return labels[value];
+                            }
                         }
                     } 
-                } 
+                }
             } 
         });
     })();
+
+$(function () {
+
+    $("#date-from").persianDatepicker({
+        format: 'YYYY/MM/DD',
+        autoClose: true,
+        observer: true,
+        initialValue: false
+    });
+
+    $("#date-to").persianDatepicker({
+        format: 'YYYY/MM/DD',
+        autoClose: true,
+        observer: true,
+        initialValue: false
+    });
+
+    if (!$("#date-from").val() || $("#date-from").val() === "None") {
+    $("#date-from").val("");
+}
+
+if (!$("#date-to").val() || $("#date-to").val() === "None") {
+    $("#date-to").val("");
+}
+
+});
+
 </script>
 
 {% endblock %}
