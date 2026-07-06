@@ -1,4 +1,6 @@
 {% extends 'parking/owner/base_owner.html' %}
+{% load jalali_filters %}
+{% load price_filter %}
 {% block title %}
 گزارش تردد
 {% endblock %}
@@ -52,18 +54,18 @@
     </div>
     
     <div class="pie-center">
-        <span>کل تردد<br>{{ total_count }}</span>
+        <span>کل تردد<br>{{ total_count |to_fa_digits }}</span>
     </div>
 </div>
 
             <div class="chart-legend">
                 <div class="legend-item">
                     <span class="legend-color car-color"></span>
-                    <span>خودرو ({{ car_percentage }}%)</span>
+                    <span>خودرو ({{ car_percentage |to_fa_digits }}٪)</span>
                 </div>
                 <div class="legend-item">
                     <span class="legend-color motorcycle-color"></span>
-                    <span>موتورسیکلت ({{ motor_percentage }}%)</span>
+                    <span>موتورسیکلت ({{ motor_percentage |to_fa_digits }}٪)</span>
                 </div>
             </div>
         </div>
@@ -102,7 +104,7 @@
                 <tbody id="traffic-table-body">
 {% for record in traffics %}
 <tr>
-    <td>{{ forloop.counter }}</td>
+    <td>{{ forloop.counter |to_fa_digits }}</td>
 
     <td>
         {% if record.vehicle.vehicle_type == 'Car' %}
@@ -113,14 +115,14 @@
     </td>
 
     
-<td>{{ record.vehicle.plate_number }}</td>
+<td>{{ record.vehicle.plate_number|to_fa_digits }}</td>
 
 
-    <td>{{ record.entry_time|date:"Y/m/d H:i" }}</td>
+    <td>{{ record.entry_time|to_jalali_full|to_fa_digits}} - {{ record.entry_time|to_jalali|to_fa_digits}}</td>
 
     <td>
         {% if record.exit_time %}
-            {{ record.exit_time|date:"Y/m/d H:i" }}
+            {{ record.exit_time|to_jalali_full|to_fa_digits}} - {{record.exit_time|to_jalali|to_fa_digits}}
         {% else %}
             در حال پارک
         {% endif %}
@@ -128,7 +130,7 @@
 
     <td>
         {% if record.exit_time %}
-            {{ record.stay_duration_hours|floatformat:2 }}
+            {{ record.stay_duration_hours|floatformat:2|to_fa_digits }}
         {% else %}
             -
         {% endif %}
@@ -136,9 +138,9 @@
 
     <td>
         {% if record.fee %}
-            {{ record.fee|floatformat:0 }}
+            {{ record.fee|floatformat:0|format_price|to_fa_digits }}
         {% else %}
-            0
+            ۰
         {% endif %}
     </td>
 
@@ -171,7 +173,7 @@
     <div class="page-numbers">
         {% for num in traffics.paginator.page_range %}
             {% if traffics.number == num %}
-                <button class="page-num active">{{ num }}</button>
+                <button class="page-num active">{{ num |to_fa_digits}}</button>
             {% else %}
                 <a href="?page={{ num }}&rows={{ rows_per_page }}&date_from={{ date_from }}&date_to={{ date_to }}&vehicle_type={{ vehicle_type_filter }}" class="page-num">{{ num }}</a>
             {% endif %}
