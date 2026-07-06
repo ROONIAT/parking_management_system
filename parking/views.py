@@ -565,8 +565,8 @@ def owner_dashboard(request):
 @owner_required
 def vehicle_traffic_report(request):
 
-    date_from = request.GET.get('date_from')
-    date_to = request.GET.get('date_to')
+    date_from = request.GET.get('date_from', '')
+    date_to = request.GET.get('date_to', '')
     vehicle_type_filter = request.GET.get('vehicle_type')
 
     rows_per_page = int(request.GET.get('rows', 10))
@@ -574,29 +574,53 @@ def vehicle_traffic_report(request):
     traffics = ParkingRecord.objects.all().order_by('-entry_time')
 
     if date_from:
-        traffics = traffics.filter(entry_time__date__gte=date_from)
+        try:
+            y, m, d = map(int, date_from.split('/'))
+            g_date = jdatetime.date(y, m, d).togregorian()
+            traffics = traffics.filter(entry_time__date__gte=g_date)
+        except:
+            pass
 
     if date_to:
-        traffics = traffics.filter(entry_time__date__lte=date_to)
+        try:
+            y, m, d = map(int, date_to.split('/'))
+            g_date = jdatetime.date(y, m, d).togregorian()
+            traffics = traffics.filter(entry_time__date__lte=g_date)
+        except:
+            pass
 
     if vehicle_type_filter and vehicle_type_filter != 'all':
-        v_type_map = {'car': 'Car', 'motorcycle': 'Motorcycle'}
+        v_type_map = {
+            'car': 'Car',
+            'motorcycle': 'Motorcycle'
+        }
+
         target_type = v_type_map.get(vehicle_type_filter)
-        traffics = traffics.filter(vehicle__vehicle_type=target_type)
+
+        if target_type:
+            traffics = traffics.filter(vehicle__vehicle_type=target_type)
 
     total_count = traffics.count()
-    car_count = traffics.filter(vehicle__vehicle_type='Car').count()
-    motorcycle_count = traffics.filter(vehicle__vehicle_type='Motorcycle').count()
 
-    if total_count > 0:
-        car_percentage = round((car_count / total_count) * 100)
+    car_count = traffics.filter(
+        vehicle__vehicle_type='Car'
+    ).count()
+
+    motorcycle_count = traffics.filter(
+        vehicle__vehicle_type='Motorcycle'
+    ).count()
+
+    if total_count:
+        car_percentage = round(car_count * 100 / total_count)
         motor_percentage = 100 - car_percentage
     else:
         car_percentage = 0
         motor_percentage = 0
 
     paginator = Paginator(traffics, rows_per_page)
+
     page_number = request.GET.get('page')
+
     traffics = paginator.get_page(page_number)
 
     context = {
@@ -609,10 +633,14 @@ def vehicle_traffic_report(request):
         'date_from': date_from,
         'date_to': date_to,
         'vehicle_type_filter': vehicle_type_filter,
-        'rows_per_page': rows_per_page
+        'rows_per_page': rows_per_page,
     }
 
-    return render(request, 'parking/owner/vehicle_traffic_report.html', context)
+    return render(
+        request,
+        'parking/owner/vehicle_traffic_report.html',
+        context
+    )
 
 @owner_required
 def time_traffic_report(request):

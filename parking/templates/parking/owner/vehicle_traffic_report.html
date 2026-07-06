@@ -18,12 +18,12 @@
     <div class="report-filters">
         <div class="filter-group">
             <label for="date-from">از تاریخ:</label>
-            <input type="date" id="date-from" name="date_from" value="{{ date_from }}" class="filter-input">
+           <input type="text" id="date-from" name="date_from" value="{{ date_from|default_if_none:'' }}" placeholder="تاریخ شروع" class="filter-input">
         </div>
 
         <div class="filter-group">
             <label for="date-to">تا تاریخ:</label>
-            <input type="date" id="date-to" name="date_to" value="{{ date_to }}" class="filter-input">
+            <input type="text" id="date-to" name="date_to" value="{{ date_to|default_if_none:'' }}" placeholder="تاریخ پایان" class="filter-input">
         </div>
 
         <div class="filter-group">
@@ -229,6 +229,33 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 });
+
+$(function () {
+
+    $("#date-from").persianDatepicker({
+        format: 'YYYY/MM/DD',
+        autoClose: true,
+        observer: true,
+        initialValue: false
+    });
+
+    $("#date-to").persianDatepicker({
+        format: 'YYYY/MM/DD',
+        autoClose: true,
+        observer: true,
+        initialValue: false
+    });
+
+    if (!$("#date-from").val() || $("#date-from").val() === "None") {
+    $("#date-from").val("");
+}
+
+if (!$("#date-to").val() || $("#date-to").val() === "None") {
+    $("#date-to").val("");
+}
+
+});
+
 </script>
 
 {% endblock %}
