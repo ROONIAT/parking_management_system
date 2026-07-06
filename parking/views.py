@@ -1179,9 +1179,12 @@ def entry_exit_report(request):
                 'total_out': record['car_out'] + record['motor_out'],
             })
 
-    chart_labels = [item['date_label_raw'] for item in table_data]
-    chart_entries = [item['total_in'] for item in table_data]
-    chart_exits = [item['total_out'] for item in table_data]
+    chart_labels = json.dumps(
+    [item['date_label_display'] for item in table_data],
+    ensure_ascii=False
+    )
+    chart_entries = json.dumps([item['total_in'] for item in table_data])
+    chart_exits = json.dumps([item['total_out'] for item in table_data])
 
     car_total_in = sum(item['car_in'] for item in table_data)
     car_total_out = sum(item['car_out'] for item in table_data)

@@ -161,9 +161,27 @@
                 ]
             },
             options: {
-                responsive: true,
-                maintainAspectRatio: false
+    responsive: true,
+    maintainAspectRatio: false,
+
+    scales: {
+        y: {
+            beginAtZero: true,
+            ticks: {
+                callback: function(value){
+                    return toPersianNum(value);
+                }
             }
+        },
+        x: {
+            ticks: {
+                callback: function(value){
+                    return labels[value];
+                }
+            }
+        }
+    }
+}
         });
     });
 </script>
