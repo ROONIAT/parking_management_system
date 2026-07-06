@@ -861,6 +861,11 @@ def revenue_report(request):
             today_jalali = jdatetime.datetime.now()
             current_month_dt = timezone.localtime(timezone.now())
             stats_dict = {}
+            months = [
+    "فروردین", "اردیبهشت", "خرداد", "تیر",
+    "مرداد", "شهریور", "مهر", "آبان",
+    "آذر", "دی", "بهمن", "اسفند"
+]
             for item in stats:
                 jd = jdatetime.datetime.fromgregorian(datetime=item['period_group'])
                 stats_dict[(jd.year, jd.month)] = item
@@ -874,13 +879,19 @@ def revenue_report(request):
                 while m <= 0: m += 12; y -= 1
                 
                 if (y, m) in stats_dict:
-                    stats_dict[(y, m)]['period_group'] = jdatetime.datetime(y, m, 1).togregorian() 
-                    full_stats_list.append(stats_dict[(y, m)])
+                    item = stats_dict[(y, m)]
+                    item['period_group'] = jdatetime.datetime(y, m, 1).togregorian()
+                    item['label'] = f"{months[m-1]} {y}"
+                    full_stats_list.append(item)
                 else:
                     full_stats_list.append({
                         'period_group': jdatetime.datetime(y, m, 1).togregorian(),
-                        'total_revenue': 0, 'car_count': 0, 'motor_count': 0,
-                        'car_revenue': 0, 'motor_revenue': 0,
+                        'label': f"{months[m-1]} {y}",
+                        'total_revenue': 0,
+                        'car_count': 0,
+                        'motor_count': 0,
+                        'car_revenue': 0,
+                        'motor_revenue': 0,
                     })
             stats_list = full_stats_list
 

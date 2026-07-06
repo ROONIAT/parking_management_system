@@ -82,11 +82,13 @@
     {% for item in table_data %}
     <tr>
 <td>
-    {% if current_period == 'daily' %}
-        {{ item.period_group|to_jalali_full|to_fa_digits }}
-    {% else %}
-        {{ item.period_group|to_jalali|to_fa_digits }}
-    {% endif %}
+    {% if current_period == 'monthly' %}
+    {{ item.label |to_fa_digits }}
+{% elif current_period == 'daily' %}
+    {{ item.period_group|to_jalali_full|to_fa_digits }}
+{% else %}
+    {{ item.period_group|to_jalali|to_fa_digits }}
+{% endif %}
 </td>
 
         
@@ -113,14 +115,16 @@
     const ctx = document.getElementById('revenueChart').getContext('2d');
     
 const labels = [
-    {% for day in revenue_data %}
-        {% if current_period == 'daily' %}
-            "{{ day.label_raw|date:'H:i'|to_fa_digits }}"
-        {% else %}
-            "{{ day.label_raw|to_jalali|date:'Y/m/d'|to_fa_digits }}"
-        {% endif %}
-        {% if not forloop.last %},{% endif %}
-    {% endfor %}
+{% for day in revenue_data %}
+    {% if current_period == 'daily' %}
+        "{{ day.label_raw|date:'H:i'|to_fa_digits }}"
+    {% elif current_period == 'weekly' %}
+        "{{ day.label_raw|to_jalali|to_fa_digits }}"
+    {% else %}
+        ""
+    {% endif %}
+    {% if not forloop.last %},{% endif %}
+{% endfor %}
 ];
 
 
