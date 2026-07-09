@@ -412,43 +412,70 @@ input::-webkit-inner-spin-button {
    ============================================================ */
 
 .table-responsive {
-    width: 100%;
-    overflow-x: auto;
+    max-height: 400px;
+    overflow-y: aut;
+    overflow-x: hidden;
 }
 
 
 .vehicle-table {
     width: 100%;
-    border-collapse: collapse;
-    margin-top: 8px;
-    table-layout: fixed;
-    min-width: 0;
+    table-layout: auto;
+    border-collapse: separate;
+    border-spacing: 0;
 }
 
 .vehicle-table th,
 .vehicle-table td {
-    padding: 8px 6px;             
-    color: #fff;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    padding: 10px 8px;
+    font-size: 13px;
     vertical-align: middle;
-    font-size: 0.85rem;
-    text-align: right;
+}
+
+.vehicle-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: #ffffff; 
+    color: #1f2937;
+    box-shadow: 0 1px 0 #e5e7eb;
+}
+
+
+.vehicle-table .col-plate {
+    width: 28%;
     white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
 }
 
-.vehicle-table th {
-    color: #bdc3c7;
-    border-bottom: 2px solid rgba(255, 255, 255, 0.12);
-    font-weight: 600;
-    font-size: 0.82rem;
+.vehicle-table .col-type {
+    width: 14%;
+    white-space: nowrap;
 }
 
-.vehicle-table .col-plate { width: 32%; }
-.vehicle-table .col-type  { width: 18%; }
-.vehicle-table .col-model { width: 28%; }
-.vehicle-table .col-color { width: 22%; }
+.vehicle-table .col-model {
+    width: 20%;
+    white-space: normal;
+    word-break: break-word;
+}
+
+.vehicle-table .col-color {
+    width: 13%;
+    white-space: nowrap;
+}
+
+.vehicle-table .col-phone {
+    width: 25%;
+    min-width: 115px;
+    white-space: nowrap;
+    direction: ltr;
+    text-align: center;
+    unicode-bidi: plaintext;
+}
+
+.vehicle-table td {
+    overflow: visible;
+    text-overflow: clip;
+}
 
 .vehicle-table th:nth-child(1), .vehicle-table td:nth-child(1) { width: 32%; }
 .vehicle-table th:nth-child(2), .vehicle-table td:nth-child(2) { width: 18%; }
