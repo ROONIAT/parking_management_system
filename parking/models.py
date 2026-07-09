@@ -146,7 +146,7 @@ class Tariff(models.Model):
 class ParkingRecord(models.Model):
     vehicle = models.ForeignKey(Vehicle, on_delete=models.CASCADE, related_name='records')
     parking_spot = models.ForeignKey(ParkingSpot, on_delete=models.SET_NULL, null=True, related_name='records')
-    operator = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, related_name='processed_records') # اپراتوری که ثبت کرده
+    operator = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, related_name='processed_records') 
     
     entry_time = models.DateTimeField(default=timezone.now)
     exit_time = models.DateTimeField(null=True, blank=True)

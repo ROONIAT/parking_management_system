@@ -617,11 +617,23 @@ def vehicle_traffic_report(request):
         car_percentage = 0
         motor_percentage = 0
 
+
     paginator = Paginator(traffics, rows_per_page)
-
     page_number = request.GET.get('page')
-
     traffics = paginator.get_page(page_number)
+
+    for record in traffics:
+        end_time = record.exit_time or timezone.now()
+        duration = end_time - record.entry_time
+
+        total_seconds = max(0, int(duration.total_seconds()))
+        total_minutes = total_seconds // 60
+
+        record.days = total_minutes // 1440
+        remaining_minutes = total_minutes % 1440
+
+        record.hours = remaining_minutes // 60
+        record.minutes = remaining_minutes % 60
 
     context = {
         'traffics': traffics,
@@ -696,9 +708,31 @@ def time_traffic_report(request):
 
         if stat['avg_stay']:
             total_seconds = int(stat['avg_stay'].total_seconds())
-            hours = total_seconds // 3600
-            minutes = (total_seconds % 3600) // 60
-            stat['avg_stay_display'] = f"{hours} ساعت و {minutes} دقیقه"
+            if total_seconds < 60:
+                stat['avg_stay_display'] = "کمتر از یک دقیقه"
+
+            else:
+                days = total_seconds // (24 * 3600)
+                total_seconds %= (24 * 3600)
+
+                hours = total_seconds // 3600
+                total_seconds %= 3600
+
+                minutes = total_seconds // 60
+
+                parts = []
+
+                if days:
+                    parts.append(f"{days} روز")
+
+                if hours:
+                    parts.append(f"{hours} ساعت")
+
+                if minutes:
+                    parts.append(f"{minutes} دقیقه")
+
+                stat['avg_stay_display'] = " و ".join(parts)
+
         else:
             stat['avg_stay_display'] = "-"
 

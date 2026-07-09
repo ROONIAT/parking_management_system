@@ -128,13 +128,31 @@
         {% endif %}
     </td>
 
-    <td>
-        {% if record.exit_time %}
-            {{ record.stay_duration_hours|floatformat:2|to_fa_digits }}
-        {% else %}
-            -
-        {% endif %}
-    </td>
+  <td>
+{% if record.exit_time %}
+    &rlm;
+    {% if record.days %}
+        {{ record.days|to_fa_digits }} روز
+    {% endif %}
+
+    {% if record.hours %}
+        {% if record.days %} و {% endif %}
+        {{ record.hours|to_fa_digits }} ساعت
+    {% endif %}
+
+    {% if record.minutes %}
+        {% if record.days or record.hours %} و {% endif %}
+        {{ record.minutes|to_fa_digits }} دقیقه
+    {% endif %}
+
+    {% if record.days == 0 and record.hours == 0 and record.minutes == 0 %}
+    کمتر از یک دقیقه
+    {% endif %}
+{% else %}
+-
+{% endif %}
+</td>
+
 
     <td>
         {% if record.fee %}
@@ -145,12 +163,12 @@
     </td>
 
     <td>
-        {% if record.operator_entry %}
-            {{ record.operator_entry.username }}
-        {% else %}
-            -
-        {% endif %}
-    </td>
+    {% if record.operator %}
+        {{ record.operator.username }}
+    {% else %}
+        -
+    {% endif %}
+</td>
 </tr>
 {% empty %}
 <tr>
