@@ -2,7 +2,7 @@ from django.db import models, transaction
 from django.contrib.auth.models import AbstractUser
 from django.utils import timezone
 from django.core.exceptions import ValidationError
-
+from django.db.models import Q
 
 
 class User(AbstractUser):
@@ -28,7 +28,7 @@ class Shift(models.Model):
         FINISHED = 'Finished', 'Finished'
 
     operator = models.ForeignKey(User,
-                                 on_delete=models.CASCADE, 
+                                 on_delete=models.PROTECT, 
                                  limit_choices_to={'role': 'Operator'}, 
                                  related_name='shifts')
     start_time = models.DateTimeField()
@@ -132,13 +132,19 @@ class Tariff(models.Model):
 
     created_at = models.DateTimeField(auto_now_add=True)
 
-    changed_by = models.ForeignKey(User, on_delete=models.CASCADE, limit_choices_to={'role': 'Manager'}, related_name='tariffs', null=True, blank=True)
+    changed_by = models.ForeignKey(User, on_delete=models.PROTECT, limit_choices_to={'role': 'Manager'}, related_name='tariffs', null=True, blank=True)
 
     is_active = models.BooleanField(default=True)
 
     class Meta:
         ordering = ['-created_at']
-
+        constraints = [
+            models.UniqueConstraint(
+                fields=['is_active'],
+                condition=Q(is_active=True),
+                name='only_one_active_tariff',
+            ),
+        ]
     def __str__(self):
         return f"Tariff {self.created_at.date()} - Active: {self.is_active}"
 
