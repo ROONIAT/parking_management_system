@@ -18,8 +18,12 @@ A robust and efficient web-based **Parking Management System** developed using t
 - Role-based access control for different users:
   - Owner
   - Operator
-  - Admin
+  ![demo](operator.gif)
+
   - Manager
+  ![demo](manager.gif)
+
+    - Admin
 - Create, edit, and archive users
 - Operator shift management
 - Various reports based on vehicle traffic, vehicle type, and time range
@@ -39,9 +43,13 @@ A robust and efficient web-based **Parking Management System** developed using t
 parking_management_system/
 ├── parking/                   
 │   ├── migrations/             
-│   ├── static/parking/         
-│   │   ├── css/
-│   │   └── js/
+│   ├── static/parking/ 
+│   ├── templates/                  
+│   ├── admin/
+│   └── parking/               
+│   │   ├── manager/  
+│   │   ├── owner/   
+│   │   └── operator/
 │   ├── templatetags/           
 │   ├── admin.py
 │   ├── apps.py
@@ -51,13 +59,9 @@ parking_management_system/
 │   └── views.py
 ├── parking_management/         
 ├── static/                     
-│   └── css/
-├── templates/                  
-│   ├── admin/
-│   └── parking/               
-│       ├── manager/             
-│       └── operator/           
-├── db.sqlite3                  
+│   └── css/          
+├── .gitignore
+├── db.sqlite3
 ├── manage.py
 └── README.md
 ‍‍‍‍‍‍‍‍
@@ -78,5 +82,33 @@ parking_management_system/
 
 
 ## How to Run
+To get the project up and running on your local machine, follow these steps:
 
+### 1. Install Dependencies
+```bash
+pip install jdatetime
+```
 
+### 2. Database Migrations
+```bash
+python manage.py makemigrations
+python manage.py migrate
+```
+
+### 3. Create Admin Account
+```bash
+python manage.py createsuperuser
+```
+
+### 4.Run the Server
+```bash
+python manage.py runserver
+```
+Open your browser and navigate to http://127.0.0.1:8000/.
+
+Note: To access the Owner, Manager, or Operator panels, ensure you have created the corresponding user accounts via the Django Admin panel . Assign the appropriate roles to these accounts so they can access their respective dashboards.
+
+## Contributors 
+- Tara Mohammadi ([GitHub](https://github.com/tramohammadi))  ([Hamgit](https://hamgit.ir/tara.mhmmdii))
+- Hosna Bahramnejad ([GitHub](https://github.com/hosnabahramnejad))  ([Hamgit](https://hamgit.ir/hosnabahramnejad))
+- Roonia Talebi ([GitHub](https://github.com/ROONIAT))  ([Hamgit](https://hamgit.ir/roonia2021))
