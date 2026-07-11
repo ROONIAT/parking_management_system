@@ -54,30 +54,22 @@ def log_in(request):
             messages.error(request, 'نام کاربری و رمز عبور الزامی است.')
             return render(request, "parking/login.html")
 
-        
         user = authenticate(request, username=username, password=password)
-        
-        if user is not None:
-            if user.is_superuser or user.role == 'Admin':
-                messages.error(request, 'ادمین های سامانه از طریق پنل ورود ادمین می‌توانند وارد شوند.')
-                return render(request, "parking/login.html")
-            
-           
-            login(request, user)
-            
-           
-            if user.role == 'Operator':
-                return redirect('operator_dashboard')
-            elif user.role == 'Manager':
-                return redirect('manager_dashboard')
-            elif user.role == 'Owner':
-                return redirect('owner_dashboard')
-            else:
-                messages.error(request, 'نقش کاربری شما در سیستم تعریف نشده است.')
-                return redirect('login')
-        else:
-            messages.error(request,'نام کاربری یا رمز عبور اشتباه است. توجه داشته باشید که ممکن است هر دو به کوچکی و بزرگی حروف حساس باشند.')
-            
+
+        if user is None:
+            messages.error(
+                request,
+                'نام کاربری یا رمز عبور اشتباه است. توجه داشته باشید که ممکن است هر دو به کوچکی و بزرگی حروف حساس باشند.'
+            )
+            return render(request, "parking/login.html")
+
+        if user.is_superuser or user.role == 'Admin':
+            messages.error(request, 'ادمین های سامانه از طریق پنل ورود ادمین می‌توانند وارد شوند.')
+            return render(request, "parking/login.html")
+
+        login(request, user)
+        return redirect_based_on_role(user)
+
     return render(request, "parking/login.html")
 
 
@@ -155,7 +147,7 @@ def edit_tariff(request):
             with transaction.atomic():
                 Tariff.objects.filter(is_active=True).update(is_active=False)
 
-                new_tariff = Tariff.objects.create(
+                Tariff.objects.create(
                     first_hour_rate=form.cleaned_data['first_hour_rate'],
                     extra_hour_rate=form.cleaned_data['extra_hour_rate'],
                     daily_rate=form.cleaned_data['daily_rate'],
@@ -169,10 +161,12 @@ def edit_tariff(request):
     else:
         form = TariffForm(instance=active_tariff)
 
-    return render(request, 'parking/manager/edit_tariff.html', {
+    context = {
         'form': form,
         'tariff': active_tariff
-    })
+    }
+
+    return render(request, 'parking/manager/edit_tariff.html',context)
 
 
 @manager_required
@@ -191,7 +185,7 @@ def tariff_history(request):
         g_date = jdatetime.date(y, m, d).togregorian()
         history = history.filter(created_at__date__lte=g_date)
     
-    paginator = Paginator(history, 5)  # مثلا هر صفحه ۵ رکورد
+    paginator = Paginator(history, 5)
     page_number = request.GET.get("page")
     page_obj = paginator.get_page(page_number)
 
@@ -245,7 +239,7 @@ def manage_shifts(request):
     if status != 'all':
         shifts_list = [
             shift for shift in shifts_list
-            if shift.computed_status == status
+            if shift.status == status
         ]
 
     total_shifts = len(shifts_list)
