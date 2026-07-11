@@ -191,10 +191,14 @@
     <div class="page-numbers">
         {% for num in traffics.paginator.page_range %}
             {% if traffics.number == num %}
-                <button class="page-num active">{{ num |to_fa_digits}}</button>
-            {% else %}
-                <a href="?page={{ num }}&rows={{ rows_per_page }}&date_from={{ date_from }}&date_to={{ date_to }}&vehicle_type={{ vehicle_type_filter }}" class="page-num">{{ num }}</a>
-            {% endif %}
+    <span class="page-num active">
+        {{ num|to_fa_digits }}
+    </span>
+{% else %}
+    <a href="?page={{ num }}&rows={{ rows_per_page }}&date_from={{ date_from }}&date_to={{ date_to }}&vehicle_type={{ vehicle_type_filter }}" class="page-num">
+        {{ num|to_fa_digits }}
+    </a>
+{% endif %}
         {% endfor %}
     </div>
     {% if traffics.has_next %}

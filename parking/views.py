@@ -887,7 +887,6 @@ def revenue_report(request):
             
         elif period == 'monthly':
             today_jalali = jdatetime.datetime.now()
-            current_month_dt = timezone.localtime(timezone.now())
             stats_dict = {}
             months = [
     "فروردین", "اردیبهشت", "خرداد", "تیر",
