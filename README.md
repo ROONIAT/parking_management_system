@@ -17,13 +17,16 @@ A robust and efficient web-based **Parking Management System** developed using t
 - Vehicle location registration
 - Role-based access control for different users:
   - Owner
+  ![demo](owner.gif)
+
   - Operator
   ![demo](operator.gif)
 
   - Manager
   ![demo](manager.gif)
 
-    - Admin
+  - Admin 
+    - using django admin panel
 - Create, edit, and archive users
 - Operator shift management
 - Various reports based on vehicle traffic, vehicle type, and time range
@@ -45,11 +48,11 @@ parking_management_system/
 │   ├── migrations/             
 │   ├── static/parking/ 
 │   ├── templates/                  
-│   ├── admin/
-│   └── parking/               
-│   │   ├── manager/  
-│   │   ├── owner/   
-│   │   └── operator/
+│   │   ├── admin/
+│   │   └── parking/               
+│   │       ├── manager/  
+│   │       ├── owner/   
+│   │       └── operator/
 │   ├── templatetags/           
 │   ├── admin.py
 │   ├── apps.py
@@ -87,6 +90,7 @@ To get the project up and running on your local machine, follow these steps:
 ### 1. Install Dependencies
 ```bash
 pip install jdatetime
+pip install django-bootstrap-datepicker-plus
 ```
 
 ### 2. Database Migrations
