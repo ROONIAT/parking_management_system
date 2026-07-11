@@ -217,14 +217,14 @@ class ShiftForm(forms.ModelForm):
 class CopyShiftDayForm(forms.Form):
     source_date = forms.CharField(
         widget=forms.TextInput(attrs={
-            "class": "form-control jalali-datetime",
+            "class": "form-control jalali-datepicker",
             "autocomplete": "off",
             "placeholder": "تاریخ مبدا"
         })
     )
     target_date = forms.CharField(
         widget=forms.TextInput(attrs={
-            "class": "form-control jalali-datetime",
+            "class": "form-control jalali-datepicker",
             "autocomplete": "off",
             "placeholder": "تاریخ مقصد"
         })

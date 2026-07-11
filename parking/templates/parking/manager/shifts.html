@@ -316,8 +316,21 @@ $(function () {
             }
         }
     });
-});
 
+    $(".jalali-datepicker").pDatepicker({
+        format: 'YYYY/MM/DD',
+        autoClose: true,
+        initialValue: false,
+        timePicker: {
+            enabled: false
+        },
+        calendar: {
+            persian: {
+                locale: 'fa'
+            }
+        }
+    });
+});
 </script>
 
 {% endblock %}
